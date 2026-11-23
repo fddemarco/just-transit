@@ -3,7 +3,7 @@ import { splitUnavailable } from "../prefs/unavailable.ts";
 import type { PlanQuery } from "./types.ts";
 
 /**
- * Where a preference takes effect. Shown in the "¿Por qué estas rutas?" panel so the user can see
+ * Where a preference takes effect. Shown in the "Why these routes?" panel so the user can see
  * exactly how each setting is used:
  *  - router:  sent to OTP; it changes which routes are searched (excluded lines never appear at all)
  *  - filter:  applied by us after routing; violating routes go to the "hidden" tray with the reason
@@ -22,20 +22,20 @@ export interface Applied {
 }
 
 export const OTP_TRANSIT_MODES: Record<TransitModeKey, string[]> = {
-  colectivo: ["BUS", "TROLLEYBUS"],
-  subte: ["SUBWAY"],
-  tren: ["RAIL"],
-  premetro: ["TRAM"],
+  bus: ["BUS", "TROLLEYBUS"],
+  subway: ["SUBWAY"],
+  train: ["RAIL"],
+  tram: ["TRAM"],
 };
 
 export const MODE_LABEL: Record<TransitModeKey, string> = {
-  colectivo: "Colectivo",
-  subte: "Subte",
-  tren: "Tren",
-  premetro: "Premetro",
+  bus: "Bus",
+  subway: "Subway",
+  train: "Train",
+  tram: "Tram",
 };
 
-const kmh = (v: number) => `${v.toLocaleString("es-AR")} km/h`;
+const kmh = (v: number) => `${v.toLocaleString("en")} km/h`;
 const lineList = (ls: LineRef[]) => ls.map((l) => l.label).join(", ");
 
 export interface OtpRequest {
@@ -61,7 +61,7 @@ export function toOtp(prefs: Prefs, q: PlanQuery, now: Date): OtpRequest {
     applied.push({
       where: "router",
       pref: "modes",
-      label: "Medios desactivados",
+      label: "Disabled modes",
       value: disabledBySettings.map((m) => MODE_LABEL[m]).join(", "),
       otpField: "modes.transit.transit",
     });
@@ -70,7 +70,7 @@ export function toOtp(prefs: Prefs, q: PlanQuery, now: Date): OtpRequest {
     applied.push({
       where: "router",
       pref: "unavailable",
-      label: "Marcado como no disponible",
+      label: "Marked unavailable",
       value: MODE_LABEL[m],
       otpField: "modes.transit.transit",
     });
@@ -93,11 +93,11 @@ export function toOtp(prefs: Prefs, q: PlanQuery, now: Date): OtpRequest {
     applied.push({
       where: "router",
       pref: "bike.kind",
-      label: "Bicicleta",
+      label: "Bike",
       value:
         prefs.bike.kind === "own"
-          ? "Propia: ir pedaleando hasta una estación y dejarla, o hacer todo el viaje en bici"
-          : "Ecobici: retirar y devolver en estaciones",
+          ? "Own bike: ride to a station and park it, or ride the whole way"
+          : "Ecobici: pick up and drop off at docks",
       otpField: "modes.transit.access / egress, modes.direct",
     });
   }
@@ -118,8 +118,8 @@ export function toOtp(prefs: Prefs, q: PlanQuery, now: Date): OtpRequest {
     applied.push({
       where: "router",
       pref: "modes",
-      label: "Sin transporte público",
-      value: "Todos los medios están desactivados o no disponibles: solo se buscan viajes a pie o en bici",
+      label: "No public transport",
+      value: "All modes are disabled or unavailable: only walking or cycling trips are searched",
       otpField: "modes.directOnly",
     });
   }
@@ -133,7 +133,7 @@ export function toOtp(prefs: Prefs, q: PlanQuery, now: Date): OtpRequest {
     applied.push({
       where: "router",
       pref: "lines.banned",
-      label: "Líneas que nunca uso",
+      label: "Lines I never use",
       value: lineList(prefs.lines.banned),
       otpField: "preferences.transit.filters.exclude.routes",
     });
@@ -142,7 +142,7 @@ export function toOtp(prefs: Prefs, q: PlanQuery, now: Date): OtpRequest {
     applied.push({
       where: "router",
       pref: "unavailable",
-      label: "Líneas marcadas como no disponibles",
+      label: "Lines marked unavailable",
       value: lineList(unavailableLines),
       otpField: "preferences.transit.filters.exclude.routes",
     });
@@ -154,22 +154,22 @@ export function toOtp(prefs: Prefs, q: PlanQuery, now: Date): OtpRequest {
     {
       where: "router",
       pref: "walk.speedKmh",
-      label: "Velocidad al caminar",
+      label: "Walking speed",
       value: kmh(prefs.walk.speedKmh),
       otpField: "preferences.street.walk.speed",
     },
     {
       where: "router",
       pref: "walk.reluctance",
-      label: "Cuánto evitar caminar",
+      label: "Walking reluctance",
       value: `×${prefs.walk.reluctance}`,
       otpField: "preferences.street.walk.reluctance",
     },
     {
       where: "router",
       pref: "transfers.costSeconds",
-      label: "Costo de cada transbordo",
-      value: `equivale a ${Math.round(prefs.transfers.costSeconds / 60)} min extra`,
+      label: "Cost per transfer",
+      value: `worth ${Math.round(prefs.transfers.costSeconds / 60)} extra min`,
       otpField: "preferences.transit.transfer.cost",
     },
   );
@@ -181,14 +181,14 @@ export function toOtp(prefs: Prefs, q: PlanQuery, now: Date): OtpRequest {
       {
         where: "router",
         pref: "bike.speedKmh",
-        label: "Velocidad en bici",
+        label: "Cycling speed",
         value: kmh(prefs.bike.speedKmh),
         otpField: "preferences.street.bicycle.speed",
       },
       {
         where: "router",
         pref: "bike.reluctance",
-        label: "Cuánto evitar pedalear",
+        label: "Cycling reluctance",
         value: `×${prefs.bike.reluctance}`,
         otpField: "preferences.street.bicycle.reluctance",
       },
@@ -206,8 +206,8 @@ export function toOtp(prefs: Prefs, q: PlanQuery, now: Date): OtpRequest {
     applied.push({
       where: "router",
       pref: "accessibility.wheelchair",
-      label: "Accesible en silla de ruedas",
-      value: "Sí",
+      label: "Wheelchair accessible",
+      value: "Yes",
       otpField: "preferences.accessibility.wheelchair.enabled",
     });
   }

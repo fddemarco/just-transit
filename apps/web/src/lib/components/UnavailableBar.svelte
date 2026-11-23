@@ -14,7 +14,7 @@
 
 	/**
 	 * Always-visible status of user-declared outages (header of every screen). Opens a panel to add,
-	 * remove, switch between "solo hoy" and "hasta que lo quite", or re-activate recent ones.
+	 * remove, switch between "today only" and "until I remove it", or re-activate recent ones.
 	 */
 
 	let dialog: HTMLDialogElement;
@@ -25,7 +25,7 @@
 	const recent = $derived(split.recent);
 
 	const time = (iso: string) =>
-		new Date(iso).toLocaleString('es-AR', {
+		new Date(iso).toLocaleString('en-GB', {
 			timeZone: 'America/Argentina/Buenos_Aires',
 			weekday: 'short',
 			hour: '2-digit',
@@ -49,7 +49,7 @@
 
 {#snippet target(t: UnavailableTarget)}
 	{#if t.kind === 'mode'}
-		<span class="font-medium">{MODE_LABEL[t.mode]} (todas las líneas)</span>
+		<span class="font-medium">{MODE_LABEL[t.mode]} (all lines)</span>
 	{:else}
 		<LinePill label={t.line.label} mode={t.line.mode} />
 	{/if}
@@ -66,10 +66,10 @@
 >
 	<span aria-hidden="true">{active.length ? '⚠' : '✓'}</span>
 	{#if active.length === 0}
-		Todo disponible
+		All available
 	{:else}
 		{active.length}
-		{active.length === 1 ? 'servicio no disponible' : 'servicios no disponibles'}
+		{active.length === 1 ? 'service unavailable' : 'services unavailable'}
 		<span class="flex gap-1 text-xs font-semibold">
 			{#each active.slice(0, 3) as e (e.id)}<span>{short(e)}</span>{/each}
 			{#if active.length > 3}<span>+{active.length - 3}</span>{/if}
@@ -85,35 +85,35 @@
 >
 	<div class="flex items-start justify-between gap-4 border-b border-line p-4">
 		<div>
-			<h2 class="font-semibold">Servicios no disponibles</h2>
+			<h2 class="font-semibold">Unavailable services</h2>
 			<p class="mt-1 text-sm text-muted">
-				Lo que marques acá no se usa en ninguna búsqueda. Vos decidís qué está funcionando: no lo
-				verificamos. Perfil: <strong>{prefsState.profile.name}</strong>.
+				Anything marked here is excluded from every search. You decide what is running; we don't
+				verify it. Profile: <strong>{prefsState.profile.name}</strong>.
 			</p>
 		</div>
-		<button type="button" class="rounded px-2 text-muted hover:bg-surface-2" onclick={() => dialog.close()} aria-label="Cerrar">✕</button>
+		<button type="button" class="rounded px-2 text-muted hover:bg-surface-2" onclick={() => dialog.close()} aria-label="Close">✕</button>
 	</div>
 
 	<section class="space-y-2 p-4">
-		<h3 class="text-sm font-medium">Activos ahora</h3>
+		<h3 class="text-sm font-medium">Active now</h3>
 		{#if active.length === 0}
-			<p class="text-sm text-muted">Ninguno. Todas las líneas y medios se pueden usar.</p>
+			<p class="text-sm text-muted">None. All lines and modes can be used.</p>
 		{/if}
 		<ul class="space-y-2">
 			{#each active as e (e.id)}
 				<li class="flex flex-wrap items-center gap-2 rounded-lg border border-warn-line bg-warn-bg px-3 py-2 text-sm text-warn-fg">
 					{@render target(e.target)}
-					<span>{e.scope === 'today' ? `solo hoy · hasta ${time(e.expiresAt!)}` : 'hasta que lo quite'}</span>
+					<span>{e.scope === 'today' ? `today only · until ${time(e.expiresAt!)}` : 'until I remove it'}</span>
 					<span class="ml-auto flex gap-1">
 						<button
 							type="button"
 							class="rounded border border-warn-line px-2 py-0.5 text-xs hover:bg-surface"
 							onclick={() => mark(e.target, e.scope === 'today' ? 'durable' : 'today', e.note)}
 						>
-							{e.scope === 'today' ? 'Mantener siempre' : 'Solo hoy'}
+							{e.scope === 'today' ? 'Keep until removed' : 'Today only'}
 						</button>
 						<button type="button" class="rounded border border-warn-line px-2 py-0.5 text-xs hover:bg-surface" onclick={() => remove(e.id)}>
-							Ya funciona
+							It's running
 						</button>
 					</span>
 				</li>
@@ -122,15 +122,15 @@
 	</section>
 
 	<section class="space-y-3 border-t border-line p-4">
-		<h3 class="text-sm font-medium">Marcar como no disponible</h3>
+		<h3 class="text-sm font-medium">Mark as unavailable</h3>
 		<fieldset class="flex gap-4 text-sm">
-			<legend class="sr-only">Duración</legend>
+			<legend class="sr-only">Duration</legend>
 			<label class="flex items-center gap-1.5">
-				<input type="radio" bind:group={scope} value="today" /> Solo hoy
-				<span class="text-muted">(predeterminado)</span>
+				<input type="radio" bind:group={scope} value="today" /> Today only
+				<span class="text-muted">(default)</span>
 			</label>
 			<label class="flex items-center gap-1.5">
-				<input type="radio" bind:group={scope} value="durable" /> Hasta que lo quite
+				<input type="radio" bind:group={scope} value="durable" /> Until I remove it
 			</label>
 		</fieldset>
 		<LinePicker
@@ -144,7 +144,7 @@
 					class="rounded-full border border-line px-3 py-1 text-sm hover:bg-surface-2"
 					onclick={() => mark({ kind: 'mode', mode: m }, scope)}
 				>
-					Todo {MODE_LABEL[m].toLowerCase()}
+					All {MODE_LABEL[m].toLowerCase()}
 				</button>
 			{/each}
 		</div>
@@ -152,18 +152,18 @@
 
 	{#if recent.length}
 		<section class="space-y-2 border-t border-line p-4">
-			<h3 class="text-sm font-medium">Recientes (vencidos)</h3>
+			<h3 class="text-sm font-medium">Recent (expired)</h3>
 			<ul class="space-y-1">
 				{#each recent as e (e.id)}
 					<li class="flex items-center gap-2 text-sm">
 						{@render target(e.target)}
-						<span class="text-muted">venció {time(e.expiresAt!)}</span>
+						<span class="text-muted">expired {time(e.expiresAt!)}</span>
 						<button
 							type="button"
 							class="ml-auto rounded border border-line px-2 py-0.5 text-xs hover:bg-surface-2"
 							onclick={() => mark(e.target, 'today')}
 						>
-							Marcar de nuevo hoy
+							Mark again for today
 						</button>
 					</li>
 				{/each}

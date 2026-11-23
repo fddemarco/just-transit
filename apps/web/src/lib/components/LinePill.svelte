@@ -1,10 +1,10 @@
 <script lang="ts" module>
 	import type { TransitModeKey } from '@just-transit/core';
 	export const MODE_ICON: Record<TransitModeKey, string> = {
-		colectivo: '🚌',
-		subte: 'Ⓢ',
-		tren: '🚆',
-		premetro: '🚊'
+		bus: '🚌',
+		subway: 'Ⓢ',
+		train: '🚆',
+		tram: '🚊'
 	};
 </script>
 

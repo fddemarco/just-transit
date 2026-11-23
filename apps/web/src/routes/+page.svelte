@@ -30,32 +30,32 @@
 		routingErrors: Array<{ code: string; description: string }>;
 	}
 
-	// The trip lives in the URL (?desde=lat,lon,nombre&hasta=…&cuando=…&hora=…), so it survives a trip
-	// to Preferencias and back, reloads, and can be shared or bookmarked.
+	// The trip lives in the URL (?from=lat,lon,name&to=…&when=…&time=…), so it survives a trip
+	// to Preferences and back, reloads, and can be shared or bookmarked.
 	const encodePlace = (p: PlaceValue) => `${p.lat.toFixed(6)},${p.lon.toFixed(6)},${p.label}`;
 	function decodePlace(v: string | null): PlaceValue | null {
 		const m = v?.match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),(.*)$/s);
-		return m ? { lat: Number(m[1]), lon: Number(m[2]), label: m[3] || 'Punto en el mapa' } : null;
+		return m ? { lat: Number(m[1]), lon: Number(m[2]), label: m[3] || 'Point on the map' } : null;
 	}
 	// Read the real browser URL: for history entries created by shallow routing, SvelteKit's
 	// page.url reports the pre-shallow URL when navigating back to them.
 	const sp = new URLSearchParams(location.search);
-	const initialWhen = sp.get('cuando');
+	const initialWhen = sp.get('when');
 
-	let from = $state<PlaceValue | null>(decodePlace(sp.get('desde')));
-	let to = $state<PlaceValue | null>(decodePlace(sp.get('hasta')));
+	let from = $state<PlaceValue | null>(decodePlace(sp.get('from')));
+	let to = $state<PlaceValue | null>(decodePlace(sp.get('to')));
 	let whenType = $state<'now' | 'depart' | 'arrive'>(
-		initialWhen === 'salir' ? 'depart' : initialWhen === 'llegar' ? 'arrive' : 'now'
+		initialWhen === 'depart' ? 'depart' : initialWhen === 'arrive' ? 'arrive' : 'now'
 	);
-	let whenLocal = $state(sp.get('hora') ?? localInputValue());
+	let whenLocal = $state(sp.get('time') ?? localInputValue());
 
 	$effect(() => {
 		const q = new URLSearchParams();
-		if (from) q.set('desde', encodePlace(from));
-		if (to) q.set('hasta', encodePlace(to));
+		if (from) q.set('from', encodePlace(from));
+		if (to) q.set('to', encodePlace(to));
 		if (whenType !== 'now') {
-			q.set('cuando', whenType === 'depart' ? 'salir' : 'llegar');
-			q.set('hora', whenLocal);
+			q.set('when', whenType);
+			q.set('time', whenLocal);
 		}
 		const next = q.size ? `?${q}` : '/';
 		if (location.search !== (q.size ? `?${q}` : '')) {
@@ -151,9 +151,9 @@
 	);
 
 	const WHERE: Record<AppliedWhere, string> = {
-		router: 'Usado en la búsqueda',
-		filter: 'Límites aplicados después de buscar',
-		ranking: 'Orden de los resultados'
+		router: 'Used in the search',
+		filter: 'Limits applied after searching',
+		ranking: 'Result order'
 	};
 	const applied = $derived(loaded && ev ? [...loaded.applied, ...ev.applied] : []);
 
@@ -166,7 +166,7 @@
 				else p.bike.maxTotalMeters = v;
 			});
 		set(r.value);
-		toast = { text: `${describeRelax(r)} (antes: ${prev}). Guardado en tus preferencias.`, undo: () => set(prev) };
+		toast = { text: `${describeRelax(r)} (was: ${prev ?? 'no limit'}). Saved to your preferences.`, undo: () => set(prev) };
 	}
 
 	function unavailableToday(line: LineRef) {
@@ -175,7 +175,7 @@
 			p.unavailable = markUnavailable(p.unavailable, { kind: 'line', line }, 'today', new Date());
 		});
 		toast = {
-			text: `Línea ${line.label} marcada como no disponible hasta la medianoche.`,
+			text: `Line ${line.label} marked unavailable until midnight.`,
 			undo: () => prefsState.update((p) => void (p.unavailable = before))
 		};
 	}
@@ -204,10 +204,10 @@
 		{#if it.score.preferredLines.length || it.score.avoidedLines.length}
 			<span class="mt-1 flex flex-wrap gap-1 text-[11px]">
 				{#if it.score.preferredLines.length}
-					<span class="rounded bg-accent/15 px-1.5 py-0.5 text-accent">★ usa {it.score.preferredLines.join(', ')}</span>
+					<span class="rounded bg-accent/15 px-1.5 py-0.5 text-accent">★ uses {it.score.preferredLines.join(', ')}</span>
 				{/if}
 				{#if it.score.avoidedLines.length}
-					<span class="rounded bg-warn-bg px-1.5 py-0.5 text-warn-fg">usa {it.score.avoidedLines.join(', ')} (a evitar)</span>
+					<span class="rounded bg-warn-bg px-1.5 py-0.5 text-warn-fg">uses {it.score.avoidedLines.join(', ')} (avoided)</span>
 				{/if}
 			</span>
 		{/if}
@@ -217,33 +217,33 @@
 <main class="grid min-h-0 flex-1 grid-rows-[40vh_1fr] md:grid-cols-[minmax(22rem,28rem)_1fr] md:grid-rows-1">
 	<div class="order-2 min-h-0 overflow-y-auto border-line bg-bg md:order-1 md:border-r">
 		<form class="space-y-3 border-b border-line bg-surface p-4" onsubmit={(e) => (e.preventDefault(), queryKey && search())}>
-			<PlaceInput label="Desde" bind:value={from} allowMyLocation />
+			<PlaceInput label="From" bind:value={from} allowMyLocation />
 			<div class="flex justify-end">
-				<button type="button" onclick={swap} class="-my-2 rounded px-2 text-xs text-muted hover:bg-surface-2" aria-label="Invertir origen y destino">⇅ invertir</button>
+				<button type="button" onclick={swap} class="-my-2 rounded px-2 text-xs text-muted hover:bg-surface-2" aria-label="Swap origin and destination">⇅ swap</button>
 			</div>
-			<PlaceInput label="Hasta" bind:value={to} />
+			<PlaceInput label="To" bind:value={to} />
 			<div class="flex flex-wrap items-center gap-2 text-sm">
 				<select bind:value={whenType} class="rounded-md border border-line bg-surface px-2 py-1.5">
-					<option value="now">Salir ahora</option>
-					<option value="depart">Salir a las</option>
-					<option value="arrive">Llegar antes de</option>
+					<option value="now">Leave now</option>
+					<option value="depart">Leave at</option>
+					<option value="arrive">Arrive by</option>
 				</select>
 				{#if whenType !== 'now'}
 					<input type="datetime-local" bind:value={whenLocal} class="rounded-md border border-line bg-surface px-2 py-1.5" />
 				{/if}
 				<button type="submit" disabled={!queryKey || status === 'loading'} class="ml-auto rounded-md bg-accent px-3 py-1.5 font-medium text-accent-fg disabled:opacity-40">
-					{status === 'loading' ? 'Buscando…' : 'Buscar'}
+					{status === 'loading' ? 'Searching…' : 'Search'}
 				</button>
 			</div>
 			{#if !from || !to}
-				<p class="text-xs text-muted">Escribí una dirección o tocá el mapa para elegir {from ? 'el destino' : 'el origen'}.</p>
+				<p class="text-xs text-muted">Type an address or click the map to choose the {from ? 'destination' : 'origin'}.</p>
 			{/if}
 		</form>
 
 		<div class="space-y-3 p-4">
 			{#if loaded?.source === 'fixture'}
 				<p class="rounded-md border border-warn-line bg-warn-bg px-3 py-2 text-xs text-warn-fg">
-					<strong>Datos de ejemplo.</strong> Estas rutas son sintéticas: el planificador real todavía no está conectado.
+					<strong>Demo data.</strong> These routes are synthetic: the real trip planner isn't connected yet.
 				</p>
 			{/if}
 			{#if error}
@@ -253,27 +253,27 @@
 			{#if ev && loaded}
 				<div class="flex items-center gap-2 text-sm">
 					<h2 class="font-medium">
-						{ev.groups.length} {ev.groups.length === 1 ? 'opción' : 'opciones'}
+						{ev.groups.length} {ev.groups.length === 1 ? 'option' : 'options'}
 					</h2>
 					<label class="ml-auto flex items-center gap-1 text-xs text-muted">
-						Ordenar por
+						Sort by
 						<select
 							value={prefs.ranking.optimizeFor}
 							onchange={(e) => prefsState.update((p) => (p.ranking.optimizeFor = e.currentTarget.value as typeof p.ranking.optimizeFor))}
 							class="rounded border border-line bg-surface px-1.5 py-1 text-fg"
 						>
-							<option value="balanced">Equilibrado</option>
-							<option value="fastest">Llegar antes</option>
-							<option value="fewestTransfers">Menos transbordos</option>
-							<option value="leastWalking">Caminar menos</option>
+							<option value="balanced">Balanced</option>
+							<option value="fastest">Arrive earliest</option>
+							<option value="fewestTransfers">Fewest transfers</option>
+							<option value="leastWalking">Least walking</option>
 						</select>
 					</label>
 				</div>
 
 				{#if ev.groups.length === 0}
 					<p class="text-sm text-muted">
-						No hay opciones que cumplan todas tus preferencias.
-						{#if ev.hidden.length}Mirá las alternativas ocultas abajo: podés relajar un límite con un clic.{/if}
+						No options meet all your preferences.
+						{#if ev.hidden.length}See the hidden alternatives below: you can relax a limit with one click.{/if}
 					</p>
 				{/if}
 
@@ -288,7 +288,7 @@
 									onclick={() => (expanded[g.key] = !expanded[g.key])}
 									aria-expanded={!!expanded[g.key]}
 								>
-									{expanded[g.key] ? '▾' : '▸'} {g.similar.length} {g.similar.length === 1 ? 'opción similar' : 'opciones similares'} (mismas líneas, otros horarios)
+									{expanded[g.key] ? '▾' : '▸'} {g.similar.length} {g.similar.length === 1 ? 'similar option' : 'similar options'} (same lines, other times)
 								</button>
 								{#if expanded[g.key]}
 									<ul class="space-y-1 pl-3">
@@ -307,14 +307,14 @@
 
 				{#if loaded.hasNextPage}
 					<button type="button" onclick={loadMore} disabled={status === 'more'} class="w-full rounded-md border border-line bg-surface py-2 text-sm hover:bg-surface-2 disabled:opacity-50">
-						{status === 'more' ? 'Cargando…' : 'Cargar más (salidas más tarde)'}
+						{status === 'more' ? 'Loading…' : 'Load more (later departures)'}
 					</button>
 				{/if}
 
 				{#if ev.hidden.length}
 					<details class="rounded-lg border border-line bg-hidden-bg">
 						<summary class="cursor-pointer px-3 py-2 text-sm">
-							{ev.hidden.length} {ev.hidden.length === 1 ? 'alternativa oculta' : 'alternativas ocultas'} por tus límites o por ser claramente peores
+							{ev.hidden.length} {ev.hidden.length === 1 ? 'hidden alternative' : 'hidden alternatives'} (outside your limits or clearly worse)
 						</summary>
 						<ul class="space-y-2 px-3 pb-3">
 							{#each ev.hidden as h (h.itinerary.id)}
@@ -323,7 +323,7 @@
 									<ul class="space-y-1 pl-1 text-xs">
 										{#each h.reasons as r, i (i)}
 											<li class="flex flex-wrap items-center gap-2">
-												<span class="text-muted">Oculta: {describeReason(r)}</span>
+												<span class="text-muted">Hidden: {describeReason(r)}</span>
 												{#if r.kind !== 'otp'}
 													<button type="button" class="rounded border border-line bg-surface px-1.5 py-0.5 hover:bg-surface-2" onclick={() => relax(r.relax)}>
 														{describeRelax(r.relax)}
@@ -344,7 +344,7 @@
 				{/if}
 
 				<details class="rounded-lg border border-line bg-surface">
-					<summary class="cursor-pointer px-3 py-2 text-sm">¿Por qué estas rutas?</summary>
+					<summary class="cursor-pointer px-3 py-2 text-sm">Why these routes?</summary>
 					<div class="space-y-3 px-3 pb-3 text-xs">
 						{#each Object.entries(WHERE) as [where, title] (where)}
 							{@const items = applied.filter((a) => a.where === where)}
@@ -354,7 +354,7 @@
 									<ul class="space-y-1">
 										{#each items as a, i (i)}
 											<li class="flex gap-2">
-												<a href={`/preferencias#${a.pref}`} class="text-accent hover:underline">{a.label}</a>
+												<a href={`/preferences#${a.pref}`} class="text-accent hover:underline">{a.label}</a>
 												<span class="text-muted">{a.value}</span>
 											</li>
 										{/each}
@@ -363,9 +363,9 @@
 							{/if}
 						{/each}
 						{#if ev.outsideWindow}
-							<p class="text-muted">{ev.outsideWindow} opciones quedaron fuera de esta franja horaria: aparecen con «Cargar más».</p>
+							<p class="text-muted">{ev.outsideWindow} options fell outside this time window: they appear with “Load more”.</p>
 						{/if}
-						<p class="text-muted">Horarios programados, sin tiempo real. Perfil: {prefsState.profile.name}.</p>
+						<p class="text-muted">Scheduled times, no real-time data. Profile: {prefsState.profile.name}.</p>
 					</div>
 				</details>
 			{/if}
@@ -380,7 +380,7 @@
 {#if toast}
 	<div class="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-lg items-center gap-3 rounded-lg bg-fg px-4 py-3 text-sm text-bg shadow-xl" role="status">
 		<span class="flex-1">{toast.text}</span>
-		<button type="button" class="font-medium underline" onclick={() => (toast!.undo(), (toast = null))}>Deshacer</button>
-		<button type="button" aria-label="Cerrar aviso" onclick={() => (toast = null)}>✕</button>
+		<button type="button" class="font-medium underline" onclick={() => (toast!.undo(), (toast = null))}>Undo</button>
+		<button type="button" aria-label="Dismiss" onclick={() => (toast = null)}>✕</button>
 	</div>
 {/if}

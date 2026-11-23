@@ -33,7 +33,7 @@ describe("evaluatePlan", () => {
     expect(ev.groups.map((g) => g.label.join(" → "))).toEqual(["152", "D", "39 → D"]);
     expect(ev.groups[0]!.similar).toHaveLength(1);
     expect(ev.hidden).toHaveLength(1);
-    expect(describeReason(ev.hidden[0]!.reasons[0]!)).toMatch(/más lento/);
+    expect(describeReason(ev.hidden[0]!.reasons[0]!)).toMatch(/slower/);
     expect(ev.outsideWindow).toBe(1);
   });
 
@@ -57,8 +57,8 @@ describe("evaluatePlan", () => {
 
   it("avoided and preferred lines re-rank and the breakdown says by how much", () => {
     const p = clone();
-    p.lines.avoided = [{ id: "AR:152", label: "152", mode: "colectivo" }];
-    p.lines.preferred = [{ id: "AR:39", label: "39", mode: "colectivo" }];
+    p.lines.avoided = [{ id: "AR:152", label: "152", mode: "bus" }];
+    p.lines.preferred = [{ id: "AR:39", label: "39", mode: "bus" }];
     const ev = evaluatePlan(plan.itineraries, p);
     expect(ev.groups[0]!.label).toEqual(["39", "D"]);
     expect(ev.groups[0]!.best.score).toMatchObject({ base: 3300, preferredBonus: 300, adjusted: 3000 });

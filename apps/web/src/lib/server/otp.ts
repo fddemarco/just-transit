@@ -16,7 +16,7 @@ export type Source = 'otp' | 'fixture';
 export class OtpUnavailableError extends Error {}
 
 function config(): { source: Source; url: string } {
-	if (!OTP_URL) throw new OtpUnavailableError('OTP_URL no está configurado en el servidor.');
+	if (!OTP_URL) throw new OtpUnavailableError('OTP_URL is not configured on the server.');
 	if (OTP_URL === 'fixture') return { source: 'fixture', url: OTP_URL };
 	return { source: 'otp', url: OTP_URL.replace(/\/$/, '') };
 }
@@ -26,14 +26,14 @@ async function gql<T>(url: string, query: string, variables: Record<string, unkn
 	try {
 		res = await fetch(`${url}/otp/gtfs/v1`, {
 			method: 'POST',
-			headers: { 'content-type': 'application/json', 'accept-language': 'es' },
+			headers: { 'content-type': 'application/json', 'accept-language': 'en' },
 			body: JSON.stringify({ query, variables }),
 			signal: AbortSignal.timeout(15_000)
 		});
 	} catch (e) {
-		throw new OtpUnavailableError(`No se pudo contactar al planificador (${(e as Error).message}).`);
+		throw new OtpUnavailableError(`Could not reach the trip planner (${(e as Error).message}).`);
 	}
-	if (!res.ok) throw new OtpUnavailableError(`El planificador respondió ${res.status}.`);
+	if (!res.ok) throw new OtpUnavailableError(`The trip planner responded ${res.status}.`);
 	const body = (await res.json()) as { data?: T; errors?: Array<{ message: string }> };
 	if (body.errors?.length) throw new Error(body.errors.map((e) => e.message).join('; '));
 	return body.data as T;

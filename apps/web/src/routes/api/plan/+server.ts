@@ -31,7 +31,7 @@ const Body = z.object({
 export const POST: RequestHandler = async ({ request }) => {
 	const parsed = Body.safeParse(await request.json().catch(() => null));
 	if (!parsed.success) {
-		return json({ error: 'Solicitud inválida', issues: parsed.error.issues }, { status: 400 });
+		return json({ error: 'Invalid request', issues: parsed.error.issues }, { status: 400 });
 	}
 	const { prefs, query } = parsed.data;
 	const { variables, applied } = toOtp(prefs, query, new Date());
@@ -40,6 +40,6 @@ export const POST: RequestHandler = async ({ request }) => {
 	} catch (e) {
 		if (e instanceof OtpUnavailableError) return json({ error: e.message }, { status: 503 });
 		console.error('plan failed', e);
-		return json({ error: 'El planificador devolvió un error.' }, { status: 502 });
+		return json({ error: 'The trip planner returned an error.' }, { status: 502 });
 	}
 };

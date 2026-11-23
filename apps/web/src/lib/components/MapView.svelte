@@ -120,4 +120,4 @@
 	});
 </script>
 
-<div bind:this={el} class="h-full w-full" aria-label="Mapa"></div>
+<div bind:this={el} class="h-full w-full" aria-label="Map"></div>

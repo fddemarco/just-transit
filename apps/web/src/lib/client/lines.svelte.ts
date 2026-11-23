@@ -17,7 +17,7 @@ class LinesState {
 				this.lines = r.lines ?? [];
 				this.error = r.error ?? null;
 			})
-			.catch(() => (this.error = 'No se pudo cargar la lista de líneas'))
+			.catch(() => (this.error = 'Could not load the list of lines'))
 			.finally(() => (this.loading = false));
 	}
 }

@@ -42,37 +42,37 @@ export function classifyOtpTag(tag: string): OtpNoticeCategory {
 }
 
 const OTP_TAG_TEXT: Record<string, string> = {
-  "transit-cost-filter": "Mucho más lento o incómodo que otras opciones similares",
-  "non-transit-cost-filter": "Hacerlo a pie o en bici es mucho peor que las otras opciones",
-  "transit-vs-street-filter": "Ir a pie o en bici es mejor que esta combinación",
-  "transit-vs-walk-filter": "Caminar todo el trayecto es mejor que esta combinación",
-  "bikerental-vs-walk-filter": "Casi todo el viaje es caminando; la Ecobici casi no ayuda",
-  "park-and-ride-vs-walk-filter": "Casi todo el viaje es caminando; la bici casi no ayuda",
-  "remove-itineraries-with-short-street-leg": "Incluye un tramo en bici demasiado corto",
-  "remove-walk-only-filter": "Es solo caminando",
+  "transit-cost-filter": "Much slower or less comfortable than similar options",
+  "non-transit-cost-filter": "Walking or cycling this is much worse than the other options",
+  "transit-vs-street-filter": "Walking or cycling is better than this combination",
+  "transit-vs-walk-filter": "Walking the whole way is better than this combination",
+  "bikerental-vs-walk-filter": "Almost all walking; the Ecobici leg barely helps",
+  "park-and-ride-vs-walk-filter": "Almost all walking; the bike leg barely helps",
+  "remove-itineraries-with-short-street-leg": "Includes a bike leg that is too short",
+  "remove-walk-only-filter": "Walking only",
 };
 
 export function describeReason(r: Reason): string {
   switch (r.kind) {
     case "maxTransfers":
-      return `${r.actual} transbordos: tu máximo es ${r.limit}`;
+      return `${r.actual} transfers: your maximum is ${r.limit}`;
     case "maxWalk":
-      return `${r.actual} m caminando: tu máximo es ${r.limit} m`;
+      return `${r.actual} m walking: your maximum is ${r.limit} m`;
     case "maxBike":
-      return `${r.actual} m en bici: tu máximo es ${r.limit} m`;
+      return `${r.actual} m cycling: your maximum is ${r.limit} m`;
     case "otp":
-      return OTP_TAG_TEXT[r.tag] ?? `Descartado por el planificador (${r.tag})`;
+      return OTP_TAG_TEXT[r.tag] ?? `Discarded by the router (${r.tag})`;
   }
 }
 
 export function describeRelax(r: Relax): string {
   switch (r.pref) {
     case "transfers.max":
-      return `Permitir hasta ${r.value} transbordos`;
+      return `Allow up to ${r.value} transfers`;
     case "walk.maxTotalMeters":
-      return `Permitir caminar hasta ${r.value} m`;
+      return `Allow walking up to ${r.value} m`;
     case "bike.maxTotalMeters":
-      return `Permitir pedalear hasta ${r.value} m`;
+      return `Allow cycling up to ${r.value} m`;
   }
 }
 
@@ -160,14 +160,14 @@ export function compareRanked(prefs: Prefs) {
   }
 }
 
-/** Filter + ranking settings, for the "¿Por qué estas rutas?" panel. Router settings come from toOtp. */
+/** Filter + ranking settings, for the "Why these routes?" panel. Router settings come from toOtp. */
 export function describeRules(prefs: Prefs): Applied[] {
   const out: Applied[] = [];
   if (prefs.transfers.max !== null) {
     out.push({
       where: "filter",
       pref: "transfers.max",
-      label: "Máximo de transbordos",
+      label: "Maximum transfers",
       value: String(prefs.transfers.max),
     });
   }
@@ -175,7 +175,7 @@ export function describeRules(prefs: Prefs): Applied[] {
     out.push({
       where: "filter",
       pref: "walk.maxTotalMeters",
-      label: "Máximo a caminar",
+      label: "Maximum walking",
       value: `${prefs.walk.maxTotalMeters} m`,
     });
   }
@@ -183,31 +183,31 @@ export function describeRules(prefs: Prefs): Applied[] {
     out.push({
       where: "filter",
       pref: "bike.maxTotalMeters",
-      label: "Máximo en bici",
+      label: "Maximum cycling",
       value: `${prefs.bike.maxTotalMeters} m`,
     });
   }
   const order = {
-    balanced: "Equilibrado (tiempo + comodidad según tus preferencias)",
-    fastest: "Llegar antes",
-    fewestTransfers: "Menos transbordos",
-    leastWalking: "Caminar menos",
+    balanced: "Balanced (time + comfort, per your preferences)",
+    fastest: "Arrive earliest",
+    fewestTransfers: "Fewest transfers",
+    leastWalking: "Least walking",
   }[prefs.ranking.optimizeFor];
-  out.push({ where: "ranking", pref: "ranking.optimizeFor", label: "Orden", value: order });
+  out.push({ where: "ranking", pref: "ranking.optimizeFor", label: "Sort order", value: order });
   if (prefs.lines.preferred.length) {
     out.push({
       where: "ranking",
       pref: "lines.preferred",
-      label: "Líneas preferidas (suben en la lista)",
-      value: `${prefs.lines.preferred.map((l) => l.label).join(", ")} · −${Math.round(prefs.ranking.preferredLineBonusSeconds / 60)} min c/u`,
+      label: "Preferred lines (moved up)",
+      value: `${prefs.lines.preferred.map((l) => l.label).join(", ")} · −${Math.round(prefs.ranking.preferredLineBonusSeconds / 60)} min each`,
     });
   }
   if (prefs.lines.avoided.length) {
     out.push({
       where: "ranking",
       pref: "lines.avoided",
-      label: "Líneas a evitar (bajan en la lista)",
-      value: `${prefs.lines.avoided.map((l) => l.label).join(", ")} · +${Math.round(prefs.ranking.avoidedLinePenaltySeconds / 60)} min c/u`,
+      label: "Lines to avoid (moved down)",
+      value: `${prefs.lines.avoided.map((l) => l.label).join(", ")} · +${Math.round(prefs.ranking.avoidedLinePenaltySeconds / 60)} min each`,
     });
   }
   return out;

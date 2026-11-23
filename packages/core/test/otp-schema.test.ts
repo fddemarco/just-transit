@@ -50,10 +50,10 @@ describe("OTP 2.10 schema compatibility", () => {
     ownBike: prefsWith((p) => (p.bike.kind = "own")),
     ecobici: prefsWith((p) => (p.bike.kind = "ecobici")),
     wheelchair: prefsWith((p) => (p.accessibility.wheelchair = true)),
-    noTransit: prefsWith((p) => (p.modes = { colectivo: false, subte: false, tren: false, premetro: false })),
+    noTransit: prefsWith((p) => (p.modes = { bus: false, subway: false, train: false, tram: false })),
     exclusions: prefsWith((p) => {
-      p.lines.banned = [{ id: "AR:60", label: "60", mode: "colectivo" }];
-      p.unavailable = markUnavailable([], { kind: "line", line: { id: "AR:C", label: "C", mode: "subte" } }, "today", now);
+      p.lines.banned = [{ id: "AR:60", label: "60", mode: "bus" }];
+      p.unavailable = markUnavailable([], { kind: "line", line: { id: "AR:C", label: "C", mode: "subway" } }, "today", now);
     }),
   };
 

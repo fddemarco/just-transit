@@ -1,7 +1,7 @@
 import type { UnavailableEntry, UnavailableTarget } from "./schema.ts";
 
 /**
- * User-declared unavailability ("no disponible"): the user marks a line or a whole mode as not
+ * User-declared unavailability: the user marks a line or a whole mode as not
  * running. The user owns the accuracy of this data; we only make sure it is always visible,
  * expires when promised, and is applied consistently.
  */
@@ -9,7 +9,7 @@ import type { UnavailableEntry, UnavailableTarget } from "./schema.ts";
 export const TIMEZONE = "America/Argentina/Buenos_Aires";
 /** Argentina has had no DST since 2009; a fixed offset keeps the day boundary simple and exact. */
 const BA_OFFSET = "-03:00";
-/** Expired entries stay visible this long under "Recientes" so they can be re-activated. */
+/** Expired entries stay visible this long under "Recent" so they can be re-activated. */
 export const RECENT_DAYS = 7;
 
 /** Next 00:00 in Buenos Aires after `now`, as an ISO string with offset. */

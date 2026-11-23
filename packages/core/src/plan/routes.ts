@@ -17,7 +17,7 @@ export interface LineOption extends LineRef {
 }
 
 /** Natural sort so "2" < "10" < "152" < "A". */
-const collator = new Intl.Collator("es-AR", { numeric: true, sensitivity: "base" });
+const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
 export function toLineOptions(routes: OtpRoute[]): LineOption[] {
   return routes

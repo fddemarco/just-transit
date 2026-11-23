@@ -2,11 +2,11 @@ import type { TransitModeKey } from "../prefs/schema.ts";
 import type { Itinerary, Leg, OtpLeg, OtpPlace, OtpPlanConnection, Place } from "./types.ts";
 
 const MODE_KEY: Record<string, TransitModeKey> = {
-  BUS: "colectivo",
-  TROLLEYBUS: "colectivo",
-  SUBWAY: "subte",
-  RAIL: "tren",
-  TRAM: "premetro",
+  BUS: "bus",
+  TROLLEYBUS: "bus",
+  SUBWAY: "subway",
+  RAIL: "train",
+  TRAM: "tram",
 };
 
 export function modeKeyOf(otpMode: string | null | undefined): TransitModeKey | null {

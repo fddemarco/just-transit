@@ -9,7 +9,7 @@ import { z } from "zod";
 export const PREFS_VERSION = 1 as const;
 
 /** Local names for transit modes, mapped to OTP's TransitMode in toOtp. */
-export const TRANSIT_MODES = ["colectivo", "subte", "tren", "premetro"] as const;
+export const TRANSIT_MODES = ["bus", "subway", "train", "tram"] as const;
 export const TransitModeKey = z.enum(TRANSIT_MODES);
 export type TransitModeKey = z.infer<typeof TransitModeKey>;
 
@@ -48,10 +48,10 @@ export type UnavailableEntry = z.infer<typeof UnavailableEntry>;
 export const Prefs = z.object({
   version: z.literal(PREFS_VERSION),
   modes: z.object({
-    colectivo: z.boolean(),
-    subte: z.boolean(),
-    tren: z.boolean(),
-    premetro: z.boolean(),
+    bus: z.boolean(),
+    subway: z.boolean(),
+    train: z.boolean(),
+    tram: z.boolean(),
   }),
   lines: z.object({
     /** Ranked higher by our re-ranking layer (OTP's planConnection has no preferred-routes input). */
@@ -101,7 +101,7 @@ export type Prefs = z.infer<typeof Prefs>;
 
 export const DEFAULT_PREFS: Prefs = {
   version: PREFS_VERSION,
-  modes: { colectivo: true, subte: true, tren: true, premetro: true },
+  modes: { bus: true, subway: true, train: true, tram: true },
   lines: { preferred: [], avoided: [], banned: [] },
   walk: { speedKmh: 4.8, reluctance: 2, maxTotalMeters: null },
   transfers: { costSeconds: 300, max: null },
@@ -116,7 +116,7 @@ export const DEFAULT_PREFS: Prefs = {
   results: { perPage: 6 },
 };
 
-/** Named profiles ("diario", "con bici", "de noche"). Stored as a whole in localStorage. */
+/** Named profiles ("daily", "with bike", "night"). Stored as a whole in localStorage. */
 export const Profile = z.object({ id: z.string(), name: z.string().min(1).max(40), prefs: Prefs });
 export type Profile = z.infer<typeof Profile>;
 
@@ -131,7 +131,7 @@ export function defaultProfileStore(): ProfileStore {
   return {
     version: PREFS_VERSION,
     activeId: "default",
-    profiles: [{ id: "default", name: "Diario", prefs: structuredClone(DEFAULT_PREFS) }],
+    profiles: [{ id: "default", name: "Daily", prefs: structuredClone(DEFAULT_PREFS) }],
   };
 }
 
@@ -153,6 +153,6 @@ export function parseProfileStore(
   return {
     store: defaultProfileStore(),
     ok: false,
-    issues: res.error.issues.map((i) => `${i.path.join(".") || "(raíz)"}: ${i.message}`),
+    issues: res.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`),
   };
 }

@@ -10,9 +10,9 @@
 
 <span class="flex flex-wrap items-center gap-1">
 	{#if transit.length === 0}
-		<span class="text-sm font-medium">{bike ? '🚲 En bici' : '🚶 A pie'}</span>
+		<span class="text-sm font-medium">{bike ? '🚲 By bike' : '🚶 On foot'}</span>
 	{:else}
-		{#if bike}<span title="Tramo en bici">🚲</span>{/if}
+		{#if bike}<span title="Bike leg">🚲</span>{/if}
 		{#each transit as l, i (i)}
 			{#if i > 0}<span class="text-muted" aria-hidden="true">›</span>{/if}
 			<LinePill label={l.route!.shortName} mode={l.route!.modeKey} color={l.route!.color} textColor={l.route!.textColor} />
@@ -23,5 +23,5 @@
 	<span><strong class="text-sm text-fg">{hhmm(it.start)} – {hhmm(it.end)}</strong> · {minutes(it.durationS)}</span>
 	<span>🚶 {meters(it.walkDistanceM)}</span>
 	{#if it.bikeDistanceM > 0}<span>🚲 {meters(it.bikeDistanceM)}</span>{/if}
-	<span>{it.transfers === 0 ? 'sin transbordo' : `${it.transfers} transbordo${it.transfers > 1 ? 's' : ''}`}</span>
+	<span>{it.transfers === 0 ? 'no transfers' : `${it.transfers} transfer${it.transfers > 1 ? 's' : ''}`}</span>
 </span>

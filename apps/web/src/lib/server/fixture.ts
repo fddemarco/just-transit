@@ -103,7 +103,7 @@ export function fixturePlan(v: Record<string, any>): OtpPlanConnection {
 
   return {
     searchDateTime: windowStart.toISOString(),
-    routingErrors: usable.length ? [] : [{ code: "NO_TRANSIT_CONNECTION", description: "Sin conexiones (demo)" }],
+    routingErrors: usable.length ? [] : [{ code: "NO_TRANSIT_CONNECTION", description: "No connections (demo)" }],
     pageInfo: { endCursor: page < 3 ? `fx-page-${page + 1}` : null, hasNextPage: page < 3, searchWindowUsed: "PT30M" },
     edges: items.map((node, i) => ({ cursor: `fx-${page}-${i}`, node })),
   };
@@ -142,7 +142,7 @@ function build(
       stop: stop ? { gtfsId: `FX:stop-${name}`, code: null } : null,
       vehicleRentalStation: null,
     });
-    const stopName = (j: number) => (j === 0 ? "Origen" : j === n ? "Destino" : `Parada ${j}`);
+    const stopName = (j: number) => (j === 0 ? "Origin" : j === n ? "Destination" : `Stop ${j}`);
     return {
       mode: isWalk ? "WALK" : route!.mode,
       transitLeg: !isWalk,

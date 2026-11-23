@@ -41,7 +41,7 @@ async function usig(q: string): Promise<GeoResult[]> {
   );
 }
 
-/** Photon (OSM): places, stations and landmarks that USIG doesn't know ("Obelisco", "Estación Retiro"). */
+/** Photon (OSM): places, stations and landmarks that USIG doesn't know (e.g. "Obelisco", "Retiro station"). */
 async function photon(q: string): Promise<GeoResult[]> {
   const url = new URL("https://photon.komoot.io/api/");
   url.searchParams.set("q", q);

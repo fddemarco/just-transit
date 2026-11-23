@@ -8,9 +8,9 @@ test('map initializes without worker or runtime errors', async ({ page }) => {
 	await page.route('https://tiles.openfreemap.org/**', (r) =>
 		r.fulfill({ json: { version: 8, sources: {}, layers: [] } })
 	);
-	await page.goto('/?desde=-34.6037,-58.3816,Obelisco&hasta=-34.5814,-58.4209,Plaza%20Italia');
+	await page.goto('/?from=-34.6037,-58.3816,Obelisco&to=-34.5814,-58.4209,Plaza%20Italia');
 	await expect(page.locator('.maplibregl-canvas')).toBeVisible();
-	await expect(page.getByRole('heading', { name: /\d+ opci/ })).toBeVisible();
+	await expect(page.getByRole('heading', { name: /\d+ options?$/ })).toBeVisible();
 	await page.waitForTimeout(1000);
 	expect(errors.filter((e) => !/WebGL|GPU|swiftshader/i.test(e))).toEqual([]);
 });

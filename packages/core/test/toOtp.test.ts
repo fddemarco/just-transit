@@ -22,7 +22,7 @@ describe("toOtp", () => {
 
   it("removes modes marked unavailable today, and restores them after midnight", () => {
     const p = clone();
-    p.unavailable = markUnavailable([], { kind: "mode", mode: "tren" }, "today", now);
+    p.unavailable = markUnavailable([], { kind: "mode", mode: "train" }, "today", now);
     expect(transitModes(toOtp(p, q, now).variables)).not.toContain("RAIL");
     const tomorrow = new Date("2026-11-25T07:00:00-03:00");
     expect(transitModes(toOtp(p, q, tomorrow).variables)).toContain("RAIL");
@@ -30,10 +30,10 @@ describe("toOtp", () => {
 
   it("excludes banned and unavailable lines and reports both", () => {
     const p = clone();
-    p.lines.banned = [{ id: "AR:60", label: "60", mode: "colectivo" }];
+    p.lines.banned = [{ id: "AR:60", label: "60", mode: "bus" }];
     p.unavailable = markUnavailable(
       [],
-      { kind: "line", line: { id: "AR:C", label: "C", mode: "subte" } },
+      { kind: "line", line: { id: "AR:C", label: "C", mode: "subway" } },
       "durable",
       now,
     );
@@ -46,7 +46,7 @@ describe("toOtp", () => {
 
   it("falls back to direct-only when no transit mode is usable", () => {
     const p = clone();
-    p.modes = { colectivo: false, subte: false, tren: false, premetro: false };
+    p.modes = { bus: false, subway: false, train: false, tram: false };
     expect(toOtp(p, q, now).variables.modes).toMatchObject({ directOnly: true });
   });
 

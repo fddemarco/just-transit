@@ -6,7 +6,7 @@
 	let {
 		onpick,
 		exclude = [],
-		placeholder = 'Buscar línea (ej. 152, D, Mitre)'
+		placeholder = 'Search line (e.g. 152, D, Mitre)'
 	}: { onpick: (line: LineRef) => void; exclude?: string[]; placeholder?: string } = $props();
 
 	let q = $state('');
@@ -28,10 +28,10 @@
 <div class="relative">
 	<input
 		bind:value={q}
-		placeholder={linesState.loading ? 'Cargando líneas…' : placeholder}
+		placeholder={linesState.loading ? 'Loading lines…' : placeholder}
 		disabled={linesState.loading}
 		class="w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm"
-		aria-label="Buscar línea"
+		aria-label="Search line"
 	/>
 	{#if linesState.error}<p class="mt-1 text-xs text-warn-fg">{linesState.error}</p>{/if}
 	{#if matches.length}

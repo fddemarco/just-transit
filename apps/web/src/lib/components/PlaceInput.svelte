@@ -69,24 +69,24 @@
 				{oninput}
 				onfocus={() => results.length && typed && (open = true)}
 				onblur={() => setTimeout(() => (open = false), 150)}
-				placeholder="Dirección, lugar o estación"
+				placeholder="Address, place or station"
 				class="w-full rounded-md border border-line bg-surface px-2.5 py-2 text-sm text-fg"
 				autocomplete="off"
 			/>
 			{#if allowMyLocation}
 				<button
 					type="button"
-					title="Usar mi ubicación"
-					aria-label="Usar mi ubicación"
+					title="Use my location"
+					aria-label="Use my location"
 					class="rounded-md border border-line px-2 text-sm hover:bg-surface-2"
 					onclick={() =>
 						navigator.geolocation?.getCurrentPosition((p) =>
-							pick({ label: 'Mi ubicación', lat: p.coords.latitude, lon: p.coords.longitude })
+							pick({ label: 'My location', lat: p.coords.latitude, lon: p.coords.longitude })
 						)}>◎</button
 				>
 			{/if}
 	</div>
-	{#if busy}<span class="absolute top-8 right-12 text-xs text-muted">buscando…</span>{/if}
+	{#if busy}<span class="absolute top-8 right-12 text-xs text-muted">searching…</span>{/if}
 	{#if open && results.length}
 		<ul class="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-md border border-line bg-surface shadow-lg">
 			{#each results as r (`${r.lat},${r.lon}`)}

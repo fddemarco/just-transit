@@ -12,7 +12,7 @@
 	<title>just transit · Buenos Aires</title>
 	<meta
 		name="description"
-		content="Planificador abierto de viajes en colectivo, subte, tren, bici y a pie para CABA y AMBA, con preferencias visibles y editables."
+		content="Open trip planner for buses, subway, trains, bikes and walking in CABA and AMBA, with visible and editable preferences."
 	/>
 </svelte:head>
 
@@ -22,8 +22,8 @@
 		<!-- Always visible on every screen: what the user declared as not running. -->
 		<UnavailableBar />
 		<nav class="ml-auto text-sm">
-			<a href="/preferencias" class="rounded px-2 py-1 text-muted hover:bg-surface-2 hover:text-fg">
-				Preferencias
+			<a href="/preferences" class="rounded px-2 py-1 text-muted hover:bg-surface-2 hover:text-fg">
+				Preferences
 			</a>
 		</nav>
 	</header>

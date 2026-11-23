@@ -3,7 +3,7 @@
 	import { hhmm, meters, minutes } from '#lib/client/format.ts';
 	import LinePill from './LinePill.svelte';
 
-	/** Step by step, with a one-click "No funciona hoy" for each line. */
+	/** Step by step, with a one-click "Not running today" for each line. */
 	let { it, onunavailable }: { it: Ranked; onunavailable: (line: LineRef) => void } = $props();
 </script>
 
@@ -16,27 +16,27 @@
 					{#if l.transit && l.route}
 						<div class="flex flex-wrap items-center gap-2">
 							<LinePill label={l.route.shortName} mode={l.route.modeKey} color={l.route.color} textColor={l.route.textColor} />
-							{#if l.headsign}<span class="text-muted">hacia {l.headsign}</span>{/if}
+							{#if l.headsign}<span class="text-muted">towards {l.headsign}</span>{/if}
 							{#if l.route.modeKey}
 								<button
 									type="button"
 									class="ml-auto rounded border border-line px-1.5 py-0.5 text-[11px] text-muted hover:bg-surface-2 hover:text-fg"
-									title="Excluir esta línea de las búsquedas por hoy"
+									title="Exclude this line from searches for today"
 									onclick={() => onunavailable({ id: l.route!.id, label: l.route!.shortName, mode: l.route!.modeKey! })}
 								>
-									No funciona hoy
+									Not running today
 								</button>
 							{/if}
 						</div>
 						<div class="mt-0.5">{l.from.name} → {l.to.name}</div>
 						<div class="text-xs text-muted">
-							{minutes(l.durationS)} · {l.route.modeKey ? MODE_LABEL[l.route.modeKey] : l.mode}{l.scheduled ? ' · horario programado' : ''}
+							{minutes(l.durationS)} · {l.route.modeKey ? MODE_LABEL[l.route.modeKey] : l.mode}{l.scheduled ? ' · scheduled time' : ''}
 						</div>
 					{:else}
 						<div>
-							{l.mode === 'BICYCLE' ? (l.rentedBike ? '🚲 Ecobici' : '🚲 Bici') : '🚶 Caminar'}
+							{l.mode === 'BICYCLE' ? (l.rentedBike ? '🚲 Ecobici' : '🚲 Bike') : '🚶 Walk'}
 							{meters(l.distanceM)}
-							<span class="text-muted"> · {minutes(l.durationS)} · hasta {l.to.name || 'destino'}</span>
+							<span class="text-muted"> · {minutes(l.durationS)} · to {l.to.name || 'destination'}</span>
 						</div>
 					{/if}
 				</div>
@@ -44,16 +44,16 @@
 		{/each}
 		<li class="flex gap-3">
 			<span class="w-11 shrink-0 text-xs text-muted tabular-nums">{hhmm(it.end)}</span>
-			<span class="pl-3.5 font-medium">Llegada</span>
+			<span class="pl-3.5 font-medium">Arrival</span>
 		</li>
 	</ol>
 	<details class="text-xs text-muted">
-		<summary class="cursor-pointer">Cómo se puntuó esta opción</summary>
+		<summary class="cursor-pointer">How this option was scored</summary>
 		<ul class="mt-1 space-y-0.5 pl-4">
-			<li>Costo del planificador (tiempo ponderado por caminata y transbordos): {minutes(it.score.base)}</li>
-			{#if it.score.preferredBonus > 0}<li>Bonus por líneas preferidas: −{minutes(it.score.preferredBonus)}</li>{/if}
-			{#if it.score.avoidedPenalty > 0}<li>Penalidad por líneas a evitar: +{minutes(it.score.avoidedPenalty)}</li>{/if}
-			<li>Puntaje final: {minutes(it.score.adjusted)}</li>
+			<li>Router cost (time weighted by walking and transfers): {minutes(it.score.base)}</li>
+			{#if it.score.preferredBonus > 0}<li>Preferred-line bonus: −{minutes(it.score.preferredBonus)}</li>{/if}
+			{#if it.score.avoidedPenalty > 0}<li>Avoided-line penalty: +{minutes(it.score.avoidedPenalty)}</li>{/if}
+			<li>Final score: {minutes(it.score.adjusted)}</li>
 		</ul>
 	</details>
 </div>
