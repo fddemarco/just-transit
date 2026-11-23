@@ -1,0 +1,510 @@
+{
+ "_doc": "Train lines without an open GTFS feed, built from the operators' published timetable PDFs by pdf2gtfs.py. stops are in direction-0 order, from the OSM route relation named in osm_relation. pages maps each PDF page to a service (weekday/saturday/sunday) and the direction of each block on it: 0 = stops in listed order, 1 = reversed. Cells on a page are always in travel order for that direction.",
+ "lines": [
+  {
+   "id": "BN",
+   "agency": {
+    "agency_id": "FERROVIAS",
+    "agency_name": "Ferrovías",
+    "agency_url": "https://www.trenbelgranonorte.com.ar",
+    "agency_timezone": "America/Argentina/Buenos_Aires",
+    "agency_lang": "es"
+   },
+   "route": {
+    "route_short_name": "Belgrano Norte",
+    "route_long_name": "Retiro – Villa Rosa",
+    "route_type": 2
+   },
+   "source": {
+    "page": "https://www.trenbelgranonorte.com.ar/horarios.html",
+    "pdf": "https://www.trenbelgranonorte.com.ar/img/horarios-tren-belgrano-norte.pdf",
+    "title": "Horario N° 21",
+    "valid_from": "2026-05-19"
+   },
+   "layout": "trip-rows",
+   "osm_relation": 129384,
+   "headsigns": [
+    "Villa Rosa",
+    "Retiro"
+   ],
+   "pages": {
+    "1": {
+     "service": "weekday",
+     "expect": "LUNES A VIERNES - TRENES HACIA VILLA ROSA",
+     "blocks": [
+      0
+     ]
+    },
+    "2": {
+     "service": "weekday",
+     "expect": "LUNES A VIERNES - TRENES HACIA VILLA ROSA",
+     "blocks": [
+      0
+     ]
+    },
+    "3": {
+     "service": "weekday",
+     "expect": "LUNES A VIERNES - TRENES HACIA VILLA ROSA",
+     "blocks": [
+      0
+     ]
+    },
+    "4": {
+     "service": "weekday",
+     "expect": "LUNES A VIERNES - TRENES HACIA RETIRO",
+     "blocks": [
+      1
+     ]
+    },
+    "5": {
+     "service": "weekday",
+     "expect": "LUNES A VIERNES - TRENES HACIA RETIRO",
+     "blocks": [
+      1
+     ]
+    },
+    "6": {
+     "service": "weekday",
+     "expect": "LUNES A VIERNES - TRENES HACIA RETIRO",
+     "blocks": [
+      1
+     ]
+    },
+    "7": {
+     "service": "saturday",
+     "expect": "SÁBADOS - TRENES HACIA VILLA ROSA",
+     "blocks": [
+      0
+     ]
+    },
+    "8": {
+     "service": "saturday",
+     "expect": "SÁBADOS - TRENES HACIA VILLA ROSA",
+     "blocks": [
+      0
+     ]
+    },
+    "9": {
+     "service": "saturday",
+     "expect": "SÁBADOS - TRENES HACIA VILLA ROSA",
+     "blocks": [
+      0
+     ]
+    },
+    "10": {
+     "service": "saturday",
+     "expect": "SÁBADOS - TRENES HACIA RETIRO",
+     "blocks": [
+      1
+     ]
+    },
+    "11": {
+     "service": "saturday",
+     "expect": "SÁBADOS - TRENES HACIA RETIRO",
+     "blocks": [
+      1
+     ]
+    },
+    "12": {
+     "service": "saturday",
+     "expect": "SÁBADOS - TRENES HACIA RETIRO",
+     "blocks": [
+      1
+     ]
+    },
+    "13": {
+     "service": "sunday",
+     "expect": "DOMINGOS Y FERIADOS - TRENES HACIA VILLA ROSA",
+     "blocks": [
+      0
+     ]
+    },
+    "14": {
+     "service": "sunday",
+     "expect": "DOMINGOS Y FERIADOS - TRENES HACIA VILLA ROSA",
+     "blocks": [
+      0
+     ]
+    },
+    "15": {
+     "service": "sunday",
+     "expect": "DOMINGOS Y FERIADOS - TRENES HACIA RETIRO",
+     "blocks": [
+      1
+     ]
+    },
+    "16": {
+     "service": "sunday",
+     "expect": "DOMINGOS Y FERIADOS - TRENES HACIA RETIRO",
+     "blocks": [
+      1
+     ]
+    }
+   },
+   "stops": [
+    {
+     "name": "Retiro",
+     "lat": -34.589974,
+     "lon": -58.374662,
+     "osm_node": 4218379554
+    },
+    {
+     "name": "Saldías",
+     "lat": -34.572469,
+     "lon": -58.402675,
+     "osm_node": 11553116505
+    },
+    {
+     "name": "Ciudad Universitaria",
+     "lat": -34.543087,
+     "lon": -58.447782,
+     "osm_node": 5676857702
+    },
+    {
+     "name": "Aristóbulo del Valle",
+     "lat": -34.537604,
+     "lon": -58.478089,
+     "osm_node": 2796206432
+    },
+    {
+     "name": "Padilla",
+     "lat": -34.543655,
+     "lon": -58.500188,
+     "osm_node": 2796206433
+    },
+    {
+     "name": "Florida",
+     "lat": -34.537166,
+     "lon": -58.513074,
+     "osm_node": 2796379111
+    },
+    {
+     "name": "Munro",
+     "lat": -34.53168,
+     "lon": -58.523856,
+     "osm_node": 2796379112
+    },
+    {
+     "name": "Carapachay",
+     "lat": -34.528825,
+     "lon": -58.537391,
+     "osm_node": 2798173845
+    },
+    {
+     "name": "Villa Adelina",
+     "lat": -34.523733,
+     "lon": -58.546218,
+     "osm_node": 2798173876
+    },
+    {
+     "name": "Boulogne Sur Mer",
+     "lat": -34.509005,
+     "lon": -58.564828,
+     "osm_node": 7901443604
+    },
+    {
+     "name": "Vicealmirante Montes",
+     "lat": -34.504176,
+     "lon": -58.619477,
+     "osm_node": 250419071
+    },
+    {
+     "name": "Don Torcuato",
+     "lat": -34.502651,
+     "lon": -58.642486,
+     "osm_node": 250419066
+    },
+    {
+     "name": "Adolfo Sourdeaux",
+     "lat": -34.502992,
+     "lon": -58.666055,
+     "osm_node": 337444873
+    },
+    {
+     "name": "Villa de Mayo",
+     "lat": -34.503391,
+     "lon": -58.680701,
+     "osm_node": 337444908
+    },
+    {
+     "name": "Los Polvorines",
+     "lat": -34.498799,
+     "lon": -58.695047,
+     "osm_node": 1534529969
+    },
+    {
+     "name": "Pablo Nogués",
+     "lat": -34.493728,
+     "lon": -58.706379,
+     "osm_node": 337444927
+    },
+    {
+     "name": "Grand Bourg",
+     "lat": -34.485307,
+     "lon": -58.725332,
+     "osm_node": 337444935
+    },
+    {
+     "name": "Tierras Altas",
+     "lat": -34.478993,
+     "lon": -58.739475,
+     "osm_node": 250418499
+    },
+    {
+     "name": "Tortuguitas",
+     "lat": -34.470795,
+     "lon": -58.757878,
+     "osm_node": 7795885869
+    },
+    {
+     "name": "Manuel Alberti",
+     "lat": -34.462855,
+     "lon": -58.775626,
+     "osm_node": 250420087
+    },
+    {
+     "name": "Del Viso",
+     "lat": -34.453563,
+     "lon": -58.796409,
+     "osm_node": 250420083
+    },
+    {
+     "name": "Cecilia Grierson",
+     "lat": -34.439565,
+     "lon": -58.823546,
+     "osm_node": 4085157636
+    },
+    {
+     "name": "Villa Rosa",
+     "lat": -34.416379,
+     "lon": -58.871969,
+     "osm_node": 307328660
+    }
+   ]
+  },
+  {
+   "id": "URQ",
+   "agency": {
+    "agency_id": "METROVIAS",
+    "agency_name": "Metrovías",
+    "agency_url": "https://metrovias.com.ar",
+    "agency_timezone": "America/Argentina/Buenos_Aires",
+    "agency_lang": "es"
+   },
+   "route": {
+    "route_short_name": "Urquiza",
+    "route_long_name": "Federico Lacroze – General Lemos",
+    "route_type": 2
+   },
+   "source": {
+    "page": "https://metrovias.com.ar/index.php/horarios-del-servicio-linea-urquiza/",
+    "pdf": "https://metrovias.com.ar/wp-content/uploads/2026/04/Horarios-Urquiza-invierno-2026-WEB-2.pdf",
+    "title": "Invierno 2026",
+    "valid_from": "2026-03-02"
+   },
+   "layout": "stop-rows",
+   "_layout_note": "Station names and day headings are vector outlines, not text: the page map below was read off the rendered pages. Each page has a block to Gral. Lemos above the 'A Federico Lacroze' heading and the reverse block below it.",
+   "block_marker": "Federico",
+   "osm_relation": 1889579,
+   "headsigns": [
+    "General Lemos",
+    "Federico Lacroze"
+   ],
+   "pages": {
+    "1": {
+     "service": "weekday",
+     "blocks": [
+      0,
+      1
+     ]
+    },
+    "2": {
+     "service": "weekday",
+     "blocks": [
+      0,
+      1
+     ]
+    },
+    "3": {
+     "service": "weekday",
+     "blocks": [
+      0,
+      1
+     ]
+    },
+    "4": {
+     "service": "saturday",
+     "blocks": [
+      0,
+      1
+     ]
+    },
+    "5": {
+     "service": "saturday",
+     "blocks": [
+      0,
+      1
+     ]
+    },
+    "6": {
+     "service": "sunday",
+     "blocks": [
+      0,
+      1
+     ]
+    }
+   },
+   "stops": [
+    {
+     "name": "Federico Lacroze",
+     "lat": -34.586717,
+     "lon": -58.455804,
+     "osm_node": 1570058058
+    },
+    {
+     "name": "José Artigas",
+     "lat": -34.590107,
+     "lon": -58.466286,
+     "osm_node": 1570043929
+    },
+    {
+     "name": "Pedro Arata",
+     "lat": -34.592506,
+     "lon": -58.47702,
+     "osm_node": 1570043965
+    },
+    {
+     "name": "Doctor Francisco Beiró",
+     "lat": -34.593234,
+     "lon": -58.494658,
+     "osm_node": 567929672
+    },
+    {
+     "name": "El Libertador",
+     "lat": -34.594642,
+     "lon": -58.504205,
+     "osm_node": 2349935085
+    },
+    {
+     "name": "Antonio Devoto",
+     "lat": -34.595617,
+     "lon": -58.510551,
+     "osm_node": 279685907
+    },
+    {
+     "name": "Coronel Lynch",
+     "lat": -34.597197,
+     "lon": -58.52439,
+     "osm_node": 2703120296
+    },
+    {
+     "name": "Fernández Moreno",
+     "lat": -34.595566,
+     "lon": -58.535331,
+     "osm_node": 2703090241
+    },
+    {
+     "name": "Lourdes",
+     "lat": -34.593804,
+     "lon": -58.546983,
+     "osm_node": 4875379069
+    },
+    {
+     "name": "Tropezón",
+     "lat": -34.591922,
+     "lon": -58.559361,
+     "osm_node": 2703090309
+    },
+    {
+     "name": "José María Bosch",
+     "lat": -34.590022,
+     "lon": -58.571852,
+     "osm_node": 2693221085
+    },
+    {
+     "name": "Martín Coronado",
+     "lat": -34.588988,
+     "lon": -58.590671,
+     "osm_node": 2690231519
+    },
+    {
+     "name": "Pablo Podestá",
+     "lat": -34.588425,
+     "lon": -58.60654,
+     "osm_node": 2690231528
+    },
+    {
+     "name": "Jorge Newbery",
+     "lat": -34.5879,
+     "lon": -58.620332,
+     "osm_node": 2687468270
+    },
+    {
+     "name": "Rubén Darío",
+     "lat": -34.587581,
+     "lon": -58.629248,
+     "osm_node": 2687468344
+    },
+    {
+     "name": "Ejército de los Andes",
+     "lat": -34.580231,
+     "lon": -58.640396,
+     "osm_node": 1533321301
+    },
+    {
+     "name": "Juan B. de La Salle",
+     "lat": -34.573336,
+     "lon": -58.645628,
+     "osm_node": 1532790433
+    },
+    {
+     "name": "Sargento Barrufaldi",
+     "lat": -34.562466,
+     "lon": -58.660274,
+     "osm_node": 1533313617
+    },
+    {
+     "name": "Capitán Lozano",
+     "lat": -34.555362,
+     "lon": -58.66989,
+     "osm_node": 2672113856
+    },
+    {
+     "name": "Teniente Agneta",
+     "lat": -34.548904,
+     "lon": -58.678843,
+     "osm_node": 1533316696
+    },
+    {
+     "name": "Campo de Mayo",
+     "lat": -34.54382,
+     "lon": -58.685793,
+     "osm_node": 1533317637
+    },
+    {
+     "name": "Sargento Cabral",
+     "lat": -34.537212,
+     "lon": -58.694938,
+     "osm_node": 3238748434
+    },
+    {
+     "name": "General Lemos",
+     "lat": -34.532978,
+     "lon": -58.700804,
+     "osm_node": 3238748420
+    }
+   ],
+   "corrections": [
+    {
+     "page": 1,
+     "block": 1,
+     "trip_starts": "09:49",
+     "stop": 16,
+     "was": "10:13",
+     "is": "10:23",
+     "note": "Weekday, to Federico Lacroze: Fernández Moreno printed as 10:13 between 10:21 and 10:25."
+    }
+   ]
+  }
+ ]
+}

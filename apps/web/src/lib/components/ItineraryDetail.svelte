@@ -5,13 +5,17 @@
 
 	/** Step by step, with a one-click "Not running today" for each line. */
 	let { it, onunavailable }: { it: Ranked; onunavailable: (line: LineRef) => void } = $props();
+	const APPROX_HINT =
+		'No current public timetable exists for this line: times come from an older official timetable and can be off. The route and stops are real.';
 </script>
 
 <div class="space-y-3">
 	<ol class="space-y-2 text-sm">
 		{#each it.legs as l, i (i)}
 			<li class="flex gap-3">
-				<span class="w-11 shrink-0 pt-0.5 text-xs text-muted tabular-nums">{hhmm(l.start)}</span>
+				<span class="w-11 shrink-0 pt-0.5 text-xs text-muted tabular-nums" title={l.approximateTimes ? APPROX_HINT : undefined}
+					>{l.approximateTimes ? '~' : ''}{hhmm(l.start)}</span
+				>
 				<div class="min-w-0 flex-1 border-l-2 pl-3" style:border-color={l.route?.color ?? 'var(--line)'}>
 					{#if l.transit && l.route}
 						<div class="flex flex-wrap items-center gap-2">
@@ -30,7 +34,12 @@
 						</div>
 						<div class="mt-0.5">{l.from.name} → {l.to.name}</div>
 						<div class="text-xs text-muted">
-							{minutes(l.durationS)} · {l.route.modeKey ? MODE_LABEL[l.route.modeKey] : l.mode}{l.scheduled ? ' · scheduled time' : ''}
+							{minutes(l.durationS)} · {l.route.modeKey ? MODE_LABEL[l.route.modeKey] : l.mode}
+							{#if l.approximateTimes}
+								· <span class="text-warn-fg underline decoration-dotted" title={APPROX_HINT}>approximate times</span>
+							{:else if l.scheduled}
+								· scheduled time
+							{/if}
 						</div>
 					{:else}
 						<div>

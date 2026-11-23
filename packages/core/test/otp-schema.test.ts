@@ -7,7 +7,7 @@ import { markUnavailable } from "../src/prefs/unavailable.ts";
 import { PLAN_QUERY, ROUTES_QUERY } from "../src/plan/query.ts";
 import { toOtp } from "../src/plan/toOtp.ts";
 
-// Pinned to the OTP version we build and serve with (infra/otp/OTP_VERSION).
+// Pinned to the OTP version we build and serve with (infra/otp/OTP_IMAGE).
 const schema = buildSchema(
   readFileSync(new URL("./otp-2.10.0.schema.graphqls", import.meta.url), "utf8"),
 );

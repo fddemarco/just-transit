@@ -31,6 +31,7 @@ export function ride(
   route: string,
   mode: "BUS" | "SUBWAY" | "RAIL" | "TRAM",
   at = "2026-11-24T08:05:00-03:00",
+  feed = "AR",
 ): OtpLeg {
   return {
     mode,
@@ -41,10 +42,10 @@ export function ride(
     rentedBike: false,
     start: { scheduledTime: at, estimated: null },
     end: { scheduledTime: at, estimated: null },
-    from: place("Stop", `AR:${route}-stop`),
+    from: place("Stop", `${feed}:${route}-stop`),
     to: place("Stop 2"),
     route: {
-      gtfsId: `AR:${route}`,
+      gtfsId: `${feed}:${route}`,
       shortName: route,
       longName: null,
       color: "FF0000",

@@ -19,7 +19,7 @@ const R: Record<string, FxRoute> = {
   D: { gtfsId: "FX:D", shortName: "D", longName: "Catedral – Congreso de Tucumán", mode: "SUBWAY", color: "02DB2E", textColor: "000000" },
   C: { gtfsId: "FX:C", shortName: "C", longName: "Retiro – Constitución", mode: "SUBWAY", color: "233AA8", textColor: "FFFFFF" },
   B: { gtfsId: "FX:B", shortName: "B", longName: "L. N. Alem – J. M. de Rosas", mode: "SUBWAY", color: "EB0909", textColor: "FFFFFF" },
-  MIT: { gtfsId: "FX:MIT", shortName: "Mitre", longName: "Retiro – Tigre", mode: "RAIL", color: "00A0E3", textColor: "FFFFFF" },
+  MIT: { gtfsId: "TRE:MIT", shortName: "Mitre", longName: "Retiro – Tigre", mode: "RAIL", color: "00A0E3", textColor: "FFFFFF" },
 };
 
 export function fixtureRoutes(): OtpRoute[] {

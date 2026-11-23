@@ -9,6 +9,17 @@ const MODE_KEY: Record<string, TransitModeKey> = {
   TRAM: "tram",
 };
 
+/**
+ * GTFS feed ids (build-config.json `feedId`) whose timetables are replayed from an old feed rather than current.
+ * TRE: the only public AMBA train feed is a 2020 timetable, rolled onto current dates by
+ * infra/otp/scripts/roll-gtfs-calendar.py. Remove it here once a current train feed is wired in.
+ */
+export const APPROXIMATE_TIME_FEEDS: ReadonlySet<string> = new Set(["TRE"]);
+
+export function feedIdOf(gtfsId: string): string {
+  return gtfsId.split(":", 1)[0]!;
+}
+
 export function modeKeyOf(otpMode: string | null | undefined): TransitModeKey | null {
   return (otpMode && MODE_KEY[otpMode]) || null;
 }
@@ -52,6 +63,7 @@ function leg(l: OtpLeg): Leg {
     start: l.start.estimated?.time ?? l.start.scheduledTime,
     end: l.end.estimated?.time ?? l.end.scheduledTime,
     scheduled: !l.start.estimated,
+    approximateTimes: !!l.route && APPROXIMATE_TIME_FEEDS.has(feedIdOf(l.route.gtfsId)),
     durationS: l.duration,
     distanceM: l.distance,
     geometry: l.legGeometry?.points ?? null,

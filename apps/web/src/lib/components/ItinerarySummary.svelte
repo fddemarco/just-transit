@@ -6,6 +6,7 @@
 	let { it }: { it: Itinerary } = $props();
 	const transit = $derived(it.legs.filter((l) => l.transit && l.route));
 	const bike = $derived(it.legs.some((l) => l.mode === 'BICYCLE'));
+	const approx = $derived(it.legs.some((l) => l.approximateTimes));
 </script>
 
 <span class="flex flex-wrap items-center gap-1">
@@ -20,7 +21,10 @@
 	{/if}
 </span>
 <span class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">
-	<span><strong class="text-sm text-fg">{hhmm(it.start)} – {hhmm(it.end)}</strong> · {minutes(it.durationS)}</span>
+	<span title={approx ? 'Includes a line with approximate times' : undefined}
+		><strong class="text-sm text-fg">{approx ? '~' : ''}{hhmm(it.start)} – {approx ? '~' : ''}{hhmm(it.end)}</strong> ·
+		{minutes(it.durationS)}</span
+	>
 	<span>🚶 {meters(it.walkDistanceM)}</span>
 	{#if it.bikeDistanceM > 0}<span>🚲 {meters(it.bikeDistanceM)}</span>{/if}
 	<span>{it.transfers === 0 ? 'no transfers' : `${it.transfers} transfer${it.transfers > 1 ? 's' : ''}`}</span>

@@ -7,7 +7,8 @@
   "transitFeeds": [
     { "type": "gtfs", "feedId": "COL", "source": "colectivos-gtfs.zip" },
     { "type": "gtfs", "feedId": "SUB", "source": "subtes-gtfs.zip" },
-    { "type": "gtfs", "feedId": "TRE", "source": "trenes-gtfs.zip" }
+    { "type": "gtfs", "feedId": "TRE", "source": "trenes-gtfs.zip" },
+    { "type": "gtfs", "feedId": "TT", "source": "timetables-gtfs.zip" }
   ],
   "osm": [{ "source": "amba.osm.pbf" }]
 }

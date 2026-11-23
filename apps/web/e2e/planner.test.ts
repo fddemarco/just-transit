@@ -85,3 +85,12 @@ test('similar options expand and load more appends later departures', async ({ p
 	await page.getByRole('button', { name: /Load more/ }).click();
 	await expect.poll(() => cards.count()).toBeGreaterThan(n);
 });
+
+test('train legs from the stale timetable are marked approximate', async ({ page }) => {
+	await setup(page);
+	await searchTrip(page);
+	const option = page.getByRole('button', { name: /Mitre/ }).first();
+	await expect(option).toContainText(/~\d{2}:\d{2}/);
+	await option.click();
+	await expect(page.getByText('approximate times').first()).toBeVisible();
+});

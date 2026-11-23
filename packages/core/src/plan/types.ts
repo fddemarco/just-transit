@@ -82,6 +82,8 @@ export interface Leg {
   end: string;
   /** False when OTP gave a real-time estimate for this leg. Always true in v1 (no GTFS-RT). */
   scheduled: boolean;
+  /** True when the leg's timetable is known to be stale (see APPROXIMATE_TIME_FEEDS): route and stops are real, times are not. */
+  approximateTimes: boolean;
   durationS: number;
   distanceM: number;
   /** Encoded polyline (Google format, precision 5). */

@@ -6,10 +6,12 @@ auth="client_id=${APITRANSPORTE_CLIENT_ID}&client_secret=${APITRANSPORTE_CLIENT_
 base=https://apitransporte.buenosaires.gob.ar
 curl -fL --retry 3 -o "$DATA/colectivos-gtfs.zip" "$base/colectivos/feed-gtfs?$auth"
 curl -fL --retry 3 -o "$DATA/subtes-gtfs.zip" "$base/subtes/feed-gtfs?$auth"
-if [ -n "${TRENES_GTFS_URL:-}" ]; then
-  curl -fL --retry 3 -o "$DATA/trenes-gtfs.zip" "$TRENES_GTFS_URL"
-else
-  echo "WARN: TRENES_GTFS_URL not set; building without trains" >&2
-  rm -f "$DATA/trenes-gtfs.zip"
-fi
+# Trains: no current public feed exists (checked 2026-11). The default is the City's open-data copy of the
+# Trenes Argentinos feed: a Feb–Apr 2020 timetable without Urquiza / Belgrano Norte. Override with TRENES_GTFS_URL.
+curl -fL --retry 3 -o "$DATA/trenes-gtfs.zip" \
+  "${TRENES_GTFS_URL:-https://cdn.buenosaires.gob.ar/datosabiertos/datasets/trenes-gtfs/trenes-gtfs.zip}"
+# Replays an expired timetable on current dates (no-op for a current feed). Legs from it are flagged approximate.
+python3 -I "$(dirname "$0")/roll-gtfs-calendar.py" "$DATA/trenes-gtfs.zip"
+# Lines with no GTFS at all (Belgrano Norte, Urquiza): committed GTFS parsed from operator PDFs, see timetables/.
+python3 -I "$OTP_DIR/timetables/pack.py" "$DATA/timetables-gtfs.zip"
 for f in "$DATA"/*-gtfs.zip; do unzip -tq "$f" >/dev/null && echo "ok  $(basename "$f") $(du -h "$f" | cut -f1)"; done

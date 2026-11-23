@@ -1,0 +1,4 @@
+service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date
+BN-weekday,1,1,1,1,1,0,0,20260519,20270519
+BN-saturday,0,0,0,0,0,1,0,20260519,20270519
+BN-sunday,0,0,0,0,0,0,1,20260519,20270519

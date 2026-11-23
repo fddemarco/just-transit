@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Shift an expired GTFS feed's service calendar forward by whole weeks, in place.
+
+The only public AMBA train feed (City open data) is a Feb–Apr 2020 timetable. OTP only imports service inside
+build-config.json's transitServiceStart/End window (-3 d … +30 d), so as published it contributes no trips at all.
+Shifting by whole weeks keeps every weekday pattern (Mon–Fri vs weekend service) intact: the result is the 2020
+timetable replayed on current dates. Times are therefore approximate; the UI says so for these legs (see
+APPROXIMATE_TIME_FEEDS in packages/core/src/plan/normalize.ts).
+
+A feed that already covers today + MIN_AHEAD_DAYS is left untouched, so swapping in a current feed needs no change here.
+Usage: roll-gtfs-calendar.py <feed.zip>   (stdlib only; run with python3 -I)
+"""
+
+import csv
+import datetime as dt
+import io
+import math
+import os
+import sys
+import tempfile
+import zipfile
+
+MIN_AHEAD_DAYS = 45  # > OTP's +30 d window, with slack for a weekly rebuild
+LEAD_DAYS = 7  # shifted service starts at least this long before today
+FMT = "%Y%m%d"
+
+
+def parse(s: str) -> dt.date:
+    return dt.datetime.strptime(s.strip(), FMT).date()
+
+
+def read_csv(z: zipfile.ZipFile, name: str):
+    if name not in z.namelist():
+        return None, None
+    reader = csv.DictReader(io.TextIOWrapper(z.open(name), "utf-8-sig"))
+    rows = list(reader)
+    return reader.fieldnames, rows
+
+
+def write_csv(fields, rows) -> bytes:
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=fields, lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+    return buf.getvalue().encode("utf-8")
+
+
+def main(path: str) -> None:
+    today = dt.date.today()
+    with zipfile.ZipFile(path) as z:
+        cal_fields, cal = read_csv(z, "calendar.txt")
+        cd_fields, cd = read_csv(z, "calendar_dates.txt")
+        fi_fields, fi = read_csv(z, "feed_info.txt")
+        dates = [parse(r[k]) for r in cal or [] for k in ("start_date", "end_date")]
+        dates += [parse(r["date"]) for r in cd or []]
+        if not dates:
+            sys.exit(f"{path}: no calendar.txt / calendar_dates.txt dates")
+        first, last = min(dates), max(dates)
+        if last >= today + dt.timedelta(days=MIN_AHEAD_DAYS):
+            print(f"calendar ok: {os.path.basename(path)} runs {first} … {last}")
+            return
+        span = (last - first).days
+        if span < LEAD_DAYS + MIN_AHEAD_DAYS:
+            sys.exit(f"{path}: calendar spans only {span} days, too short to roll forward")
+        weeks = math.ceil(((today - dt.timedelta(days=LEAD_DAYS)) - first).days / 7)
+        # Largest whole-week shift that still starts on/before today - LEAD_DAYS.
+        if first + dt.timedelta(weeks=weeks) > today - dt.timedelta(days=LEAD_DAYS):
+            weeks -= 1
+        delta = dt.timedelta(weeks=weeks)
+        shift = lambda s: (parse(s) + delta).strftime(FMT) if s.strip() else s  # noqa: E731
+
+        replaced = {}
+        if cal:
+            for r in cal:
+                r["start_date"], r["end_date"] = shift(r["start_date"]), shift(r["end_date"])
+            replaced["calendar.txt"] = write_csv(cal_fields, cal)
+        if cd:
+            for r in cd:
+                r["date"] = shift(r["date"])
+            replaced["calendar_dates.txt"] = write_csv(cd_fields, cd)
+        if fi:
+            for r in fi:
+                for k in ("feed_start_date", "feed_end_date"):
+                    if r.get(k):
+                        r[k] = shift(r[k])
+                r["feed_version"] = f"{r.get('feed_version') or ''}+rolled-{weeks}w".lstrip("+")
+            if "feed_version" not in fi_fields:
+                fi_fields = [*fi_fields, "feed_version"]
+            replaced["feed_info.txt"] = write_csv(fi_fields, fi)
+
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)), suffix=".zip")
+        os.close(fd)
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as out:
+            for info in z.infolist():
+                out.writestr(info.filename, replaced.get(info.filename) or z.read(info.filename))
+    os.replace(tmp, path)
+    print(
+        f"calendar rolled: {os.path.basename(path)} {first} … {last} → "
+        f"{first + delta} … {last + delta} (+{weeks} weeks; times are approximate)"
+    )
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    main(sys.argv[1])
