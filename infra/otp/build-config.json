@@ -1,0 +1,13 @@
+{
+  "transitServiceStart": "-P3D",
+  "transitServiceEnd": "P30D",
+  "osmDefaults": { "timeZone": "America/Argentina/Buenos_Aires", "osmTagMapping": "default" },
+  "staticBikeParkAndRide": true,
+  "transitModelTimeZone": "America/Argentina/Buenos_Aires",
+  "transitFeeds": [
+    { "type": "gtfs", "feedId": "COL", "source": "colectivos-gtfs.zip" },
+    { "type": "gtfs", "feedId": "SUB", "source": "subtes-gtfs.zip" },
+    { "type": "gtfs", "feedId": "TRE", "source": "trenes-gtfs.zip" }
+  ],
+  "osm": [{ "source": "amba.osm.pbf" }]
+}

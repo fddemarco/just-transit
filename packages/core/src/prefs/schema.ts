@@ -1,0 +1,158 @@
+import { z } from "zod";
+
+/**
+ * User preferences. This is the single source of truth for everything the user can configure:
+ * the settings UI is generated from it field by field, and every value that affects routing is
+ * reported back in the plan explanation. Nothing that changes results may live outside this schema.
+ */
+
+export const PREFS_VERSION = 1 as const;
+
+/** Local names for transit modes, mapped to OTP's TransitMode in toOtp. */
+export const TRANSIT_MODES = ["colectivo", "subte", "tren", "premetro"] as const;
+export const TransitModeKey = z.enum(TRANSIT_MODES);
+export type TransitModeKey = z.infer<typeof TransitModeKey>;
+
+/** A transit line as identified by OTP (`feedId:routeId`) plus what we show to the user. */
+export const LineRef = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  mode: TransitModeKey,
+});
+export type LineRef = z.infer<typeof LineRef>;
+
+/**
+ * A preference with a soft part (a weight sent to the router) and an optional hard limit
+ * (applied by us after routing; violations are shown in the filtered tray, never silently dropped).
+ */
+const hardLimit = z.number().int().positive().nullable();
+
+export const UnavailableTarget = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("line"), line: LineRef }),
+  z.object({ kind: z.literal("mode"), mode: TransitModeKey }),
+]);
+export type UnavailableTarget = z.infer<typeof UnavailableTarget>;
+
+export const UnavailableEntry = z.object({
+  id: z.string(),
+  target: UnavailableTarget,
+  /** "today": expires at the next local midnight in Buenos Aires. "durable": until removed. */
+  scope: z.enum(["today", "durable"]),
+  createdAt: z.iso.datetime({ offset: true }),
+  /** null when durable. */
+  expiresAt: z.iso.datetime({ offset: true }).nullable(),
+  note: z.string().max(200).optional(),
+});
+export type UnavailableEntry = z.infer<typeof UnavailableEntry>;
+
+export const Prefs = z.object({
+  version: z.literal(PREFS_VERSION),
+  modes: z.object({
+    colectivo: z.boolean(),
+    subte: z.boolean(),
+    tren: z.boolean(),
+    premetro: z.boolean(),
+  }),
+  lines: z.object({
+    /** Ranked higher by our re-ranking layer (OTP's planConnection has no preferred-routes input). */
+    preferred: z.array(LineRef),
+    /** Ranked lower by our re-ranking layer, but still shown. */
+    avoided: z.array(LineRef),
+    /** Never used: excluded in the OTP query itself. */
+    banned: z.array(LineRef),
+  }),
+  walk: z.object({
+    speedKmh: z.number().min(2).max(7),
+    /** 1 = walking is as good as riding; higher = avoid walking. Sent to OTP. */
+    reluctance: z.number().min(1).max(10),
+    /** Hard limit on total walking per trip, in meters. */
+    maxTotalMeters: hardLimit,
+  }),
+  transfers: z.object({
+    /** Extra cost per transfer, in seconds-equivalent. Sent to OTP. */
+    costSeconds: z.number().int().min(0).max(1800),
+    /** Hard limit on the number of transfers. */
+    max: z.number().int().min(0).max(6).nullable(),
+  }),
+  bike: z.object({
+    /** none: no bike. own: ride your bike (park at a station or ride all the way). ecobici: rent. */
+    kind: z.enum(["none", "own", "ecobici"]),
+    speedKmh: z.number().min(8).max(30),
+    reluctance: z.number().min(1).max(10),
+    maxTotalMeters: hardLimit,
+  }),
+  accessibility: z.object({
+    wheelchair: z.boolean(),
+  }),
+  ranking: z.object({
+    /** How the shown results are ordered. */
+    optimizeFor: z.enum(["balanced", "fastest", "fewestTransfers", "leastWalking"]),
+    /** Seconds-equivalent bonus per preferred-line leg. */
+    preferredLineBonusSeconds: z.number().int().min(0).max(1800),
+    /** Seconds-equivalent penalty per avoided-line leg. */
+    avoidedLinePenaltySeconds: z.number().int().min(0).max(3600),
+  }),
+  unavailable: z.array(UnavailableEntry),
+  results: z.object({
+    perPage: z.number().int().min(1).max(20),
+  }),
+});
+export type Prefs = z.infer<typeof Prefs>;
+
+export const DEFAULT_PREFS: Prefs = {
+  version: PREFS_VERSION,
+  modes: { colectivo: true, subte: true, tren: true, premetro: true },
+  lines: { preferred: [], avoided: [], banned: [] },
+  walk: { speedKmh: 4.8, reluctance: 2, maxTotalMeters: null },
+  transfers: { costSeconds: 300, max: null },
+  bike: { kind: "none", speedKmh: 15, reluctance: 2, maxTotalMeters: null },
+  accessibility: { wheelchair: false },
+  ranking: {
+    optimizeFor: "balanced",
+    preferredLineBonusSeconds: 300,
+    avoidedLinePenaltySeconds: 600,
+  },
+  unavailable: [],
+  results: { perPage: 6 },
+};
+
+/** Named profiles ("diario", "con bici", "de noche"). Stored as a whole in localStorage. */
+export const Profile = z.object({ id: z.string(), name: z.string().min(1).max(40), prefs: Prefs });
+export type Profile = z.infer<typeof Profile>;
+
+export const ProfileStore = z.object({
+  version: z.literal(PREFS_VERSION),
+  activeId: z.string(),
+  profiles: z.array(Profile).min(1),
+});
+export type ProfileStore = z.infer<typeof ProfileStore>;
+
+export function defaultProfileStore(): ProfileStore {
+  return {
+    version: PREFS_VERSION,
+    activeId: "default",
+    profiles: [{ id: "default", name: "Diario", prefs: structuredClone(DEFAULT_PREFS) }],
+  };
+}
+
+/**
+ * Parse untrusted stored/imported data. Invalid data never throws into the UI: the caller gets
+ * the defaults plus the list of problems so the UI can say what was discarded.
+ */
+export function parseProfileStore(
+  raw: unknown,
+): { store: ProfileStore; ok: true } | { store: ProfileStore; ok: false; issues: string[] } {
+  const res = ProfileStore.safeParse(raw);
+  if (res.success) {
+    const store = res.data;
+    if (!store.profiles.some((p) => p.id === store.activeId)) {
+      store.activeId = store.profiles[0]!.id;
+    }
+    return { store, ok: true };
+  }
+  return {
+    store: defaultProfileStore(),
+    ok: false,
+    issues: res.error.issues.map((i) => `${i.path.join(".") || "(raíz)"}: ${i.message}`),
+  };
+}

@@ -1,0 +1,16 @@
+node_modules
+.vercel
+.env*
+!infra/otp/.env.example
+!.env.example
+coverage
+# OTP build artifacts and raw data (large; never commit)
+infra/otp/data/*.pbf
+infra/otp/data/*.zip
+infra/otp/data/*.obj
+infra/otp/data/report
+infra/otp/data/*.json
+.svelte-kit
+build
+test-results
+playwright-report

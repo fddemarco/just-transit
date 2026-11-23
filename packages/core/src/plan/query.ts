@@ -1,0 +1,119 @@
+/**
+ * The single GraphQL document sent to OTP 2.10 (`/otp/gtfs/v1`).
+ * Validated against the pinned schema in test/otp-schema.test.ts — keep them in sync when upgrading OTP.
+ */
+export const PLAN_QUERY = /* GraphQL */ `
+  query Plan(
+    $origin: PlanLabeledLocationInput!
+    $destination: PlanLabeledLocationInput!
+    $dateTime: PlanDateTimeInput
+    $first: Int
+    $after: String
+    $modes: PlanModesInput
+    $preferences: PlanPreferencesInput
+    $itineraryFilter: PlanItineraryFilterInput
+  ) {
+    planConnection(
+      origin: $origin
+      destination: $destination
+      dateTime: $dateTime
+      first: $first
+      after: $after
+      modes: $modes
+      preferences: $preferences
+      itineraryFilter: $itineraryFilter
+    ) {
+      searchDateTime
+      routingErrors {
+        code
+        description
+      }
+      pageInfo {
+        endCursor
+        hasNextPage
+        searchWindowUsed
+      }
+      edges {
+        cursor
+        node {
+          start
+          end
+          duration
+          generalizedCost
+          numberOfTransfers
+          waitingTime
+          systemNotices {
+            tag
+            text
+          }
+          legs {
+            mode
+            transitLeg
+            distance
+            duration
+            headsign
+            rentedBike
+            start {
+              scheduledTime
+              estimated {
+                time
+                delay
+              }
+            }
+            end {
+              scheduledTime
+              estimated {
+                time
+                delay
+              }
+            }
+            from {
+              ...PlaceFields
+            }
+            to {
+              ...PlaceFields
+            }
+            route {
+              gtfsId
+              shortName
+              longName
+              color
+              textColor
+              mode
+            }
+            legGeometry {
+              points
+            }
+          }
+        }
+      }
+    }
+  }
+
+  fragment PlaceFields on Place {
+    name
+    lat
+    lon
+    stop {
+      gtfsId
+      code
+    }
+    vehicleRentalStation {
+      name
+    }
+  }
+`;
+
+/** All lines, for the line picker (preferred / avoided / banned / unavailable). */
+export const ROUTES_QUERY = /* GraphQL */ `
+  query Routes {
+    routes {
+      gtfsId
+      shortName
+      longName
+      mode
+      color
+      textColor
+    }
+  }
+`;

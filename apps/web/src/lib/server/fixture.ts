@@ -1,0 +1,171 @@
+import polyline from "@mapbox/polyline";
+import type { OtpItinerary, OtpLeg, OtpPlanConnection, OtpRoute } from "@just-transit/core";
+
+/**
+ * SYNTHETIC demo data for building the UI before the OTP graph exists (OTP_URL=fixture).
+ * Not real schedules. It does honor excluded lines and disabled modes from the request, so the
+ * preference and "no disponible" flows can be exercised end to end.
+ */
+
+interface FxRoute extends OtpRoute {
+  mode: "BUS" | "SUBWAY" | "RAIL" | "TRAM";
+}
+
+const R: Record<string, FxRoute> = {
+  "152": { gtfsId: "FX:152", shortName: "152", longName: "Olivos – La Boca", mode: "BUS", color: "1E6FD9", textColor: "FFFFFF" },
+  "39": { gtfsId: "FX:39", shortName: "39", longName: "Chacarita – Barracas", mode: "BUS", color: "C2410C", textColor: "FFFFFF" },
+  "60": { gtfsId: "FX:60", shortName: "60", longName: "Constitución – Tigre", mode: "BUS", color: "0F766E", textColor: "FFFFFF" },
+  "64": { gtfsId: "FX:64", shortName: "64", longName: "La Boca – Belgrano", mode: "BUS", color: "7C3AED", textColor: "FFFFFF" },
+  D: { gtfsId: "FX:D", shortName: "D", longName: "Catedral – Congreso de Tucumán", mode: "SUBWAY", color: "02DB2E", textColor: "000000" },
+  C: { gtfsId: "FX:C", shortName: "C", longName: "Retiro – Constitución", mode: "SUBWAY", color: "233AA8", textColor: "FFFFFF" },
+  B: { gtfsId: "FX:B", shortName: "B", longName: "L. N. Alem – J. M. de Rosas", mode: "SUBWAY", color: "EB0909", textColor: "FFFFFF" },
+  MIT: { gtfsId: "FX:MIT", shortName: "Mitre", longName: "Retiro – Tigre", mode: "RAIL", color: "00A0E3", textColor: "FFFFFF" },
+};
+
+export function fixtureRoutes(): OtpRoute[] {
+  return Object.values(R);
+}
+
+type Step = { walk: number } | { ride: keyof typeof R; min: number };
+interface Template {
+  steps: Step[];
+  /** Extra generalized cost on top of duration (discomfort). */
+  extra: number;
+  tags?: string[];
+  everyMin: number;
+}
+
+const TEMPLATES: Template[] = [
+  { steps: [{ walk: 350 }, { ride: "152", min: 28 }, { walk: 250 }], extra: 400, everyMin: 8 },
+  { steps: [{ walk: 200 }, { ride: "39", min: 10 }, { walk: 180 }, { ride: "D", min: 14 }, { walk: 150 }], extra: 700, everyMin: 12 },
+  { steps: [{ walk: 1350 }, { ride: "D", min: 16 }, { walk: 120 }], extra: 300, everyMin: 5 },
+  { steps: [{ walk: 400 }, { ride: "60", min: 22 }, { walk: 600 }], extra: 500, everyMin: 10 },
+  { steps: [{ walk: 300 }, { ride: "C", min: 6 }, { walk: 200 }, { ride: "MIT", min: 18 }, { walk: 500 }], extra: 900, everyMin: 15 },
+  { steps: [{ walk: 150 }, { ride: "64", min: 15 }, { ride: "B", min: 9 }, { ride: "D", min: 6 }, { walk: 100 }], extra: 2400, everyMin: 20, tags: ["transit-cost-filter"] },
+];
+
+const OTP_MODES: Record<FxRoute["mode"], string[]> = {
+  BUS: ["BUS", "TROLLEYBUS"],
+  SUBWAY: ["SUBWAY"],
+  RAIL: ["RAIL"],
+  TRAM: ["TRAM"],
+};
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export function fixturePlan(v: Record<string, any>): OtpPlanConnection {
+  const page = v.after ? Number(String(v.after).replace("fx-page-", "")) || 0 : 0;
+  const o = v.origin.location.coordinate;
+  const d = v.destination.location.coordinate;
+  const excluded = new Set<string>(
+    (v.preferences?.transit?.filters ?? []).flatMap((f: any) =>
+      (f.exclude ?? []).flatMap((s: any) => s.routes ?? []),
+    ),
+  );
+  const allowedModes: Set<string> | null = v.modes?.directOnly
+    ? new Set()
+    : v.modes?.transit?.transit
+      ? new Set(v.modes.transit.transit.map((m: any) => m.mode))
+      : null;
+  const walkSpeed: number = v.preferences?.street?.walk?.speed ?? 1.33;
+  const walkReluctance: number = v.preferences?.street?.walk?.reluctance ?? 2;
+  const transferCost: number = v.preferences?.transit?.transfer?.cost ?? 300;
+
+  const arrive = !!v.dateTime?.latestArrival;
+  const base = new Date(v.dateTime?.earliestDeparture ?? v.dateTime?.latestArrival ?? Date.now());
+  const windowStart = new Date(base.getTime() + (arrive ? -60 : 0) * 60_000 + page * 30 * 60_000);
+
+  const usable = TEMPLATES.filter((t) =>
+    t.steps.every((s) => {
+      if (!("ride" in s)) return true;
+      const r = R[s.ride]!;
+      return !excluded.has(r.gtfsId) && (!allowedModes || OTP_MODES[r.mode].some((m) => allowedModes.has(m)));
+    }),
+  );
+
+  const items: OtpItinerary[] = [];
+  usable.forEach((t, ti) => {
+    // Two departures per template inside the 30-minute page window → "similar options".
+    for (let k = 0; k < 2; k++) {
+      const offsetMin = (ti * 3 + k * t.everyMin) % 30;
+      const it = build(t, new Date(windowStart.getTime() + offsetMin * 60_000), o, d, walkSpeed);
+      const transfers = Math.max(0, t.steps.filter((s) => "ride" in s).length - 1);
+      const walkS = it.legs.filter((l) => l!.mode === "WALK").reduce((a, l) => a + l!.duration, 0);
+      it.generalizedCost = Math.round(
+        it.duration + walkS * (walkReluctance - 1) + transfers * transferCost + t.extra,
+      );
+      it.systemNotices = [
+        ...(t.tags ?? []),
+        ...(k === 1 ? ["first-group-by-all-same-stations"] : []),
+      ].map((tag) => ({ tag, text: `marked by ${tag}` }));
+      items.push(it);
+    }
+  });
+
+  return {
+    searchDateTime: windowStart.toISOString(),
+    routingErrors: usable.length ? [] : [{ code: "NO_TRANSIT_CONNECTION", description: "Sin conexiones (demo)" }],
+    pageInfo: { endCursor: page < 3 ? `fx-page-${page + 1}` : null, hasNextPage: page < 3, searchWindowUsed: "PT30M" },
+    edges: items.map((node, i) => ({ cursor: `fx-${page}-${i}`, node })),
+  };
+}
+
+function build(
+  t: Template,
+  start: Date,
+  o: { latitude: number; longitude: number },
+  d: { latitude: number; longitude: number },
+  walkSpeed: number,
+): OtpItinerary {
+  const n = t.steps.length;
+  // Waypoints along the straight line with a slight bend per template, so routes don't overlap on the map.
+  const bend = (t.steps.length % 3) * 0.004 - 0.004;
+  const pt = (i: number): [number, number] => {
+    const f = i / n;
+    const lat = o.latitude + (d.latitude - o.latitude) * f + Math.sin(Math.PI * f) * bend;
+    const lon = o.longitude + (d.longitude - o.longitude) * f - Math.sin(Math.PI * f) * bend;
+    return [lat, lon];
+  };
+  let clock = start.getTime();
+  const legs: OtpLeg[] = t.steps.map((s, i) => {
+    const [aLat, aLon] = pt(i);
+    const [bLat, bLon] = pt(i + 1);
+    const isWalk = "walk" in s;
+    const route = isWalk ? null : R[s.ride]!;
+    if (!isWalk && i > 0) clock += 3 * 60_000; // wait at the stop
+    const duration = isWalk ? Math.round(s.walk / walkSpeed) : s.min * 60;
+    const from = new Date(clock);
+    clock += duration * 1000;
+    const place = (lat: number, lon: number, name: string, stop: boolean) => ({
+      name,
+      lat,
+      lon,
+      stop: stop ? { gtfsId: `FX:stop-${name}`, code: null } : null,
+      vehicleRentalStation: null,
+    });
+    const stopName = (j: number) => (j === 0 ? "Origen" : j === n ? "Destino" : `Parada ${j}`);
+    return {
+      mode: isWalk ? "WALK" : route!.mode,
+      transitLeg: !isWalk,
+      distance: isWalk ? s.walk : s.min * 450,
+      duration,
+      headsign: route ? route.longName!.split(" – ")[1]! : null,
+      rentedBike: false,
+      start: { scheduledTime: from.toISOString(), estimated: null },
+      end: { scheduledTime: new Date(clock).toISOString(), estimated: null },
+      from: place(aLat, aLon, stopName(i), !isWalk),
+      to: place(bLat, bLon, stopName(i + 1), !isWalk),
+      route,
+      legGeometry: { points: polyline.encode([[aLat, aLon], [bLat, bLon]]) },
+    };
+  });
+  return {
+    start: legs[0]!.start.scheduledTime,
+    end: legs.at(-1)!.end.scheduledTime,
+    duration: Math.round((clock - start.getTime()) / 1000),
+    generalizedCost: 0,
+    numberOfTransfers: Math.max(0, legs.filter((l) => l.transitLeg).length - 1),
+    waitingTime: 0,
+    systemNotices: [],
+    legs,
+  };
+}

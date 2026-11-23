@@ -1,0 +1,27 @@
+<script lang="ts">
+	import type { Itinerary } from '@just-transit/core';
+	import { hhmm, meters, minutes } from '#lib/client/format.ts';
+	import LinePill from './LinePill.svelte';
+
+	let { it }: { it: Itinerary } = $props();
+	const transit = $derived(it.legs.filter((l) => l.transit && l.route));
+	const bike = $derived(it.legs.some((l) => l.mode === 'BICYCLE'));
+</script>
+
+<span class="flex flex-wrap items-center gap-1">
+	{#if transit.length === 0}
+		<span class="text-sm font-medium">{bike ? '🚲 En bici' : '🚶 A pie'}</span>
+	{:else}
+		{#if bike}<span title="Tramo en bici">🚲</span>{/if}
+		{#each transit as l, i (i)}
+			{#if i > 0}<span class="text-muted" aria-hidden="true">›</span>{/if}
+			<LinePill label={l.route!.shortName} mode={l.route!.modeKey} color={l.route!.color} textColor={l.route!.textColor} />
+		{/each}
+	{/if}
+</span>
+<span class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">
+	<span><strong class="text-sm text-fg">{hhmm(it.start)} – {hhmm(it.end)}</strong> · {minutes(it.durationS)}</span>
+	<span>🚶 {meters(it.walkDistanceM)}</span>
+	{#if it.bikeDistanceM > 0}<span>🚲 {meters(it.bikeDistanceM)}</span>{/if}
+	<span>{it.transfers === 0 ? 'sin transbordo' : `${it.transfers} transbordo${it.transfers > 1 ? 's' : ''}`}</span>
+</span>

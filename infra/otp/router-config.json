@@ -1,0 +1,21 @@
+{
+  "server": {
+    "apiProcessingTimeout": "10s"
+  },
+  "routingDefaults": {
+    "numItineraries": 12
+  },
+  "transit": {
+    "maxNumberOfTransfers": 6
+  },
+  "updaters": [
+    {
+      "type": "vehicle-rental",
+      "sourceType": "gbfs",
+      "network": "ecobici",
+      "frequency": "1m",
+      "url": "https://apitransporte.buenosaires.gob.ar/ecobici/gbfs/gbfs?client_id=${APITRANSPORTE_CLIENT_ID}&client_secret=${APITRANSPORTE_CLIENT_SECRET}",
+      "startupRetryPeriod": "PT2M"
+    }
+  ]
+}

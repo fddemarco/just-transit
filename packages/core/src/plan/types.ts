@@ -1,0 +1,115 @@
+import type { TransitModeKey } from "../prefs/schema.ts";
+
+/* ---------- Raw OTP 2.10 GTFS GraphQL response (only the fields PLAN_QUERY selects) ---------- */
+
+export interface OtpLegTime {
+  scheduledTime: string;
+  estimated: { time: string; delay: string } | null;
+}
+
+export interface OtpPlace {
+  name: string | null;
+  lat: number;
+  lon: number;
+  stop: { gtfsId: string; code: string | null } | null;
+  vehicleRentalStation: { name: string } | null;
+}
+
+export interface OtpLeg {
+  mode: string;
+  transitLeg: boolean;
+  distance: number;
+  duration: number;
+  headsign: string | null;
+  rentedBike: boolean | null;
+  start: OtpLegTime;
+  end: OtpLegTime;
+  from: OtpPlace;
+  to: OtpPlace;
+  route: {
+    gtfsId: string;
+    shortName: string | null;
+    longName: string | null;
+    color: string | null;
+    textColor: string | null;
+    mode: string | null;
+  } | null;
+  legGeometry: { points: string } | null;
+}
+
+export interface OtpItinerary {
+  start: string;
+  end: string;
+  duration: number;
+  generalizedCost: number | null;
+  numberOfTransfers: number;
+  waitingTime: number | null;
+  systemNotices: Array<{ tag: string | null; text: string | null } | null>;
+  legs: Array<OtpLeg | null>;
+}
+
+export interface OtpPlanConnection {
+  searchDateTime: string | null;
+  routingErrors: Array<{ code: string; description: string }>;
+  pageInfo: { endCursor: string | null; hasNextPage: boolean; searchWindowUsed: string | null };
+  edges: Array<{ cursor: string; node: OtpItinerary } | null> | null;
+}
+
+/* ---------- Normalized model used by rules, grouping and the UI ---------- */
+
+export interface Place {
+  name: string;
+  lat: number;
+  lon: number;
+  stopId: string | null;
+}
+
+export interface Leg {
+  mode: string;
+  transit: boolean;
+  route: {
+    id: string;
+    shortName: string;
+    longName: string | null;
+    color: string | null;
+    textColor: string | null;
+    modeKey: TransitModeKey | null;
+  } | null;
+  headsign: string | null;
+  from: Place;
+  to: Place;
+  start: string;
+  end: string;
+  /** False when OTP gave a real-time estimate for this leg. Always true in v1 (no GTFS-RT). */
+  scheduled: boolean;
+  durationS: number;
+  distanceM: number;
+  /** Encoded polyline (Google format, precision 5). */
+  geometry: string | null;
+  rentedBike: boolean;
+}
+
+export interface Itinerary {
+  /** Stable across pages and requests: derived from the legs, used for de-duplication. */
+  id: string;
+  start: string;
+  end: string;
+  durationS: number;
+  walkDistanceM: number;
+  bikeDistanceM: number;
+  transfers: number;
+  waitingS: number;
+  generalizedCost: number;
+  legs: Leg[];
+  /** Notices from OTP's itinerary filter chain (debug mode): non-empty means OTP would have removed it. */
+  otpNotices: Array<{ tag: string; text: string }>;
+}
+
+export interface PlanQuery {
+  from: { lat: number; lon: number; label?: string };
+  to: { lat: number; lon: number; label?: string };
+  /** ISO datetime with offset. */
+  dateTime: { type: "depart" | "arrive"; at: string };
+  /** Cursor from a previous response, for "load more". */
+  after?: string;
+}
