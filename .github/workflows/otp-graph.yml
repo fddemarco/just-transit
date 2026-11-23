@@ -1,0 +1,54 @@
+# Builds the OTP graph from scratch (OSM + GTFS) and publishes it as a GitHub Release asset
+# (public URL, no expiry, free on public repos): release otp-graph-<OTP_VERSION>, asset graph.obj.zst.
+# The serving host pulls it with infra/otp/scripts/download-graph.sh.
+# Required repo secrets: APITRANSPORTE_CLIENT_ID, APITRANSPORTE_CLIENT_SECRET. Optional repo variable: TRENES_GTFS_URL.
+name: otp-graph
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 7 * * 1" # Mondays 04:00 ART: pick up new GTFS/OSM
+  push:
+    branches: [main]
+    paths:
+      - infra/otp/OTP_VERSION
+      - infra/otp/build-config.json
+      - infra/otp/scripts/**
+      - .github/workflows/otp-graph.yml
+
+permissions:
+  contents: write # create the release and upload the asset
+
+concurrency:
+  group: otp-graph
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest # public repos: 4 vCPU, 16 GB RAM
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OTP_HEAP: 12g
+      APITRANSPORTE_CLIENT_ID: ${{ secrets.APITRANSPORTE_CLIENT_ID }}
+      APITRANSPORTE_CLIENT_SECRET: ${{ secrets.APITRANSPORTE_CLIENT_SECRET }}
+      TRENES_GTFS_URL: ${{ vars.TRENES_GTFS_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Street stage is cheap (~1 min, ~2 GB for the AMBA bbox), so it is rebuilt every run instead of cached.
+      - name: Build street graph
+        run: infra/otp/scripts/build-street.sh
+
+      - name: Build transit graph
+        run: infra/otp/scripts/build-transit.sh
+
+      - name: Publish graph
+        run: |
+          tag="otp-graph-$(cat infra/otp/OTP_VERSION)"
+          zstd -T0 -10 -q -f -o "$RUNNER_TEMP/graph.obj.zst" infra/otp/data/graph.obj
+          ls -lh "$RUNNER_TEMP/graph.obj.zst"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --prerelease \
+            --title "OTP graph ($(cat infra/otp/OTP_VERSION))" \
+            --notes "Prebuilt OpenTripPlanner graph for AMBA, rebuilt weekly. The asset is replaced in place; check its timestamp."
+          gh release upload "$tag" "$RUNNER_TEMP/graph.obj.zst" --clobber
