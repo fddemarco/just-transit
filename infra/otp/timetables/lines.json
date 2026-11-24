@@ -1,5 +1,5 @@
 {
- "_doc": "Train lines without an open GTFS feed, built from the operators' published timetable PDFs by pdf2gtfs.py. stops are in direction-0 order, from the OSM route relation named in osm_relation. pages maps each PDF page to a service (weekday/saturday/sunday) and the direction of each block on it: 0 = stops in listed order, 1 = reversed. Cells on a page are always in travel order for that direction.",
+ "_doc": "Train lines without an open GTFS feed, built from the operators' timetable PDFs by pdf2gtfs.py. stations: station catalog (key → name, coordinates); GTFS stop_id is <line id>-<key>. patterns: station keys in travel order, i.e. the order of a table's columns (trip-rows) or rows (stop-rows). sources: one per PDF; pages map each page to a service (weekday/saturday/sunday) and its tables, left to right (or top to bottom), each with a pattern and a GTFS direction_id. expect: heading text that must be on the page.",
  "lines": [
   {
    "id": "BN",
@@ -15,272 +15,347 @@
     "route_long_name": "Retiro – Villa Rosa",
     "route_type": 2
    },
-   "source": {
-    "page": "https://www.trenbelgranonorte.com.ar/horarios.html",
-    "pdf": "https://www.trenbelgranonorte.com.ar/img/horarios-tren-belgrano-norte.pdf",
-    "title": "Horario N° 21",
-    "valid_from": "2026-05-19"
-   },
-   "layout": "trip-rows",
-   "osm_relation": 129384,
-   "headsigns": [
-    "Villa Rosa",
-    "Retiro"
-   ],
-   "pages": {
-    "1": {
-     "service": "weekday",
-     "expect": "LUNES A VIERNES - TRENES HACIA VILLA ROSA",
-     "blocks": [
-      0
-     ]
-    },
-    "2": {
-     "service": "weekday",
-     "expect": "LUNES A VIERNES - TRENES HACIA VILLA ROSA",
-     "blocks": [
-      0
-     ]
-    },
-    "3": {
-     "service": "weekday",
-     "expect": "LUNES A VIERNES - TRENES HACIA VILLA ROSA",
-     "blocks": [
-      0
-     ]
-    },
-    "4": {
-     "service": "weekday",
-     "expect": "LUNES A VIERNES - TRENES HACIA RETIRO",
-     "blocks": [
-      1
-     ]
-    },
-    "5": {
-     "service": "weekday",
-     "expect": "LUNES A VIERNES - TRENES HACIA RETIRO",
-     "blocks": [
-      1
-     ]
-    },
-    "6": {
-     "service": "weekday",
-     "expect": "LUNES A VIERNES - TRENES HACIA RETIRO",
-     "blocks": [
-      1
-     ]
-    },
-    "7": {
-     "service": "saturday",
-     "expect": "SÁBADOS - TRENES HACIA VILLA ROSA",
-     "blocks": [
-      0
-     ]
-    },
-    "8": {
-     "service": "saturday",
-     "expect": "SÁBADOS - TRENES HACIA VILLA ROSA",
-     "blocks": [
-      0
-     ]
-    },
-    "9": {
-     "service": "saturday",
-     "expect": "SÁBADOS - TRENES HACIA VILLA ROSA",
-     "blocks": [
-      0
-     ]
-    },
-    "10": {
-     "service": "saturday",
-     "expect": "SÁBADOS - TRENES HACIA RETIRO",
-     "blocks": [
-      1
-     ]
-    },
-    "11": {
-     "service": "saturday",
-     "expect": "SÁBADOS - TRENES HACIA RETIRO",
-     "blocks": [
-      1
-     ]
-    },
-    "12": {
-     "service": "saturday",
-     "expect": "SÁBADOS - TRENES HACIA RETIRO",
-     "blocks": [
-      1
-     ]
-    },
-    "13": {
-     "service": "sunday",
-     "expect": "DOMINGOS Y FERIADOS - TRENES HACIA VILLA ROSA",
-     "blocks": [
-      0
-     ]
-    },
-    "14": {
-     "service": "sunday",
-     "expect": "DOMINGOS Y FERIADOS - TRENES HACIA VILLA ROSA",
-     "blocks": [
-      0
-     ]
-    },
-    "15": {
-     "service": "sunday",
-     "expect": "DOMINGOS Y FERIADOS - TRENES HACIA RETIRO",
-     "blocks": [
-      1
-     ]
-    },
-    "16": {
-     "service": "sunday",
-     "expect": "DOMINGOS Y FERIADOS - TRENES HACIA RETIRO",
-     "blocks": [
-      1
-     ]
-    }
-   },
-   "stops": [
-    {
+   "stations_from": "OSM route relation 129384 (stop members, in order)",
+   "stations": {
+    "4218379554": {
      "name": "Retiro",
      "lat": -34.589974,
-     "lon": -58.374662,
-     "osm_node": 4218379554
+     "lon": -58.374662
     },
-    {
+    "11553116505": {
      "name": "Saldías",
      "lat": -34.572469,
-     "lon": -58.402675,
-     "osm_node": 11553116505
+     "lon": -58.402675
     },
-    {
+    "5676857702": {
      "name": "Ciudad Universitaria",
      "lat": -34.543087,
-     "lon": -58.447782,
-     "osm_node": 5676857702
+     "lon": -58.447782
     },
-    {
+    "2796206432": {
      "name": "Aristóbulo del Valle",
      "lat": -34.537604,
-     "lon": -58.478089,
-     "osm_node": 2796206432
+     "lon": -58.478089
     },
-    {
+    "2796206433": {
      "name": "Padilla",
      "lat": -34.543655,
-     "lon": -58.500188,
-     "osm_node": 2796206433
+     "lon": -58.500188
     },
-    {
+    "2796379111": {
      "name": "Florida",
      "lat": -34.537166,
-     "lon": -58.513074,
-     "osm_node": 2796379111
+     "lon": -58.513074
     },
-    {
+    "2796379112": {
      "name": "Munro",
      "lat": -34.53168,
-     "lon": -58.523856,
-     "osm_node": 2796379112
+     "lon": -58.523856
     },
-    {
+    "2798173845": {
      "name": "Carapachay",
      "lat": -34.528825,
-     "lon": -58.537391,
-     "osm_node": 2798173845
+     "lon": -58.537391
     },
-    {
+    "2798173876": {
      "name": "Villa Adelina",
      "lat": -34.523733,
-     "lon": -58.546218,
-     "osm_node": 2798173876
+     "lon": -58.546218
     },
-    {
+    "7901443604": {
      "name": "Boulogne Sur Mer",
      "lat": -34.509005,
-     "lon": -58.564828,
-     "osm_node": 7901443604
+     "lon": -58.564828
     },
-    {
+    "250419071": {
      "name": "Vicealmirante Montes",
      "lat": -34.504176,
-     "lon": -58.619477,
-     "osm_node": 250419071
+     "lon": -58.619477
     },
-    {
+    "250419066": {
      "name": "Don Torcuato",
      "lat": -34.502651,
-     "lon": -58.642486,
-     "osm_node": 250419066
+     "lon": -58.642486
     },
-    {
+    "337444873": {
      "name": "Adolfo Sourdeaux",
      "lat": -34.502992,
-     "lon": -58.666055,
-     "osm_node": 337444873
+     "lon": -58.666055
     },
-    {
+    "337444908": {
      "name": "Villa de Mayo",
      "lat": -34.503391,
-     "lon": -58.680701,
-     "osm_node": 337444908
+     "lon": -58.680701
     },
-    {
+    "1534529969": {
      "name": "Los Polvorines",
      "lat": -34.498799,
-     "lon": -58.695047,
-     "osm_node": 1534529969
+     "lon": -58.695047
     },
-    {
+    "337444927": {
      "name": "Pablo Nogués",
      "lat": -34.493728,
-     "lon": -58.706379,
-     "osm_node": 337444927
+     "lon": -58.706379
     },
-    {
+    "337444935": {
      "name": "Grand Bourg",
      "lat": -34.485307,
-     "lon": -58.725332,
-     "osm_node": 337444935
+     "lon": -58.725332
     },
-    {
+    "250418499": {
      "name": "Tierras Altas",
      "lat": -34.478993,
-     "lon": -58.739475,
-     "osm_node": 250418499
+     "lon": -58.739475
     },
-    {
+    "7795885869": {
      "name": "Tortuguitas",
      "lat": -34.470795,
-     "lon": -58.757878,
-     "osm_node": 7795885869
+     "lon": -58.757878
     },
-    {
+    "250420087": {
      "name": "Manuel Alberti",
      "lat": -34.462855,
-     "lon": -58.775626,
-     "osm_node": 250420087
+     "lon": -58.775626
     },
-    {
+    "250420083": {
      "name": "Del Viso",
      "lat": -34.453563,
-     "lon": -58.796409,
-     "osm_node": 250420083
+     "lon": -58.796409
     },
-    {
+    "4085157636": {
      "name": "Cecilia Grierson",
      "lat": -34.439565,
-     "lon": -58.823546,
-     "osm_node": 4085157636
+     "lon": -58.823546
     },
-    {
+    "307328660": {
      "name": "Villa Rosa",
      "lat": -34.416379,
-     "lon": -58.871969,
-     "osm_node": 307328660
+     "lon": -58.871969
     }
-   ]
+   },
+   "patterns": {
+    "to_villa_rosa": [
+     "4218379554",
+     "11553116505",
+     "5676857702",
+     "2796206432",
+     "2796206433",
+     "2796379111",
+     "2796379112",
+     "2798173845",
+     "2798173876",
+     "7901443604",
+     "250419071",
+     "250419066",
+     "337444873",
+     "337444908",
+     "1534529969",
+     "337444927",
+     "337444935",
+     "250418499",
+     "7795885869",
+     "250420087",
+     "250420083",
+     "4085157636",
+     "307328660"
+    ],
+    "to_retiro": [
+     "307328660",
+     "4085157636",
+     "250420083",
+     "250420087",
+     "7795885869",
+     "250418499",
+     "337444935",
+     "337444927",
+     "1534529969",
+     "337444908",
+     "337444873",
+     "250419066",
+     "250419071",
+     "7901443604",
+     "2798173876",
+     "2798173845",
+     "2796379112",
+     "2796379111",
+     "2796206433",
+     "2796206432",
+     "5676857702",
+     "11553116505",
+     "4218379554"
+    ]
+   },
+   "sources": {
+    "bn": {
+     "page": "https://www.trenbelgranonorte.com.ar/horarios.html",
+     "pdf": "https://www.trenbelgranonorte.com.ar/img/horarios-tren-belgrano-norte.pdf",
+     "title": "Horario N° 21",
+     "valid_from": "2026-05-19",
+     "layout": "trip-rows",
+     "pages": {
+      "1": {
+       "service": "weekday",
+       "expect": "LUNES A VIERNES - TRENES HACIA VILLA ROSA",
+       "tables": [
+        {
+         "pattern": "to_villa_rosa",
+         "dir": 0
+        }
+       ]
+      },
+      "2": {
+       "service": "weekday",
+       "expect": "LUNES A VIERNES - TRENES HACIA VILLA ROSA",
+       "tables": [
+        {
+         "pattern": "to_villa_rosa",
+         "dir": 0
+        }
+       ]
+      },
+      "3": {
+       "service": "weekday",
+       "expect": "LUNES A VIERNES - TRENES HACIA VILLA ROSA",
+       "tables": [
+        {
+         "pattern": "to_villa_rosa",
+         "dir": 0
+        }
+       ]
+      },
+      "4": {
+       "service": "weekday",
+       "expect": "LUNES A VIERNES - TRENES HACIA RETIRO",
+       "tables": [
+        {
+         "pattern": "to_retiro",
+         "dir": 1
+        }
+       ]
+      },
+      "5": {
+       "service": "weekday",
+       "expect": "LUNES A VIERNES - TRENES HACIA RETIRO",
+       "tables": [
+        {
+         "pattern": "to_retiro",
+         "dir": 1
+        }
+       ]
+      },
+      "6": {
+       "service": "weekday",
+       "expect": "LUNES A VIERNES - TRENES HACIA RETIRO",
+       "tables": [
+        {
+         "pattern": "to_retiro",
+         "dir": 1
+        }
+       ]
+      },
+      "7": {
+       "service": "saturday",
+       "expect": "SÁBADOS - TRENES HACIA VILLA ROSA",
+       "tables": [
+        {
+         "pattern": "to_villa_rosa",
+         "dir": 0
+        }
+       ]
+      },
+      "8": {
+       "service": "saturday",
+       "expect": "SÁBADOS - TRENES HACIA VILLA ROSA",
+       "tables": [
+        {
+         "pattern": "to_villa_rosa",
+         "dir": 0
+        }
+       ]
+      },
+      "9": {
+       "service": "saturday",
+       "expect": "SÁBADOS - TRENES HACIA VILLA ROSA",
+       "tables": [
+        {
+         "pattern": "to_villa_rosa",
+         "dir": 0
+        }
+       ]
+      },
+      "10": {
+       "service": "saturday",
+       "expect": "SÁBADOS - TRENES HACIA RETIRO",
+       "tables": [
+        {
+         "pattern": "to_retiro",
+         "dir": 1
+        }
+       ]
+      },
+      "11": {
+       "service": "saturday",
+       "expect": "SÁBADOS - TRENES HACIA RETIRO",
+       "tables": [
+        {
+         "pattern": "to_retiro",
+         "dir": 1
+        }
+       ]
+      },
+      "12": {
+       "service": "saturday",
+       "expect": "SÁBADOS - TRENES HACIA RETIRO",
+       "tables": [
+        {
+         "pattern": "to_retiro",
+         "dir": 1
+        }
+       ]
+      },
+      "13": {
+       "service": "sunday",
+       "expect": "DOMINGOS Y FERIADOS - TRENES HACIA VILLA ROSA",
+       "tables": [
+        {
+         "pattern": "to_villa_rosa",
+         "dir": 0
+        }
+       ]
+      },
+      "14": {
+       "service": "sunday",
+       "expect": "DOMINGOS Y FERIADOS - TRENES HACIA VILLA ROSA",
+       "tables": [
+        {
+         "pattern": "to_villa_rosa",
+         "dir": 0
+        }
+       ]
+      },
+      "15": {
+       "service": "sunday",
+       "expect": "DOMINGOS Y FERIADOS - TRENES HACIA RETIRO",
+       "tables": [
+        {
+         "pattern": "to_retiro",
+         "dir": 1
+        }
+       ]
+      },
+      "16": {
+       "service": "sunday",
+       "expect": "DOMINGOS Y FERIADOS - TRENES HACIA RETIRO",
+       "tables": [
+        {
+         "pattern": "to_retiro",
+         "dir": 1
+        }
+       ]
+      }
+     }
+    }
+   }
   },
   {
    "id": "URQ",
@@ -296,215 +371,3815 @@
     "route_long_name": "Federico Lacroze – General Lemos",
     "route_type": 2
    },
-   "source": {
-    "page": "https://metrovias.com.ar/index.php/horarios-del-servicio-linea-urquiza/",
-    "pdf": "https://metrovias.com.ar/wp-content/uploads/2026/04/Horarios-Urquiza-invierno-2026-WEB-2.pdf",
-    "title": "Invierno 2026",
-    "valid_from": "2026-03-02"
-   },
-   "layout": "stop-rows",
-   "_layout_note": "Station names and day headings are vector outlines, not text: the page map below was read off the rendered pages. Each page has a block to Gral. Lemos above the 'A Federico Lacroze' heading and the reverse block below it.",
-   "block_marker": "Federico",
-   "osm_relation": 1889579,
-   "headsigns": [
-    "General Lemos",
-    "Federico Lacroze"
-   ],
-   "pages": {
-    "1": {
-     "service": "weekday",
-     "blocks": [
-      0,
-      1
-     ]
-    },
-    "2": {
-     "service": "weekday",
-     "blocks": [
-      0,
-      1
-     ]
-    },
-    "3": {
-     "service": "weekday",
-     "blocks": [
-      0,
-      1
-     ]
-    },
-    "4": {
-     "service": "saturday",
-     "blocks": [
-      0,
-      1
-     ]
-    },
-    "5": {
-     "service": "saturday",
-     "blocks": [
-      0,
-      1
-     ]
-    },
-    "6": {
-     "service": "sunday",
-     "blocks": [
-      0,
-      1
-     ]
-    }
-   },
-   "stops": [
-    {
+   "stations_from": "OSM route relation 1889579 (stop members, in order)",
+   "stations": {
+    "1570058058": {
      "name": "Federico Lacroze",
      "lat": -34.586717,
-     "lon": -58.455804,
-     "osm_node": 1570058058
+     "lon": -58.455804
     },
-    {
+    "1570043929": {
      "name": "José Artigas",
      "lat": -34.590107,
-     "lon": -58.466286,
-     "osm_node": 1570043929
+     "lon": -58.466286
     },
-    {
+    "1570043965": {
      "name": "Pedro Arata",
      "lat": -34.592506,
-     "lon": -58.47702,
-     "osm_node": 1570043965
+     "lon": -58.47702
     },
-    {
+    "567929672": {
      "name": "Doctor Francisco Beiró",
      "lat": -34.593234,
-     "lon": -58.494658,
-     "osm_node": 567929672
+     "lon": -58.494658
     },
-    {
+    "2349935085": {
      "name": "El Libertador",
      "lat": -34.594642,
-     "lon": -58.504205,
-     "osm_node": 2349935085
+     "lon": -58.504205
     },
-    {
+    "279685907": {
      "name": "Antonio Devoto",
      "lat": -34.595617,
-     "lon": -58.510551,
-     "osm_node": 279685907
+     "lon": -58.510551
     },
-    {
+    "2703120296": {
      "name": "Coronel Lynch",
      "lat": -34.597197,
-     "lon": -58.52439,
-     "osm_node": 2703120296
+     "lon": -58.52439
     },
-    {
+    "2703090241": {
      "name": "Fernández Moreno",
      "lat": -34.595566,
-     "lon": -58.535331,
-     "osm_node": 2703090241
+     "lon": -58.535331
     },
-    {
+    "4875379069": {
      "name": "Lourdes",
      "lat": -34.593804,
-     "lon": -58.546983,
-     "osm_node": 4875379069
+     "lon": -58.546983
     },
-    {
+    "2703090309": {
      "name": "Tropezón",
      "lat": -34.591922,
-     "lon": -58.559361,
-     "osm_node": 2703090309
+     "lon": -58.559361
     },
-    {
+    "2693221085": {
      "name": "José María Bosch",
      "lat": -34.590022,
-     "lon": -58.571852,
-     "osm_node": 2693221085
+     "lon": -58.571852
     },
-    {
+    "2690231519": {
      "name": "Martín Coronado",
      "lat": -34.588988,
-     "lon": -58.590671,
-     "osm_node": 2690231519
+     "lon": -58.590671
     },
-    {
+    "2690231528": {
      "name": "Pablo Podestá",
      "lat": -34.588425,
-     "lon": -58.60654,
-     "osm_node": 2690231528
+     "lon": -58.60654
     },
-    {
+    "2687468270": {
      "name": "Jorge Newbery",
      "lat": -34.5879,
-     "lon": -58.620332,
-     "osm_node": 2687468270
+     "lon": -58.620332
     },
-    {
+    "2687468344": {
      "name": "Rubén Darío",
      "lat": -34.587581,
-     "lon": -58.629248,
-     "osm_node": 2687468344
+     "lon": -58.629248
     },
-    {
+    "1533321301": {
      "name": "Ejército de los Andes",
      "lat": -34.580231,
-     "lon": -58.640396,
-     "osm_node": 1533321301
+     "lon": -58.640396
     },
-    {
+    "1532790433": {
      "name": "Juan B. de La Salle",
      "lat": -34.573336,
-     "lon": -58.645628,
-     "osm_node": 1532790433
+     "lon": -58.645628
     },
-    {
+    "1533313617": {
      "name": "Sargento Barrufaldi",
      "lat": -34.562466,
-     "lon": -58.660274,
-     "osm_node": 1533313617
+     "lon": -58.660274
     },
-    {
+    "2672113856": {
      "name": "Capitán Lozano",
      "lat": -34.555362,
-     "lon": -58.66989,
-     "osm_node": 2672113856
+     "lon": -58.66989
     },
-    {
+    "1533316696": {
      "name": "Teniente Agneta",
      "lat": -34.548904,
-     "lon": -58.678843,
-     "osm_node": 1533316696
+     "lon": -58.678843
     },
-    {
+    "1533317637": {
      "name": "Campo de Mayo",
      "lat": -34.54382,
-     "lon": -58.685793,
-     "osm_node": 1533317637
+     "lon": -58.685793
     },
-    {
+    "3238748434": {
      "name": "Sargento Cabral",
      "lat": -34.537212,
-     "lon": -58.694938,
-     "osm_node": 3238748434
+     "lon": -58.694938
     },
-    {
+    "3238748420": {
      "name": "General Lemos",
      "lat": -34.532978,
-     "lon": -58.700804,
-     "osm_node": 3238748420
+     "lon": -58.700804
     }
-   ],
-   "corrections": [
-    {
-     "page": 1,
-     "block": 1,
-     "trip_starts": "09:49",
-     "stop": 16,
-     "was": "10:13",
-     "is": "10:23",
-     "note": "Weekday, to Federico Lacroze: Fernández Moreno printed as 10:13 between 10:21 and 10:25."
+   },
+   "patterns": {
+    "to_lemos": [
+     "1570058058",
+     "1570043929",
+     "1570043965",
+     "567929672",
+     "2349935085",
+     "279685907",
+     "2703120296",
+     "2703090241",
+     "4875379069",
+     "2703090309",
+     "2693221085",
+     "2690231519",
+     "2690231528",
+     "2687468270",
+     "2687468344",
+     "1533321301",
+     "1532790433",
+     "1533313617",
+     "2672113856",
+     "1533316696",
+     "1533317637",
+     "3238748434",
+     "3238748420"
+    ],
+    "to_lacroze": [
+     "3238748420",
+     "3238748434",
+     "1533317637",
+     "1533316696",
+     "2672113856",
+     "1533313617",
+     "1532790433",
+     "1533321301",
+     "2687468344",
+     "2687468270",
+     "2690231528",
+     "2690231519",
+     "2693221085",
+     "2703090309",
+     "4875379069",
+     "2703090241",
+     "2703120296",
+     "279685907",
+     "2349935085",
+     "567929672",
+     "1570043965",
+     "1570043929",
+     "1570058058"
+    ]
+   },
+   "sources": {
+    "urq": {
+     "page": "https://metrovias.com.ar/index.php/horarios-del-servicio-linea-urquiza/",
+     "pdf": "https://metrovias.com.ar/wp-content/uploads/2026/04/Horarios-Urquiza-invierno-2026-WEB-2.pdf",
+     "title": "Invierno 2026",
+     "valid_from": "2026-03-02",
+     "layout": "stop-rows",
+     "block_marker": "Federico",
+     "_note": "Station names and day headings are vector outlines, not text: the page map below was read off the rendered pages. Each page has a block to Gral. Lemos above the 'A Federico Lacroze' heading and the reverse block below it.",
+     "pages": {
+      "1": {
+       "service": "weekday",
+       "tables": [
+        {
+         "pattern": "to_lemos",
+         "dir": 0
+        },
+        {
+         "pattern": "to_lacroze",
+         "dir": 1
+        }
+       ]
+      },
+      "2": {
+       "service": "weekday",
+       "tables": [
+        {
+         "pattern": "to_lemos",
+         "dir": 0
+        },
+        {
+         "pattern": "to_lacroze",
+         "dir": 1
+        }
+       ]
+      },
+      "3": {
+       "service": "weekday",
+       "tables": [
+        {
+         "pattern": "to_lemos",
+         "dir": 0
+        },
+        {
+         "pattern": "to_lacroze",
+         "dir": 1
+        }
+       ]
+      },
+      "4": {
+       "service": "saturday",
+       "tables": [
+        {
+         "pattern": "to_lemos",
+         "dir": 0
+        },
+        {
+         "pattern": "to_lacroze",
+         "dir": 1
+        }
+       ]
+      },
+      "5": {
+       "service": "saturday",
+       "tables": [
+        {
+         "pattern": "to_lemos",
+         "dir": 0
+        },
+        {
+         "pattern": "to_lacroze",
+         "dir": 1
+        }
+       ]
+      },
+      "6": {
+       "service": "sunday",
+       "tables": [
+        {
+         "pattern": "to_lemos",
+         "dir": 0
+        },
+        {
+         "pattern": "to_lacroze",
+         "dir": 1
+        }
+       ]
+      }
+     },
+     "corrections": [
+      {
+       "page": 1,
+       "trip_starts": "09:49",
+       "stop": 16,
+       "was": "10:13",
+       "is": "10:23",
+       "note": "Weekday, to Federico Lacroze: Fernández Moreno printed as 10:13 between 10:21 and 10:25.",
+       "table": 1
+      }
+     ]
     }
-   ]
+   }
+  },
+  {
+   "id": "ROCA",
+   "agency": {
+    "agency_id": "TRENES_ARGENTINOS",
+    "agency_name": "Trenes Argentinos",
+    "agency_url": "https://www.argentina.gob.ar/transporte/trenes-argentinos",
+    "agency_timezone": "America/Argentina/Buenos_Aires",
+    "agency_lang": "es"
+   },
+   "route": {
+    "route_short_name": "Roca",
+    "route_long_name": "Línea Roca",
+    "route_type": 2
+   },
+   "replaces": {
+    "feed": "TRE",
+    "route_ids": [
+     "11",
+     "13",
+     "15",
+     "17",
+     "19",
+     "27",
+     "29",
+     "37",
+     "39",
+     "43",
+     "49",
+     "55",
+     "57"
+    ],
+    "_note": "Every 2020 Roca route. 55 (Cañuelas–Lobos) has no replacement: the service is suspended for track renewal (branch page, 11/2026)."
+   },
+   "stations_from": "TRE 2020 feed stops (ref), names as printed on the PDFs; stations opened since then from OSM",
+   "stations": {
+    "constitucion": {
+     "name": "Plaza Constitución",
+     "lat": -34.630171,
+     "lon": -58.380583,
+     "ref": "TRE 2020 stop 93"
+    },
+    "hipolito_yrigoyen": {
+     "name": "Hipólito Yrigoyen",
+     "lat": -34.653642,
+     "lon": -58.378888,
+     "ref": "TRE 2020 stop 172"
+    },
+    "kosteki": {
+     "name": "D. Santillán y M. Kosteki",
+     "lat": -34.66139,
+     "lon": -58.376832,
+     "ref": "TRE 2020 stop 368"
+    },
+    "sarandi": {
+     "name": "Sarandí",
+     "lat": -34.678748,
+     "lon": -58.344963,
+     "ref": "TRE 2020 stop 370"
+    },
+    "dominico": {
+     "name": "Villa Domínico",
+     "lat": -34.691536,
+     "lon": -58.32535,
+     "ref": "TRE 2020 stop 418"
+    },
+    "wilde": {
+     "name": "Wilde",
+     "lat": -34.697589,
+     "lon": -58.311194,
+     "ref": "TRE 2020 stop 430"
+    },
+    "don_bosco": {
+     "name": "Don Bosco",
+     "lat": -34.703324,
+     "lon": -58.296172,
+     "ref": "TRE 2020 stop 115"
+    },
+    "bernal": {
+     "name": "Bernal",
+     "lat": -34.709261,
+     "lon": -58.280569,
+     "ref": "TRE 2020 stop 39"
+    },
+    "quilmes": {
+     "name": "Quilmes",
+     "lat": -34.724646,
+     "lon": -58.260659,
+     "ref": "TRE 2020 stop 322"
+    },
+    "ezpeleta": {
+     "name": "Ezpeleta",
+     "lat": -34.751851,
+     "lon": -58.234186,
+     "ref": "TRE 2020 stop 133"
+    },
+    "berazategui": {
+     "name": "Berazategui",
+     "lat": -34.764098,
+     "lon": -58.208443,
+     "ref": "TRE 2020 stop 38"
+    },
+    "platanos": {
+     "name": "Plátanos",
+     "lat": -34.782336,
+     "lon": -58.17076,
+     "ref": "TRE 2020 stop 309"
+    },
+    "hudson": {
+     "name": "Hudson",
+     "lat": -34.791119,
+     "lon": -58.155269,
+     "ref": "TRE 2020 stop 176"
+    },
+    "pereyra": {
+     "name": "Pereyra",
+     "lat": -34.83663,
+     "lon": -58.09454,
+     "ref": "TRE 2020 stop 303"
+    },
+    "villa_elisa": {
+     "name": "Villa Elisa",
+     "lat": -34.849586,
+     "lon": -58.075185,
+     "ref": "TRE 2020 stop 419"
+    },
+    "city_bell": {
+     "name": "City Bell",
+     "lat": -34.865724,
+     "lon": -58.042049,
+     "ref": "TRE 2020 stop 83"
+    },
+    "gonnet": {
+     "name": "Gonnet",
+     "lat": -34.879841,
+     "lon": -58.010786,
+     "ref": "TRE 2020 stop 153"
+    },
+    "ringuelet": {
+     "name": "Ringuelet",
+     "lat": -34.881388,
+     "lon": -57.996062,
+     "ref": "TRE 2020 stop 334"
+    },
+    "tolosa": {
+     "name": "Tolosa",
+     "lat": -34.890955,
+     "lon": -57.968098,
+     "ref": "TRE 2020 stop 392"
+    },
+    "la_plata": {
+     "name": "La Plata",
+     "lat": -34.903894,
+     "lon": -57.950174,
+     "ref": "TRE 2020 stop 217"
+    },
+    "gerli": {
+     "name": "Gerli",
+     "lat": -34.685729,
+     "lon": -58.382637,
+     "ref": "TRE 2020 stop 151"
+    },
+    "lanus": {
+     "name": "Lanús",
+     "lat": -34.707454,
+     "lon": -58.390637,
+     "ref": "TRE 2020 stop 215"
+    },
+    "escalada": {
+     "name": "Remedios de Escalada",
+     "lat": -34.727092,
+     "lon": -58.393661,
+     "ref": "TRE 2020 stop 329"
+    },
+    "banfield": {
+     "name": "Banfield",
+     "lat": -34.743611,
+     "lon": -58.395425,
+     "ref": "TRE 2020 stop 30"
+    },
+    "lomas": {
+     "name": "Lomas de Zamora",
+     "lat": -34.761032,
+     "lon": -58.397313,
+     "ref": "TRE 2020 stop 238"
+    },
+    "temperley": {
+     "name": "Temperley",
+     "lat": -34.775924,
+     "lon": -58.396357,
+     "ref": "TRE 2020 stop 386"
+    },
+    "adrogue": {
+     "name": "Adrogué",
+     "lat": -34.797848,
+     "lon": -58.394274,
+     "ref": "TRE 2020 stop 8"
+    },
+    "burzaco": {
+     "name": "Burzaco",
+     "lat": -34.825148,
+     "lon": -58.391372,
+     "ref": "TRE 2020 stop 49"
+    },
+    "longchamps": {
+     "name": "Longchamps",
+     "lat": -34.859588,
+     "lon": -58.387199,
+     "ref": "TRE 2020 stop 239"
+    },
+    "glew": {
+     "name": "Glew",
+     "lat": -34.88865,
+     "lon": -58.383703,
+     "ref": "TRE 2020 stop 152"
+    },
+    "guernica": {
+     "name": "Guernica",
+     "lat": -34.917915,
+     "lon": -58.380561,
+     "ref": "TRE 2020 stop 165"
+    },
+    "korn": {
+     "name": "Alejandro Korn",
+     "lat": -34.98041,
+     "lon": -58.373814,
+     "ref": "TRE 2020 stop 13"
+    },
+    "turdera": {
+     "name": "Turdera",
+     "lat": -34.795053,
+     "lon": -58.407878,
+     "ref": "TRE 2020 stop 399"
+    },
+    "llavallol": {
+     "name": "Llavallol",
+     "lat": -34.797071,
+     "lon": -58.429155,
+     "ref": "TRE 2020 stop 235"
+    },
+    "guillon": {
+     "name": "Luis Guillón",
+     "lat": -34.803218,
+     "lon": -58.44855,
+     "ref": "TRE 2020 stop 246"
+    },
+    "monte_grande": {
+     "name": "Monte Grande",
+     "lat": -34.814434,
+     "lon": -58.469699,
+     "ref": "TRE 2020 stop 277"
+    },
+    "jaguel": {
+     "name": "El Jagüel",
+     "lat": -34.833227,
+     "lon": -58.496165,
+     "ref": "TRE 2020 stop 125"
+    },
+    "ezeiza": {
+     "name": "Ezeiza",
+     "lat": -34.854084,
+     "lon": -58.522815,
+     "ref": "TRE 2020 stop 132"
+    },
+    "union_ferroviaria": {
+     "name": "Unión Ferroviaria",
+     "lat": -34.870119,
+     "lon": -58.543264,
+     "ref": "TRE 2020 stop 400"
+    },
+    "tristan_suarez": {
+     "name": "Tristán Suárez",
+     "lat": -34.889203,
+     "lon": -58.567738,
+     "ref": "TRE 2020 stop 396"
+    },
+    "spegazzini": {
+     "name": "Carlos Spegazzini",
+     "lat": -34.909907,
+     "lon": -58.594265,
+     "ref": "TRE 2020 stop 64"
+    },
+    "maximo_paz": {
+     "name": "Máximo Paz",
+     "lat": -34.936288,
+     "lon": -58.620545,
+     "ref": "TRE 2020 stop 265"
+    },
+    "casares": {
+     "name": "Vicente Casares",
+     "lat": -34.962181,
+     "lon": -58.647847,
+     "ref": "TRE 2020 stop 407"
+    },
+    "petion": {
+     "name": "Alejandro Petión",
+     "lat": -34.977539,
+     "lon": -58.674357,
+     "ref": "TRE 2020 stop 14"
+    },
+    "kloosterman": {
+     "name": "Kloosterman",
+     "lat": -34.986356,
+     "lon": -58.689583,
+     "ref": "TRE 2020 stop 21"
+    },
+    "levene": {
+     "name": "Ricardo Levene",
+     "lat": -35.021618,
+     "lon": -58.723774,
+     "ref": "TRE 2020 stop 333"
+    },
+    "canuelas": {
+     "name": "Cañuelas",
+     "lat": -35.059225,
+     "lon": -58.754177,
+     "ref": "TRE 2020 stop 60"
+    },
+    "marmol": {
+     "name": "José Mármol",
+     "lat": -34.791958,
+     "lon": -58.380941,
+     "ref": "TRE 2020 stop 197"
+    },
+    "calzada": {
+     "name": "Rafael Calzada",
+     "lat": -34.796673,
+     "lon": -58.359172,
+     "ref": "TRE 2020 stop 324"
+    },
+    "claypole": {
+     "name": "Claypole",
+     "lat": -34.80118,
+     "lon": -58.338237,
+     "ref": "TRE 2020 stop 85"
+    },
+    "ardigo": {
+     "name": "Dante Ardigó",
+     "lat": -34.808388,
+     "lon": -58.30483,
+     "ref": "TRE 2020 stop 102"
+    },
+    "varela": {
+     "name": "Florencio Varela",
+     "lat": -34.811123,
+     "lon": -58.274268,
+     "ref": "TRE 2020 stop 138"
+    },
+    "zeballos": {
+     "name": "Zeballos",
+     "lat": -34.810638,
+     "lon": -58.259417,
+     "ref": "TRE 2020 stop 435"
+    },
+    "bosques": {
+     "name": "Bosques",
+     "lat": -34.819599,
+     "lon": -58.23008,
+     "ref": "TRE 2020 stop 43"
+    },
+    "santa_sofia": {
+     "name": "Santa Sofía",
+     "lat": -34.825028,
+     "lon": -58.213265,
+     "ref": "TRE 2020 stop 367"
+    },
+    "gutierrez": {
+     "name": "Gutiérrez",
+     "lat": -34.833207,
+     "lon": -58.188026,
+     "ref": "TRE 2020 stop 168"
+    },
+    "sourigues": {
+     "name": "Sourigues",
+     "lat": -34.806581,
+     "lon": -58.212739,
+     "ref": "TRE 2020 stop 380"
+    },
+    "ranelagh": {
+     "name": "Ranelagh",
+     "lat": -34.789372,
+     "lon": -58.203193,
+     "ref": "TRE 2020 stop 328"
+    },
+    "villa_espana": {
+     "name": "Villa España",
+     "lat": -34.77445,
+     "lon": -58.19493,
+     "ref": "TRE 2020 stop 420"
+    },
+    "hospital_ezeiza": {
+     "name": "Hospital Ezeiza",
+     "lat": -34.864598,
+     "lon": -58.536151,
+     "ref": "OSM node 13114450589"
+    },
+    "cuenca_alta": {
+     "name": "Hospital Cuenca Alta Néstor Kirchner",
+     "lat": -35.026962,
+     "lon": -58.729682,
+     "ref": "OSM node 11200942736"
+    },
+    "hospital_espanol": {
+     "name": "Hospital Español",
+     "lat": -34.786075,
+     "lon": -58.408256,
+     "ref": "OSM node 2759531400"
+    },
+    "santa_catalina": {
+     "name": "Santa Catalina",
+     "lat": -34.780334,
+     "lon": -58.437401,
+     "ref": "OSM node 2768483968"
+    },
+    "juan_xxiii": {
+     "name": "Juan XXIII",
+     "lat": -34.771394,
+     "lon": -58.444114,
+     "ref": "OSM node 2768483712"
+    },
+    "km34": {
+     "name": "Km 34",
+     "lat": -34.743332,
+     "lon": -58.46513,
+     "ref": "OSM node 2768483753"
+    },
+    "turner": {
+     "name": "P. P. Turner",
+     "lat": -34.732978,
+     "lon": -58.475226,
+     "ref": "OSM node 2768483636"
+    },
+    "de_elia": {
+     "name": "De Elía",
+     "lat": -34.709832,
+     "lon": -58.506143,
+     "ref": "OSM node 298866433"
+    },
+    "tablada": {
+     "name": "Tablada",
+     "lat": -34.693021,
+     "lon": -58.528132,
+     "ref": "OSM node 298866219"
+    },
+    "san_justo": {
+     "name": "San Justo",
+     "lat": -34.673851,
+     "lon": -58.555837,
+     "ref": "OSM node 310389129"
+    },
+    "brian": {
+     "name": "Ing. S. Brian",
+     "lat": -34.658154,
+     "lon": -58.572987,
+     "ref": "OSM node 310389207"
+    },
+    "haedo": {
+     "name": "Haedo",
+     "lat": -34.644975,
+     "lon": -58.59176,
+     "ref": "OSM node 298862765"
+    },
+    "avenida_7": {
+     "name": "Avenida 7",
+     "lat": -34.931504,
+     "lon": -57.928013,
+     "ref": "OSM node 11195056261"
+    },
+    "circunvalacion": {
+     "name": "Circunvalación",
+     "lat": -34.935914,
+     "lon": -57.93286,
+     "ref": "OSM node 11195056264"
+    },
+    "meridiano_v": {
+     "name": "Meridiano V",
+     "lat": -34.940517,
+     "lon": -57.937882,
+     "ref": "OSM node 11195056266"
+    },
+    "san_juan_de_dios": {
+     "name": "Hospital San Juan de Dios",
+     "lat": -34.948234,
+     "lon": -57.946637,
+     "ref": "OSM node 11195056268"
+    },
+    "arquitectura": {
+     "name": "Arquitectura",
+     "lat": -34.904941,
+     "lon": -57.943142,
+     "ref": "TRE 2020 stop 25"
+    },
+    "informatica": {
+     "name": "Informática",
+     "lat": -34.903364,
+     "lon": -57.935732,
+     "ref": "TRE 2020 stop 179"
+    },
+    "medicina": {
+     "name": "Medicina",
+     "lat": -34.909051,
+     "lon": -57.927845,
+     "ref": "TRE 2020 stop 267"
+    },
+    "periodismo": {
+     "name": "Periodismo",
+     "lat": -34.912205,
+     "lon": -57.924265,
+     "ref": "TRE 2020 stop 304"
+    },
+    "diagonal_73": {
+     "name": "Diagonal 73",
+     "lat": -34.920327,
+     "lon": -57.919044,
+     "ref": "TRE 2020 stop 113"
+    },
+    "policlinico": {
+     "name": "Policlínico",
+     "lat": -34.925305,
+     "lon": -57.921304,
+     "ref": "TRE 2020 stop 311"
+    },
+    "la_noria": {
+     "name": "La Noria",
+     "lat": -35.165138,
+     "lon": -58.788185,
+     "ref": "TRE 2020 stop 214"
+    },
+    "abbott": {
+     "name": "Abbott",
+     "lat": -35.28142,
+     "lon": -58.802939,
+     "ref": "TRE 2020 stop 3"
+    },
+    "monte": {
+     "name": "Monte",
+     "lat": -35.436653,
+     "lon": -58.817666,
+     "ref": "TRE 2020 stop 276"
+    },
+    "domselaar": {
+     "name": "Domselaar",
+     "lat": -35.070175,
+     "lon": -58.290625,
+     "ref": "TRE 2020 stop 117"
+    },
+    "brandsen": {
+     "name": "Coronel Brandsen",
+     "lat": -35.167737,
+     "lon": -58.232015,
+     "ref": "TRE 2020 stop 86"
+    },
+    "jeppener": {
+     "name": "Jeppener",
+     "lat": -35.277668,
+     "lon": -58.19826,
+     "ref": "TRE 2020 stop 189"
+    },
+    "altamirano": {
+     "name": "Altamirano",
+     "lat": -35.36117,
+     "lon": -58.151208,
+     "ref": "TRE 2020 stop 17"
+    },
+    "gandara": {
+     "name": "Gándara",
+     "lat": -35.449787,
+     "lon": -58.093731,
+     "ref": "TRE 2020 stop 146"
+    },
+    "chascomus": {
+     "name": "Chascomús",
+     "lat": -35.579084,
+     "lon": -57.982387,
+     "ref": "TRE 2020 stop 78"
+    }
+   },
+   "patterns": {
+    "la_plata_out": [
+     "constitucion",
+     "kosteki",
+     "sarandi",
+     "dominico",
+     "wilde",
+     "don_bosco",
+     "bernal",
+     "quilmes",
+     "ezpeleta",
+     "berazategui",
+     "platanos",
+     "hudson",
+     "pereyra",
+     "villa_elisa",
+     "city_bell",
+     "gonnet",
+     "ringuelet",
+     "tolosa",
+     "la_plata"
+    ],
+    "la_plata_in": [
+     "la_plata",
+     "tolosa",
+     "ringuelet",
+     "gonnet",
+     "city_bell",
+     "villa_elisa",
+     "pereyra",
+     "hudson",
+     "platanos",
+     "berazategui",
+     "ezpeleta",
+     "quilmes",
+     "bernal",
+     "don_bosco",
+     "wilde",
+     "dominico",
+     "sarandi",
+     "kosteki",
+     "constitucion"
+    ],
+    "korn_out": [
+     "constitucion",
+     "kosteki",
+     "gerli",
+     "lanus",
+     "escalada",
+     "banfield",
+     "lomas",
+     "temperley",
+     "adrogue",
+     "burzaco",
+     "longchamps",
+     "glew",
+     "guernica",
+     "korn"
+    ],
+    "korn_in": [
+     "korn",
+     "guernica",
+     "glew",
+     "longchamps",
+     "burzaco",
+     "adrogue",
+     "temperley",
+     "lomas",
+     "banfield",
+     "escalada",
+     "lanus",
+     "gerli",
+     "kosteki",
+     "constitucion"
+    ],
+    "ezeiza_out": [
+     "constitucion",
+     "kosteki",
+     "gerli",
+     "lanus",
+     "escalada",
+     "banfield",
+     "lomas",
+     "temperley",
+     "turdera",
+     "llavallol",
+     "guillon",
+     "monte_grande",
+     "jaguel",
+     "ezeiza"
+    ],
+    "ezeiza_in": [
+     "ezeiza",
+     "jaguel",
+     "monte_grande",
+     "guillon",
+     "llavallol",
+     "turdera",
+     "temperley",
+     "lomas",
+     "banfield",
+     "escalada",
+     "lanus",
+     "gerli",
+     "kosteki",
+     "constitucion"
+    ],
+    "canuelas_out": [
+     "ezeiza",
+     "hospital_ezeiza",
+     "union_ferroviaria",
+     "tristan_suarez",
+     "spegazzini",
+     "maximo_paz",
+     "casares",
+     "petion",
+     "kloosterman",
+     "levene",
+     "cuenca_alta",
+     "canuelas"
+    ],
+    "canuelas_in": [
+     "canuelas",
+     "cuenca_alta",
+     "levene",
+     "kloosterman",
+     "petion",
+     "casares",
+     "maximo_paz",
+     "spegazzini",
+     "tristan_suarez",
+     "union_ferroviaria",
+     "hospital_ezeiza",
+     "ezeiza"
+    ],
+    "bosques_temperley_out": [
+     "constitucion",
+     "kosteki",
+     "gerli",
+     "lanus",
+     "escalada",
+     "banfield",
+     "lomas",
+     "temperley",
+     "marmol",
+     "calzada",
+     "claypole",
+     "ardigo",
+     "varela",
+     "zeballos",
+     "bosques"
+    ],
+    "bosques_temperley_in": [
+     "bosques",
+     "zeballos",
+     "varela",
+     "ardigo",
+     "claypole",
+     "calzada",
+     "marmol",
+     "temperley",
+     "lomas",
+     "banfield",
+     "escalada",
+     "lanus",
+     "gerli",
+     "kosteki",
+     "constitucion"
+    ],
+    "bosques_temperley_out_weekend": [
+     "constitucion",
+     "kosteki",
+     "lanus",
+     "banfield",
+     "lomas",
+     "temperley",
+     "marmol",
+     "calzada",
+     "claypole",
+     "ardigo",
+     "varela",
+     "zeballos",
+     "bosques"
+    ],
+    "bosques_temperley_in_weekend": [
+     "bosques",
+     "zeballos",
+     "varela",
+     "ardigo",
+     "claypole",
+     "calzada",
+     "marmol",
+     "temperley",
+     "lomas",
+     "banfield",
+     "lanus",
+     "kosteki",
+     "constitucion"
+    ],
+    "bosques_quilmes_out": [
+     "constitucion",
+     "kosteki",
+     "sarandi",
+     "dominico",
+     "wilde",
+     "don_bosco",
+     "bernal",
+     "quilmes",
+     "ezpeleta",
+     "berazategui",
+     "villa_espana",
+     "ranelagh",
+     "sourigues",
+     "bosques"
+    ],
+    "bosques_quilmes_in": [
+     "bosques",
+     "sourigues",
+     "ranelagh",
+     "villa_espana",
+     "berazategui",
+     "ezpeleta",
+     "quilmes",
+     "bernal",
+     "don_bosco",
+     "wilde",
+     "dominico",
+     "sarandi",
+     "kosteki",
+     "constitucion"
+    ],
+    "gutierrez_out": [
+     "bosques",
+     "santa_sofia",
+     "gutierrez"
+    ],
+    "gutierrez_in": [
+     "gutierrez",
+     "santa_sofia",
+     "bosques"
+    ],
+    "haedo_out": [
+     "temperley",
+     "hospital_espanol",
+     "santa_catalina",
+     "juan_xxiii",
+     "km34",
+     "turner",
+     "de_elia",
+     "tablada",
+     "san_justo",
+     "brian",
+     "haedo"
+    ],
+    "haedo_in": [
+     "haedo",
+     "brian",
+     "san_justo",
+     "tablada",
+     "de_elia",
+     "turner",
+     "km34",
+     "juan_xxiii",
+     "santa_catalina",
+     "hospital_espanol",
+     "temperley"
+    ],
+    "universitario_out": [
+     "la_plata",
+     "arquitectura",
+     "informatica",
+     "medicina",
+     "periodismo",
+     "diagonal_73",
+     "policlinico",
+     "avenida_7",
+     "circunvalacion",
+     "meridiano_v",
+     "san_juan_de_dios"
+    ],
+    "universitario_in": [
+     "san_juan_de_dios",
+     "meridiano_v",
+     "circunvalacion",
+     "avenida_7",
+     "policlinico",
+     "diagonal_73",
+     "periodismo",
+     "medicina",
+     "informatica",
+     "arquitectura",
+     "la_plata"
+    ],
+    "chascomus_out": [
+     "korn",
+     "domselaar",
+     "brandsen",
+     "jeppener",
+     "altamirano",
+     "gandara",
+     "chascomus"
+    ],
+    "chascomus_in": [
+     "chascomus",
+     "gandara",
+     "altamirano",
+     "jeppener",
+     "brandsen",
+     "domselaar",
+     "korn"
+    ],
+    "monte_out": [
+     "canuelas",
+     "la_noria",
+     "abbott",
+     "monte"
+    ],
+    "monte_in": [
+     "monte",
+     "abbott",
+     "la_noria",
+     "canuelas"
+    ],
+    "canuelas_out_from_temperley": [
+     "temperley",
+     "ezeiza",
+     "hospital_ezeiza",
+     "union_ferroviaria",
+     "tristan_suarez",
+     "spegazzini",
+     "maximo_paz",
+     "casares",
+     "petion",
+     "kloosterman",
+     "levene",
+     "cuenca_alta",
+     "canuelas"
+    ],
+    "canuelas_in_to_temperley": [
+     "canuelas",
+     "cuenca_alta",
+     "levene",
+     "kloosterman",
+     "petion",
+     "casares",
+     "maximo_paz",
+     "spegazzini",
+     "tristan_suarez",
+     "union_ferroviaria",
+     "hospital_ezeiza",
+     "ezeiza",
+     "temperley"
+    ]
+   },
+   "sources": {
+    "la-plata": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/plaza-constitucion-la-plata",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/nweb_frec_horario_plaza_constitucion_-_la_plata_26_10_2026_h_5_05_vs0.pdf",
+     "title": "Servicio Pza. Constitución - La Plata",
+     "valid_from": "2026-10-26",
+     "layout": "trip-rows",
+     "pages": {
+      "1": {
+       "service": "weekday",
+       "expect": [
+        "Lunes a viernes",
+        "Trenes a La Plata"
+       ],
+       "tables": [
+        {
+         "pattern": "la_plata_out",
+         "dir": 0
+        }
+       ]
+      },
+      "2": {
+       "service": "weekday",
+       "expect": [
+        "Lunes a viernes",
+        "Trenes a Pza. Constitución"
+       ],
+       "tables": [
+        {
+         "pattern": "la_plata_in",
+         "dir": 1
+        }
+       ]
+      },
+      "3": {
+       "service": "saturday",
+       "expect": [
+        "Sábados",
+        "Trenes a La Plata"
+       ],
+       "tables": [
+        {
+         "pattern": "la_plata_out",
+         "dir": 0
+        }
+       ]
+      },
+      "4": {
+       "service": "saturday",
+       "expect": [
+        "Sábados",
+        "Trenes a Pza. Constitución"
+       ],
+       "tables": [
+        {
+         "pattern": "la_plata_in",
+         "dir": 1
+        }
+       ]
+      },
+      "5": {
+       "service": "sunday",
+       "expect": [
+        "Domingos y feriados",
+        "Trenes a La Plata"
+       ],
+       "tables": [
+        {
+         "pattern": "la_plata_out",
+         "dir": 0
+        }
+       ]
+      },
+      "6": {
+       "service": "sunday",
+       "expect": [
+        "Domingos y feriados",
+        "Trenes a Pza. Constitución"
+       ],
+       "tables": [
+        {
+         "pattern": "la_plata_in",
+         "dir": 1
+        }
+       ]
+      }
+     }
+    },
+    "glew": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/plaza-constitucion-glew",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/nweb_frec_horario_plaza_constitucion_-_glew_-_korn_26_10_2026_h_5_07_vs0.pdf",
+     "title": "Servicio Pza. Constitución - Glew / A. Korn",
+     "valid_from": "2026-10-26",
+     "layout": "trip-rows",
+     "_note": "H. Yrigoyen has a column but is closed for works (no times), so the patterns skip it.",
+     "pages": {
+      "1": {
+       "service": "weekday",
+       "tables": [
+        {
+         "pattern": "korn_out",
+         "dir": 0
+        }
+       ],
+       "expect": [
+        "Lunes a viernes"
+       ]
+      },
+      "2": {
+       "service": "weekday",
+       "tables": [
+        {
+         "pattern": "korn_in",
+         "dir": 1
+        }
+       ],
+       "expect": [
+        "Lunes a viernes"
+       ]
+      },
+      "3": {
+       "service": "saturday",
+       "tables": [
+        {
+         "pattern": "korn_out",
+         "dir": 0
+        }
+       ],
+       "expect": [
+        "Sábados"
+       ]
+      },
+      "4": {
+       "service": "saturday",
+       "tables": [
+        {
+         "pattern": "korn_in",
+         "dir": 1
+        }
+       ],
+       "expect": [
+        "Sábados"
+       ]
+      },
+      "5": {
+       "service": "sunday",
+       "tables": [
+        {
+         "pattern": "korn_out",
+         "dir": 0
+        }
+       ],
+       "expect": [
+        "Domingos y feriados"
+       ]
+      },
+      "6": {
+       "service": "sunday",
+       "tables": [
+        {
+         "pattern": "korn_in",
+         "dir": 1
+        }
+       ],
+       "expect": [
+        "Domingos y feriados"
+       ]
+      }
+     }
+    },
+    "ezeiza": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/plaza-constitucion-ezeiza",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/nweb_frec_horario_plaza_constitucion_-_ezeiza_-_canuelas_26_10_2026_h_5_07_vs_0.pdf",
+     "title": "Servicio Pza. Constitución - Ezeiza / Cañuelas",
+     "valid_from": "2026-10-26",
+     "layout": "trip-rows",
+     "_note": "Each page has two tables split at Ezeiza. '>>>>' in a train-number column marks a train continuing from the other table on the same row; other rows are separate trains (e.g. Ezeiza–Cañuelas shuttles).",
+     "pages": {
+      "1": {
+       "service": "weekday",
+       "tables": [
+        {
+         "pattern": "ezeiza_out",
+         "dir": 0
+        },
+        {
+         "pattern": "canuelas_out",
+         "dir": 0
+        }
+       ],
+       "expect": [
+        "Lunes a viernes"
+       ],
+       "continuation": ">>>>"
+      },
+      "2": {
+       "service": "weekday",
+       "tables": [
+        {
+         "pattern": "canuelas_in",
+         "dir": 1
+        },
+        {
+         "pattern": "ezeiza_in",
+         "dir": 1
+        }
+       ],
+       "expect": [
+        "Lunes a viernes"
+       ],
+       "continuation": ">>>>"
+      },
+      "3": {
+       "service": "saturday",
+       "tables": [
+        {
+         "pattern": "ezeiza_out",
+         "dir": 0
+        },
+        {
+         "pattern": "canuelas_out",
+         "dir": 0
+        }
+       ],
+       "expect": [
+        "Sábados"
+       ],
+       "continuation": ">>>>"
+      },
+      "4": {
+       "service": "saturday",
+       "tables": [
+        {
+         "pattern": "canuelas_in",
+         "dir": 1
+        },
+        {
+         "pattern": "ezeiza_in",
+         "dir": 1
+        }
+       ],
+       "expect": [
+        "Sábados"
+       ],
+       "continuation": ">>>>"
+      },
+      "5": {
+       "service": "sunday",
+       "tables": [
+        {
+         "pattern": "ezeiza_out",
+         "dir": 0
+        },
+        {
+         "pattern": "canuelas_out",
+         "dir": 0
+        }
+       ],
+       "expect": [
+        "Domingos y feriados"
+       ],
+       "continuation": ">>>>"
+      },
+      "6": {
+       "service": "sunday",
+       "tables": [
+        {
+         "pattern": "canuelas_in",
+         "dir": 1
+        },
+        {
+         "pattern": "ezeiza_in",
+         "dir": 1
+        }
+       ],
+       "expect": [
+        "Domingos y feriados"
+       ],
+       "continuation": ">>>>"
+      }
+     }
+    },
+    "bosques": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/plaza-constitucion-bosques",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/nweb_frec_horario_bosques_gutierrez_26_10_2026_h_5_07_vs0.pdf",
+     "title": "Servicio Pza. Constitución - Bosques / Gutiérrez",
+     "valid_from": "2026-10-26",
+     "layout": "trip-rows",
+     "_note": "Three independent tables per page. Trains via Quilmes also appear in the La Plata PDF (rows 'Servicio a/desde Bosques') and are merged by train number. On weekends trains via Temperley do not stop at Gerli or R. de Escalada (no columns).",
+     "pages": {
+      "1": {
+       "service": "weekday",
+       "expect": [
+        "Lunes a viernes",
+        "vía Temperley"
+       ],
+       "tables": [
+        {
+         "pattern": "bosques_temperley_out",
+         "dir": 0
+        },
+        {
+         "pattern": "gutierrez_out",
+         "dir": 0
+        },
+        {
+         "pattern": "bosques_quilmes_in",
+         "dir": 1
+        }
+       ]
+      },
+      "2": {
+       "service": "weekday",
+       "expect": [
+        "Lunes a viernes",
+        "vía Quilmes"
+       ],
+       "tables": [
+        {
+         "pattern": "bosques_quilmes_out",
+         "dir": 0
+        },
+        {
+         "pattern": "gutierrez_in",
+         "dir": 1
+        },
+        {
+         "pattern": "bosques_temperley_in",
+         "dir": 1
+        }
+       ]
+      },
+      "3": {
+       "service": "saturday",
+       "expect": [
+        "Sábados",
+        "vía Temperley"
+       ],
+       "tables": [
+        {
+         "pattern": "bosques_temperley_out_weekend",
+         "dir": 0
+        },
+        {
+         "pattern": "gutierrez_out",
+         "dir": 0
+        },
+        {
+         "pattern": "bosques_quilmes_in",
+         "dir": 1
+        }
+       ]
+      },
+      "4": {
+       "service": "saturday",
+       "expect": [
+        "Sábados",
+        "vía Quilmes"
+       ],
+       "tables": [
+        {
+         "pattern": "bosques_quilmes_out",
+         "dir": 0
+        },
+        {
+         "pattern": "gutierrez_in",
+         "dir": 1
+        },
+        {
+         "pattern": "bosques_temperley_in_weekend",
+         "dir": 1
+        }
+       ]
+      },
+      "5": {
+       "service": "sunday",
+       "expect": [
+        "Domingos y feriados",
+        "vía Temperley"
+       ],
+       "tables": [
+        {
+         "pattern": "bosques_temperley_out_weekend",
+         "dir": 0
+        },
+        {
+         "pattern": "gutierrez_out",
+         "dir": 0
+        },
+        {
+         "pattern": "bosques_quilmes_in",
+         "dir": 1
+        }
+       ]
+      },
+      "6": {
+       "service": "sunday",
+       "expect": [
+        "Domingos y feriados",
+        "vía Quilmes"
+       ],
+       "tables": [
+        {
+         "pattern": "bosques_quilmes_out",
+         "dir": 0
+        },
+        {
+         "pattern": "gutierrez_in",
+         "dir": 1
+        },
+        {
+         "pattern": "bosques_temperley_in_weekend",
+         "dir": 1
+        }
+       ]
+      }
+     }
+    },
+    "haedo": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/temperley-haedo",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/nweb_horario_temperley_haedo_04_02_2026_h_5_05_5041_vs_0.pdf",
+     "title": "Servicio Temperley - Haedo",
+     "valid_from": "2026-02-04",
+     "layout": "trip-rows",
+     "pages": {
+      "1": {
+       "bands": [
+        {
+         "heading": "Lunes",
+         "service": "weekday",
+         "tables": [
+          {
+           "pattern": "haedo_out",
+           "dir": 0
+          },
+          {
+           "pattern": "haedo_in",
+           "dir": 1
+          }
+         ]
+        },
+        {
+         "heading": "Sábados",
+         "service": "saturday",
+         "tables": [
+          {
+           "pattern": "haedo_out",
+           "dir": 0
+          },
+          {
+           "pattern": "haedo_in",
+           "dir": 1
+          }
+         ]
+        },
+        {
+         "heading": "Domingos",
+         "service": "sunday",
+         "tables": [
+          {
+           "pattern": "haedo_out",
+           "dir": 0
+          },
+          {
+           "pattern": "haedo_in",
+           "dir": 1
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "universitario": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/tren-universitario",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/nweb_horario_y_tarifario_universitario_15_07_2024_tar_01_09_2026.pdf",
+     "title": "Tren Universitario",
+     "valid_from": "2024-07-15",
+     "layout": "trip-rows",
+     "pages": {
+      "1": {
+       "bands": [
+        {
+         "heading": "Lunes",
+         "service": "weekday",
+         "tables": [
+          {
+           "pattern": "universitario_out",
+           "dir": 0
+          },
+          {
+           "pattern": "universitario_in",
+           "dir": 1
+          }
+         ]
+        },
+        {
+         "heading": "Sábados",
+         "service": "saturday",
+         "tables": [
+          {
+           "pattern": "universitario_out",
+           "dir": 0
+          },
+          {
+           "pattern": "universitario_in",
+           "dir": 1
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "_note": "No Sunday service."
+    },
+    "chascomus": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/alejandro-korn-chascomus",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/nweb_horario_y_tarifario_a_korn_chascomus_12_12_2025_tar_01_09_2026_h_5_04_sup_01_vs0.pdf",
+     "title": "Servicio A. Korn - Chascomús",
+     "valid_from": "2025-12-12",
+     "layout": "trip-rows",
+     "pages": {
+      "1": {
+       "bands": [
+        {
+         "heading": "Lunes",
+         "service": "weekday",
+         "tables": [
+          {
+           "pattern": "chascomus_out",
+           "dir": 0
+          },
+          {
+           "pattern": "chascomus_in",
+           "dir": 1
+          }
+         ]
+        },
+        {
+         "heading": "Sábados",
+         "service": "saturday",
+         "tables": [
+          {
+           "pattern": "chascomus_out",
+           "dir": 0
+          },
+          {
+           "pattern": "chascomus_in",
+           "dir": 1
+          }
+         ]
+        },
+        {
+         "heading": "Domingos",
+         "service": "sunday",
+         "tables": [
+          {
+           "pattern": "chascomus_out",
+           "dir": 0
+          },
+          {
+           "pattern": "chascomus_in",
+           "dir": 1
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "monte": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/canuelas-monte-canuelas-lobos",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/nweb_horario_y_tarifario_canuelas_monte_01_11_2025_tar_01_09_2026_h_5_03_vs0.pdf",
+     "title": "Servicio Cañuelas - Monte",
+     "valid_from": "2025-11-01",
+     "layout": "trip-rows",
+     "_note": "The Ezeiza–Cañuelas tables repeat trains of the newer ezeiza PDF (26/10/2026), so they are checked but skipped.",
+     "pages": {
+      "1": {
+       "bands": [
+        {
+         "heading": "Lunes",
+         "service": "weekday",
+         "tables": [
+          {
+           "pattern": "canuelas_out_from_temperley",
+           "dir": 0,
+           "skip": true
+          },
+          {
+           "pattern": "monte_out",
+           "dir": 0
+          },
+          {
+           "pattern": "monte_in",
+           "dir": 1
+          },
+          {
+           "pattern": "canuelas_in",
+           "dir": 1,
+           "skip": true
+          }
+         ]
+        },
+        {
+         "heading": "Sábados",
+         "service": "saturday",
+         "tables": [
+          {
+           "pattern": "canuelas_out",
+           "dir": 0,
+           "skip": true
+          },
+          {
+           "pattern": "monte_out",
+           "dir": 0
+          },
+          {
+           "pattern": "monte_in",
+           "dir": 1
+          },
+          {
+           "pattern": "canuelas_in_to_temperley",
+           "dir": 1,
+           "skip": true
+          }
+         ]
+        },
+        {
+         "heading": "Domingos",
+         "service": "sunday",
+         "tables": [
+          {
+           "pattern": "canuelas_out",
+           "dir": 0,
+           "skip": true
+          },
+          {
+           "pattern": "monte_out",
+           "dir": 0
+          },
+          {
+           "pattern": "monte_in",
+           "dir": 1
+          },
+          {
+           "pattern": "canuelas_in",
+           "dir": 1,
+           "skip": true
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "SARMIENTO",
+   "agency": {
+    "agency_id": "TRENES_ARGENTINOS",
+    "agency_name": "Trenes Argentinos",
+    "agency_url": "https://www.argentina.gob.ar/transporte/trenes-argentinos",
+    "agency_timezone": "America/Argentina/Buenos_Aires",
+    "agency_lang": "es"
+   },
+   "route": {
+    "route_short_name": "Sarmiento",
+    "route_long_name": "Línea Sarmiento",
+    "route_type": 2
+   },
+   "replaces": {
+    "feed": "TRE",
+    "route_ids": [
+     "1",
+     "51",
+     "53"
+    ]
+   },
+   "stations_from": "TRE 2020 feed stops (ref), names as printed on the PDFs; stations opened since then from OSM",
+   "stations": {
+    "once": {
+     "name": "Once",
+     "lat": -34.60865,
+     "lon": -58.408867,
+     "ref": "TRE 2020 stop 293"
+    },
+    "caballito": {
+     "name": "Caballito",
+     "lat": -34.619244,
+     "lon": -58.443652,
+     "ref": "TRE 2020 stop 50"
+    },
+    "flores": {
+     "name": "Flores",
+     "lat": -34.62785,
+     "lon": -58.466177,
+     "ref": "TRE 2020 stop 139"
+    },
+    "floresta": {
+     "name": "Floresta",
+     "lat": -34.632376,
+     "lon": -58.480891,
+     "ref": "TRE 2020 stop 140"
+    },
+    "villa_luro": {
+     "name": "Villa Luro",
+     "lat": -34.636249,
+     "lon": -58.502131,
+     "ref": "TRE 2020 stop 423"
+    },
+    "liniers": {
+     "name": "Liniers",
+     "lat": -34.638873,
+     "lon": -58.526341,
+     "ref": "TRE 2020 stop 234"
+    },
+    "ciudadela": {
+     "name": "Ciudadela",
+     "lat": -34.639923,
+     "lon": -58.541123,
+     "ref": "TRE 2020 stop 84"
+    },
+    "ramos_mejia": {
+     "name": "Ramos Mejía",
+     "lat": -34.640454,
+     "lon": -58.564376,
+     "ref": "TRE 2020 stop 327"
+    },
+    "haedo": {
+     "name": "Haedo",
+     "lat": -34.644533,
+     "lon": -58.591853,
+     "ref": "TRE 2020 stop 169"
+    },
+    "moron": {
+     "name": "Morón",
+     "lat": -34.648223,
+     "lon": -58.619813,
+     "ref": "TRE 2020 stop 279"
+    },
+    "castelar": {
+     "name": "Castelar",
+     "lat": -34.652156,
+     "lon": -58.642526,
+     "ref": "TRE 2020 stop 70"
+    },
+    "ituzaingo": {
+     "name": "Ituzaingó",
+     "lat": -34.659651,
+     "lon": -58.666387,
+     "ref": "TRE 2020 stop 186"
+    },
+    "padua": {
+     "name": "S. A. de Padua",
+     "lat": -34.665426,
+     "lon": -58.697997,
+     "ref": "TRE 2020 stop 347"
+    },
+    "merlo": {
+     "name": "Merlo",
+     "lat": -34.664469,
+     "lon": -58.727685,
+     "ref": "TRE 2020 stop 269"
+    },
+    "paso_del_rey": {
+     "name": "Paso del Rey",
+     "lat": -34.658267,
+     "lon": -58.761941,
+     "ref": "TRE 2020 stop 300"
+    },
+    "moreno": {
+     "name": "Moreno",
+     "lat": -34.650444,
+     "lon": -58.789598,
+     "ref": "TRE 2020 stop 278"
+    },
+    "km34_5": {
+     "name": "Km 34,5",
+     "lat": -34.680174,
+     "lon": -58.760241,
+     "ref": "TRE 2020 stop 464"
+    },
+    "ferrari": {
+     "name": "A. Ferrari",
+     "lat": -34.706078,
+     "lon": -58.779433,
+     "ref": "TRE 2020 stop 137"
+    },
+    "acosta": {
+     "name": "Mariano Acosta",
+     "lat": -34.724325,
+     "lon": -58.792954,
+     "ref": "TRE 2020 stop 257"
+    },
+    "marcos_paz": {
+     "name": "Marcos Paz",
+     "lat": -34.783056,
+     "lon": -58.836545,
+     "ref": "TRE 2020 stop 254"
+    },
+    "zamudio": {
+     "name": "Zamudio",
+     "lat": -34.857899,
+     "lon": -58.892195,
+     "ref": "TRE 2020 stop 432"
+    },
+    "hornos": {
+     "name": "Hornos",
+     "lat": -34.892303,
+     "lon": -58.917861,
+     "ref": "TRE 2020 stop 173"
+    },
+    "las_heras": {
+     "name": "Las Heras",
+     "lat": -34.92794,
+     "lon": -58.94443,
+     "ref": "TRE 2020 stop 225"
+    },
+    "la_reja": {
+     "name": "La Reja",
+     "lat": -34.639717,
+     "lon": -58.828458,
+     "ref": "TRE 2020 stop 218"
+    },
+    "alvarez": {
+     "name": "Fco. Álvarez",
+     "lat": -34.632205,
+     "lon": -58.855319,
+     "ref": "TRE 2020 stop 134"
+    },
+    "marin": {
+     "name": "Ing. P. Marín",
+     "lat": -34.622734,
+     "lon": -58.893542,
+     "ref": "TRE 2020 stop 310"
+    },
+    "malvinas": {
+     "name": "Las Malvinas",
+     "lat": -34.616072,
+     "lon": -58.922084,
+     "ref": "TRE 2020 stop 226"
+    },
+    "rodriguez": {
+     "name": "Gral. Rodríguez",
+     "lat": -34.608871,
+     "lon": -58.952925,
+     "ref": "TRE 2020 stop 163"
+    },
+    "fraternidad": {
+     "name": "La Fraternidad",
+     "lat": -34.5984,
+     "lon": -58.997844,
+     "ref": "TRE 2020 stop 210"
+    },
+    "lezica": {
+     "name": "Lezica y Torrezuri",
+     "lat": -34.584605,
+     "lon": -59.056785,
+     "ref": "TRE 2020 stop 231"
+    },
+    "univ_lujan": {
+     "name": "Univ. de Luján",
+     "lat": -34.577424,
+     "lon": -59.087407,
+     "ref": "TRE 2020 stop 401"
+    },
+    "lujan": {
+     "name": "Luján",
+     "lat": -34.577687,
+     "lon": -59.105092,
+     "ref": "TRE 2020 stop 247"
+    },
+    "jauregui": {
+     "name": "Jáuregui",
+     "lat": -34.600627,
+     "lon": -59.173488,
+     "ref": "TRE 2020 stop 188"
+    },
+    "olivera": {
+     "name": "Olivera",
+     "lat": -34.627927,
+     "lon": -59.255398,
+     "ref": "TRE 2020 stop 290"
+    },
+    "gowland": {
+     "name": "Gowland",
+     "lat": -34.64782,
+     "lon": -59.352839,
+     "ref": "TRE 2020 stop 155"
+    },
+    "mercedes": {
+     "name": "Mercedes",
+     "lat": -34.657494,
+     "lon": -59.433666,
+     "ref": "TRE 2020 stop 268"
+    },
+    "ricardo_cal": {
+     "name": "Maquinista Ricardo Cal",
+     "lat": -34.744699,
+     "lon": -58.808096,
+     "ref": "OSM node 10236660823"
+    }
+   },
+   "patterns": {
+    "once_moreno_out": [
+     "once",
+     "caballito",
+     "flores",
+     "floresta",
+     "villa_luro",
+     "liniers",
+     "ciudadela",
+     "ramos_mejia",
+     "haedo",
+     "moron",
+     "castelar",
+     "ituzaingo",
+     "padua",
+     "merlo",
+     "paso_del_rey",
+     "moreno"
+    ],
+    "once_moreno_in": [
+     "moreno",
+     "paso_del_rey",
+     "merlo",
+     "padua",
+     "ituzaingo",
+     "castelar",
+     "moron",
+     "haedo",
+     "ramos_mejia",
+     "ciudadela",
+     "liniers",
+     "villa_luro",
+     "floresta",
+     "flores",
+     "caballito",
+     "once"
+    ],
+    "merlo_las_heras_out": [
+     "merlo",
+     "km34_5",
+     "ferrari",
+     "acosta",
+     "ricardo_cal",
+     "marcos_paz",
+     "zamudio",
+     "hornos",
+     "las_heras"
+    ],
+    "merlo_las_heras_in": [
+     "las_heras",
+     "hornos",
+     "zamudio",
+     "marcos_paz",
+     "ricardo_cal",
+     "acosta",
+     "ferrari",
+     "km34_5",
+     "merlo"
+    ],
+    "moreno_mercedes_out": [
+     "moreno",
+     "la_reja",
+     "alvarez",
+     "marin",
+     "malvinas",
+     "rodriguez",
+     "fraternidad",
+     "lezica",
+     "univ_lujan",
+     "lujan",
+     "jauregui",
+     "olivera",
+     "gowland",
+     "mercedes"
+    ],
+    "moreno_mercedes_in": [
+     "mercedes",
+     "gowland",
+     "olivera",
+     "jauregui",
+     "lujan",
+     "univ_lujan",
+     "lezica",
+     "fraternidad",
+     "rodriguez",
+     "malvinas",
+     "marin",
+     "alvarez",
+     "la_reja",
+     "moreno"
+    ]
+   },
+   "sources": {
+    "once-moreno": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineasarmiento/once-moreno",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/once_-_moreno_-_horarios_2026-03-09_-_web.pdf",
+     "title": "Servicio Once - Moreno",
+     "valid_from": "2026-03-09",
+     "layout": "trip-rows",
+     "pages": {
+      "1": {
+       "service": "weekday",
+       "expect": [
+        "Lunes a viernes",
+        "Trenes a Moreno"
+       ],
+       "tables": [
+        {
+         "pattern": "once_moreno_out",
+         "dir": 0
+        }
+       ]
+      },
+      "2": {
+       "service": "weekday",
+       "expect": [
+        "Lunes a viernes",
+        "Trenes a Once"
+       ],
+       "tables": [
+        {
+         "pattern": "once_moreno_in",
+         "dir": 1
+        }
+       ]
+      },
+      "3": {
+       "service": "saturday",
+       "expect": [
+        "Sábados",
+        "Trenes a Moreno"
+       ],
+       "tables": [
+        {
+         "pattern": "once_moreno_out",
+         "dir": 0
+        }
+       ]
+      },
+      "4": {
+       "service": "saturday",
+       "expect": [
+        "Sábados",
+        "Trenes a Once"
+       ],
+       "tables": [
+        {
+         "pattern": "once_moreno_in",
+         "dir": 1
+        }
+       ]
+      },
+      "5": {
+       "service": "sunday",
+       "expect": [
+        "Domingos",
+        "Trenes a Moreno"
+       ],
+       "tables": [
+        {
+         "pattern": "once_moreno_out",
+         "dir": 0
+        }
+       ]
+      },
+      "6": {
+       "service": "sunday",
+       "expect": [
+        "Domingos",
+        "Trenes a Once"
+       ],
+       "tables": [
+        {
+         "pattern": "once_moreno_in",
+         "dir": 1
+        }
+       ]
+      }
+     }
+    },
+    "merlo-lobos": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineasarmiento/merlo-lobos",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/horario_merlo_-_lobos_2026-05-11_-_web.pdf",
+     "title": "Servicio Merlo - Lobos (recorrido limitado a Las Heras)",
+     "valid_from": "2026-05-11",
+     "layout": "trip-rows",
+     "_note": "Limited to Merlo–Las Heras for track renewal: Speratti, Zapiola, Empalme Lobos and Lobos have columns but no times.",
+     "pages": {
+      "1": {
+       "bands": [
+        {
+         "heading": "Trenes a Marcos Paz",
+         "service": "monday_saturday",
+         "tables": [
+          {
+           "pattern": "merlo_las_heras_out",
+           "dir": 0
+          }
+         ]
+        },
+        {
+         "heading": "Trenes a Merlo",
+         "service": "monday_saturday",
+         "tables": [
+          {
+           "pattern": "merlo_las_heras_in",
+           "dir": 1
+          }
+         ]
+        }
+       ]
+      },
+      "2": {
+       "bands": [
+        {
+         "heading": "Trenes a Marcos Paz",
+         "service": "sunday",
+         "tables": [
+          {
+           "pattern": "merlo_las_heras_out",
+           "dir": 0
+          }
+         ]
+        },
+        {
+         "heading": "Trenes a Merlo",
+         "service": "sunday",
+         "tables": [
+          {
+           "pattern": "merlo_las_heras_in",
+           "dir": 1
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "moreno-mercedes": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineasarmiento/moreno-mercedes",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/horario_moreno_-_mercedes_2026-05-11_-_web.pdf",
+     "title": "Servicio Moreno - Mercedes",
+     "valid_from": "2026-05-11",
+     "layout": "trip-rows",
+     "pages": {
+      "1": {
+       "bands": [
+        {
+         "heading": "Trenes a Luján",
+         "service": "monday_saturday",
+         "tables": [
+          {
+           "pattern": "moreno_mercedes_out",
+           "dir": 0
+          }
+         ]
+        },
+        {
+         "heading": "Trenes a Moreno",
+         "service": "monday_saturday",
+         "tables": [
+          {
+           "pattern": "moreno_mercedes_in",
+           "dir": 1
+          }
+         ]
+        }
+       ]
+      },
+      "2": {
+       "bands": [
+        {
+         "heading": "Trenes a Luján",
+         "service": "sunday",
+         "tables": [
+          {
+           "pattern": "moreno_mercedes_out",
+           "dir": 0
+          }
+         ]
+        },
+        {
+         "heading": "Trenes a Moreno",
+         "service": "sunday",
+         "tables": [
+          {
+           "pattern": "moreno_mercedes_in",
+           "dir": 1
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "MITRE",
+   "agency": {
+    "agency_id": "TRENES_ARGENTINOS",
+    "agency_name": "Trenes Argentinos",
+    "agency_url": "https://www.argentina.gob.ar/transporte/trenes-argentinos",
+    "agency_timezone": "America/Argentina/Buenos_Aires",
+    "agency_lang": "es"
+   },
+   "route": {
+    "route_short_name": "Mitre",
+    "route_long_name": "Línea Mitre",
+    "route_type": 2
+   },
+   "replaces": {
+    "feed": "TRE",
+    "route_ids": [
+     "5",
+     "33",
+     "35"
+    ],
+    "_note": "Retiro–J. L. Suárez / Bmé. Mitre (TRE 7, 9) still from TRE: its page refuses scripted access."
+   },
+   "stations_from": "TRE 2020 feed stops (ref), names as printed on the PDFs",
+   "stations": {
+    "retiro": {
+     "name": "Retiro",
+     "lat": -34.589976,
+     "lon": -58.376129,
+     "ref": "TRE 2020 stop 332"
+    },
+    "torre": {
+     "name": "L. de la Torre",
+     "lat": -34.56253,
+     "lon": -58.436712,
+     "ref": "TRE 2020 stop 229"
+    },
+    "belgrano_c": {
+     "name": "Belgrano C",
+     "lat": -34.558802,
+     "lon": -58.448945,
+     "ref": "TRE 2020 stop 34"
+    },
+    "nunez": {
+     "name": "Núñez",
+     "lat": -34.548291,
+     "lon": -58.462852,
+     "ref": "TRE 2020 stop 287"
+    },
+    "rivadavia": {
+     "name": "Rivadavia",
+     "lat": -34.53652,
+     "lon": -58.468033,
+     "ref": "TRE 2020 stop 337"
+    },
+    "vicente_lopez": {
+     "name": "Vicente López",
+     "lat": -34.524723,
+     "lon": -58.472806,
+     "ref": "TRE 2020 stop 408"
+    },
+    "olivos": {
+     "name": "Olivos",
+     "lat": -34.507714,
+     "lon": -58.480664,
+     "ref": "TRE 2020 stop 291"
+    },
+    "lucila": {
+     "name": "La Lucila",
+     "lat": -34.497598,
+     "lon": -58.488447,
+     "ref": "TRE 2020 stop 212"
+    },
+    "martinez": {
+     "name": "Martínez",
+     "lat": -34.488535,
+     "lon": -58.49658,
+     "ref": "TRE 2020 stop 262"
+    },
+    "acassuso": {
+     "name": "Acassuso",
+     "lat": -34.480069,
+     "lon": -58.503839,
+     "ref": "TRE 2020 stop 5"
+    },
+    "san_isidro": {
+     "name": "San Isidro",
+     "lat": -34.472207,
+     "lon": -58.513383,
+     "ref": "TRE 2020 stop 357"
+    },
+    "beccar": {
+     "name": "Béccar",
+     "lat": -34.460804,
+     "lon": -58.526544,
+     "ref": "TRE 2020 stop 32"
+    },
+    "victoria": {
+     "name": "Victoria",
+     "lat": -34.456153,
+     "lon": -58.541128,
+     "ref": "TRE 2020 stop 409"
+    },
+    "virreyes": {
+     "name": "Virreyes",
+     "lat": -34.450683,
+     "lon": -58.5507,
+     "ref": "TRE 2020 stop 428"
+    },
+    "san_fernando": {
+     "name": "San Fernando",
+     "lat": -34.444338,
+     "lon": -58.558741,
+     "ref": "TRE 2020 stop 355"
+    },
+    "carupa": {
+     "name": "Carupá",
+     "lat": -34.437536,
+     "lon": -58.56744,
+     "ref": "TRE 2020 stop 65"
+    },
+    "tigre": {
+     "name": "Tigre",
+     "lat": -34.423567,
+     "lon": -58.581729,
+     "ref": "TRE 2020 stop 389"
+    },
+    "schweitzer": {
+     "name": "Schweitzer",
+     "lat": -34.472099,
+     "lon": -58.574451,
+     "ref": "TRE 2020 stop 118"
+    },
+    "talar": {
+     "name": "El Talar",
+     "lat": -34.462792,
+     "lon": -58.646004,
+     "ref": "TRE 2020 stop 128"
+    },
+    "camelo": {
+     "name": "López Camelo",
+     "lat": -34.446896,
+     "lon": -58.67739,
+     "ref": "TRE 2020 stop 240"
+    },
+    "garin": {
+     "name": "Garín",
+     "lat": -34.421623,
+     "lon": -58.736541,
+     "ref": "TRE 2020 stop 147"
+    },
+    "savio": {
+     "name": "Maq. Savio",
+     "lat": -34.40675,
+     "lon": -58.77232,
+     "ref": "TRE 2020 stop 253"
+    },
+    "matheu": {
+     "name": "Matheu",
+     "lat": -34.382861,
+     "lon": -58.82965,
+     "ref": "TRE 2020 stop 264"
+    },
+    "zelaya": {
+     "name": "Zelaya",
+     "lat": -34.370351,
+     "lon": -58.868311,
+     "ref": "TRE 2020 stop 436"
+    },
+    "cardales": {
+     "name": "Los Cardales",
+     "lat": -34.330977,
+     "lon": -58.987203,
+     "ref": "TRE 2020 stop 243"
+    },
+    "villa_ballester": {
+     "name": "Villa Ballester",
+     "lat": -34.550158,
+     "lon": -58.557078,
+     "ref": "TRE 2020 stop 412"
+    },
+    "bancalari": {
+     "name": "Bancalari",
+     "lat": -34.479665,
+     "lon": -58.60293,
+     "ref": "TRE 2020 stop 29"
+    },
+    "pacheco": {
+     "name": "Pacheco",
+     "lat": -34.455833,
+     "lon": -58.620117,
+     "ref": "TRE 2020 stop 296"
+    },
+    "benavidez": {
+     "name": "Benavídez",
+     "lat": -34.409171,
+     "lon": -58.684761,
+     "ref": "TRE 2020 stop 37"
+    },
+    "maschwitz": {
+     "name": "Maschwitz",
+     "lat": -34.383022,
+     "lon": -58.73627,
+     "ref": "TRE 2020 stop 263"
+    },
+    "escobar": {
+     "name": "Escobar",
+     "lat": -34.349424,
+     "lon": -58.795357,
+     "ref": "TRE 2020 stop 130"
+    },
+    "rio_lujan": {
+     "name": "Río Luján",
+     "lat": -34.277857,
+     "lon": -58.890332,
+     "ref": "TRE 2020 stop 335"
+    },
+    "otamendi": {
+     "name": "Otamendi",
+     "lat": -34.222207,
+     "lon": -58.896552,
+     "ref": "TRE 2020 stop 294"
+    },
+    "campana": {
+     "name": "Campana",
+     "lat": -34.156582,
+     "lon": -58.961003,
+     "ref": "TRE 2020 stop 55"
+    },
+    "km83": {
+     "name": "Km. 83",
+     "lat": -34.160221,
+     "lon": -58.977169,
+     "ref": "TRE 2020 stop 204"
+    },
+    "zarate": {
+     "name": "Zárate",
+     "lat": -34.097905,
+     "lon": -59.037829,
+     "ref": "TRE 2020 stop 434"
+    }
+   },
+   "patterns": {
+    "tigre_out": [
+     "retiro",
+     "torre",
+     "belgrano_c",
+     "nunez",
+     "rivadavia",
+     "vicente_lopez",
+     "olivos",
+     "lucila",
+     "martinez",
+     "acassuso",
+     "san_isidro",
+     "beccar",
+     "victoria",
+     "virreyes",
+     "san_fernando",
+     "carupa",
+     "tigre"
+    ],
+    "tigre_in": [
+     "tigre",
+     "carupa",
+     "san_fernando",
+     "virreyes",
+     "victoria",
+     "beccar",
+     "san_isidro",
+     "acassuso",
+     "martinez",
+     "lucila",
+     "olivos",
+     "vicente_lopez",
+     "rivadavia",
+     "nunez",
+     "belgrano_c",
+     "torre",
+     "retiro"
+    ],
+    "capilla_out": [
+     "victoria",
+     "schweitzer",
+     "talar",
+     "camelo",
+     "garin",
+     "savio",
+     "matheu",
+     "zelaya",
+     "cardales"
+    ],
+    "capilla_in": [
+     "cardales",
+     "zelaya",
+     "matheu",
+     "savio",
+     "garin",
+     "camelo",
+     "talar",
+     "schweitzer",
+     "victoria"
+    ],
+    "zarate_out": [
+     "villa_ballester",
+     "bancalari",
+     "pacheco",
+     "benavidez",
+     "maschwitz",
+     "escobar",
+     "rio_lujan",
+     "otamendi",
+     "campana",
+     "km83",
+     "zarate"
+    ],
+    "zarate_in": [
+     "zarate",
+     "km83",
+     "campana",
+     "otamendi",
+     "rio_lujan",
+     "escobar",
+     "maschwitz",
+     "benavidez",
+     "pacheco",
+     "bancalari",
+     "villa_ballester",
+     "-connection_to_retiro"
+    ]
+   },
+   "sources": {
+    "tigre": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineamitre/retiro-tigre",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/retiro_-_tigre_2026-03-12_-_web.pdf",
+     "title": "Servicio Retiro - Tigre",
+     "valid_from": "2026-03-12",
+     "layout": "trip-rows",
+     "_note": "The page also lists a temporary 'diagrama especial' (2026-11-20); this is the regular timetable.",
+     "pages": {
+      "1": {
+       "service": "weekday",
+       "expect": [
+        "Lunes a viernes",
+        "Trenes a Tigre"
+       ],
+       "tables": [
+        {
+         "pattern": "tigre_out",
+         "dir": 0
+        }
+       ]
+      },
+      "2": {
+       "service": "weekday",
+       "expect": [
+        "Lunes a viernes",
+        "Trenes a Retiro"
+       ],
+       "tables": [
+        {
+         "pattern": "tigre_in",
+         "dir": 1
+        }
+       ]
+      },
+      "3": {
+       "service": "weekend",
+       "expect": [
+        "Sábados, domingos y feriados",
+        "Trenes a Tigre"
+       ],
+       "tables": [
+        {
+         "pattern": "tigre_out",
+         "dir": 0
+        }
+       ]
+      },
+      "4": {
+       "service": "weekend",
+       "expect": [
+        "Sábados, domingos y feriados",
+        "Trenes a Retiro"
+       ],
+       "tables": [
+        {
+         "pattern": "tigre_in",
+         "dir": 1
+        }
+       ]
+      }
+     }
+    },
+    "capilla": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineamitre/victoria-capilla-del-senor",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/victoria_-_capilla_del_senor_2025-12-22_-_web.pdf",
+     "title": "Servicio Victoria - Capilla del Señor (limitado a Los Cardales)",
+     "valid_from": "2025-12-22",
+     "layout": "trip-rows",
+     "_note": "Capilla del Señor has a column but no times (closed).",
+     "pages": {
+      "1": {
+       "bands": [
+        {
+         "heading": "Trenes a Matheu",
+         "service": "daily",
+         "tables": [
+          {
+           "pattern": "capilla_out",
+           "dir": 0
+          }
+         ]
+        },
+        {
+         "heading": "Trenes a Victoria",
+         "service": "daily",
+         "tables": [
+          {
+           "pattern": "capilla_in",
+           "dir": 1
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "zarate": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineamitre/villa-ballester-zarate",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/vf_10926_villa_ballester_-_zarate_2026-09-14_-_web_2.pdf",
+     "title": "Servicio Villa Ballester - Zárate",
+     "valid_from": "2026-09-14",
+     "layout": "trip-rows",
+     "_note": "'Desde Retiro' (left of the train numbers) and 'Combinación en V. Ballester a Retiro' columns are connections, not stops.",
+     "pages": {
+      "1": {
+       "bands": [
+        {
+         "heading": "Trenes a Escobar",
+         "service": "weekday",
+         "tables": [
+          {
+           "pattern": "zarate_out",
+           "dir": 0
+          }
+         ]
+        },
+        {
+         "heading": "Trenes a Villa Ballester",
+         "service": "weekday",
+         "tables": [
+          {
+           "pattern": "zarate_in",
+           "dir": 1
+          }
+         ]
+        }
+       ]
+      },
+      "2": {
+       "bands": [
+        {
+         "heading": "Trenes a Escobar",
+         "service": "saturday",
+         "tables": [
+          {
+           "pattern": "zarate_out",
+           "dir": 0
+          }
+         ]
+        },
+        {
+         "heading": "Trenes a Villa Ballester",
+         "service": "saturday",
+         "tables": [
+          {
+           "pattern": "zarate_in",
+           "dir": 1
+          }
+         ]
+        }
+       ]
+      },
+      "3": {
+       "bands": [
+        {
+         "heading": "Trenes a Escobar",
+         "service": "sunday",
+         "tables": [
+          {
+           "pattern": "zarate_out",
+           "dir": 0
+          }
+         ]
+        },
+        {
+         "heading": "Trenes a Villa Ballester",
+         "service": "sunday",
+         "tables": [
+          {
+           "pattern": "zarate_in",
+           "dir": 1
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "SANMARTIN",
+   "agency": {
+    "agency_id": "TRENES_ARGENTINOS",
+    "agency_name": "Trenes Argentinos",
+    "agency_url": "https://www.argentina.gob.ar/transporte/trenes-argentinos",
+    "agency_timezone": "America/Argentina/Buenos_Aires",
+    "agency_lang": "es"
+   },
+   "route": {
+    "route_short_name": "San Martín",
+    "route_long_name": "Línea San Martín",
+    "route_type": 2
+   },
+   "replaces": {
+    "feed": "TRE",
+    "route_ids": [
+     "65"
+    ]
+   },
+   "stations_from": "TRE 2020 feed stops (ref); Villa Crespo and La Paternal from OSM",
+   "stations": {
+    "retiro": {
+     "name": "Retiro",
+     "lat": -34.58813,
+     "lon": -58.375689,
+     "ref": "TRE 2020 stop 463"
+    },
+    "palermo": {
+     "name": "Palermo",
+     "lat": -34.579661,
+     "lon": -58.427415,
+     "ref": "TRE 2020 stop 297"
+    },
+    "villa_del_parque": {
+     "name": "Villa del Parque",
+     "lat": -34.60137,
+     "lon": -58.493532,
+     "ref": "TRE 2020 stop 415"
+    },
+    "devoto": {
+     "name": "Devoto",
+     "lat": -34.602652,
+     "lon": -58.512431,
+     "ref": "TRE 2020 stop 112"
+    },
+    "saenz_pena": {
+     "name": "Sáenz Peña",
+     "lat": -34.603153,
+     "lon": -58.527463,
+     "ref": "TRE 2020 stop 348"
+    },
+    "santos_lugares": {
+     "name": "Santos Lugares",
+     "lat": -34.603674,
+     "lon": -58.540752,
+     "ref": "TRE 2020 stop 369"
+    },
+    "caseros": {
+     "name": "Caseros",
+     "lat": -34.604586,
+     "lon": -58.564492,
+     "ref": "TRE 2020 stop 67"
+    },
+    "palomar": {
+     "name": "El Palomar",
+     "lat": -34.604926,
+     "lon": -58.595655,
+     "ref": "TRE 2020 stop 127"
+    },
+    "hurlingham": {
+     "name": "Hurlingham",
+     "lat": -34.591152,
+     "lon": -58.632235,
+     "ref": "TRE 2020 stop 177"
+    },
+    "morris": {
+     "name": "W. C. Morris",
+     "lat": -34.578465,
+     "lon": -58.65658,
+     "ref": "TRE 2020 stop 431"
+    },
+    "bella_vista": {
+     "name": "Bella Vista",
+     "lat": -34.563835,
+     "lon": -58.684592,
+     "ref": "TRE 2020 stop 36"
+    },
+    "muniz": {
+     "name": "Muñiz",
+     "lat": -34.551366,
+     "lon": -58.703315,
+     "ref": "TRE 2020 stop 283"
+    },
+    "san_miguel": {
+     "name": "San Miguel",
+     "lat": -34.543107,
+     "lon": -58.715057,
+     "ref": "TRE 2020 stop 361"
+    },
+    "jose_c_paz": {
+     "name": "José C. Paz",
+     "lat": -34.519344,
+     "lon": -58.74943,
+     "ref": "TRE 2020 stop 194"
+    },
+    "sol_y_verde": {
+     "name": "Sol y Verde",
+     "lat": -34.50399,
+     "lon": -58.797603,
+     "ref": "TRE 2020 stop 378"
+    },
+    "derqui": {
+     "name": "Pte. Derqui",
+     "lat": -34.490954,
+     "lon": -58.838446,
+     "ref": "TRE 2020 stop 106"
+    },
+    "astolfi": {
+     "name": "Villa Astolfi",
+     "lat": -34.478682,
+     "lon": -58.876834,
+     "ref": "TRE 2020 stop 411"
+    },
+    "pilar": {
+     "name": "Pilar",
+     "lat": -34.468743,
+     "lon": -58.907906,
+     "ref": "TRE 2020 stop 306"
+    },
+    "manzanares": {
+     "name": "Manzanares",
+     "lat": -34.452246,
+     "lon": -59.006755,
+     "ref": "TRE 2020 stop 252"
+    },
+    "cabred": {
+     "name": "Dr. Cabred",
+     "lat": -34.487824,
+     "lon": -59.075658,
+     "ref": "TRE 2020 stop 51"
+    },
+    "villa_crespo": {
+     "name": "Villa Crespo",
+     "lat": -34.593281,
+     "lon": -58.448104,
+     "ref": "OSM node 2132908760"
+    },
+    "paternal": {
+     "name": "La Paternal",
+     "lat": -34.597012,
+     "lon": -58.467215,
+     "ref": "OSM node 310606744"
+    }
+   },
+   "patterns": {
+    "cabred_out": [
+     "retiro",
+     "palermo",
+     "villa_crespo",
+     "paternal",
+     "villa_del_parque",
+     "devoto",
+     "saenz_pena",
+     "santos_lugares",
+     "caseros",
+     "palomar",
+     "hurlingham",
+     "morris",
+     "bella_vista",
+     "muniz",
+     "san_miguel",
+     "jose_c_paz",
+     "sol_y_verde",
+     "derqui",
+     "astolfi",
+     "pilar",
+     "manzanares",
+     "cabred"
+    ],
+    "cabred_in": [
+     "cabred",
+     "manzanares",
+     "pilar",
+     "astolfi",
+     "derqui",
+     "sol_y_verde",
+     "jose_c_paz",
+     "san_miguel",
+     "muniz",
+     "bella_vista",
+     "morris",
+     "hurlingham",
+     "palomar",
+     "caseros",
+     "santos_lugares",
+     "saenz_pena",
+     "devoto",
+     "villa_del_parque",
+     "paternal",
+     "villa_crespo",
+     "palermo",
+     "retiro"
+    ]
+   },
+   "sources": {
+    "cabred": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineasanmartin/retiro-pilar-dr-cabred",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/retiro_-_dr_cabred_-_horarios_2026-06-22_web.pdf",
+     "title": "Servicio Retiro - Pilar / Dr. Cabred",
+     "valid_from": "2026-06-22",
+     "layout": "trip-rows",
+     "pages": {
+      "1": {
+       "service": "monday_saturday",
+       "expect": [
+        "Lunes a sábados",
+        "Trenes a José C. Paz"
+       ],
+       "tables": [
+        {
+         "pattern": "cabred_out",
+         "dir": 0
+        }
+       ]
+      },
+      "2": {
+       "service": "monday_saturday",
+       "expect": [
+        "Lunes a sábados",
+        "Trenes a Retiro"
+       ],
+       "tables": [
+        {
+         "pattern": "cabred_in",
+         "dir": 1
+        }
+       ]
+      },
+      "3": {
+       "service": "sunday",
+       "expect": [
+        "Domingos",
+        "Trenes a José C. Paz"
+       ],
+       "tables": [
+        {
+         "pattern": "cabred_out",
+         "dir": 0
+        }
+       ]
+      },
+      "4": {
+       "service": "sunday",
+       "expect": [
+        "Domingos",
+        "Trenes a Retiro"
+       ],
+       "tables": [
+        {
+         "pattern": "cabred_in",
+         "dir": 1
+        }
+       ]
+      }
+     },
+     "corrections": [
+      {
+       "page": 3,
+       "table": 0,
+       "trip_starts": "06:00",
+       "stop": 9,
+       "was": "06:27",
+       "is": "06:37",
+       "note": "Sunday train 3817 to Pilar: Caseros printed as 06:27 between Santos Lugares 06:32 and El Palomar 06:43 (neighbouring trains: +5 min)."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "BELGRANOSUR",
+   "agency": {
+    "agency_id": "TRENES_ARGENTINOS",
+    "agency_name": "Trenes Argentinos",
+    "agency_url": "https://www.argentina.gob.ar/transporte/trenes-argentinos",
+    "agency_timezone": "America/Argentina/Buenos_Aires",
+    "agency_lang": "es"
+   },
+   "route": {
+    "route_short_name": "Belgrano Sur",
+    "route_long_name": "Línea Belgrano Sur",
+    "route_type": 2
+   },
+   "replaces": {
+    "feed": "TRE",
+    "route_ids": [
+     "21",
+     "25",
+     "63",
+     "67"
+    ],
+    "_note": "63 (Km 12 – Libertad) is not in the current timetables."
+   },
+   "stations_from": "TRE 2020 feed stops (ref); Marcos Paz, Villars and Lozano from OSM",
+   "stations": {
+    "saenz": {
+     "name": "Dr. A. Sáenz",
+     "lat": -34.649084,
+     "lon": -58.415839,
+     "ref": "TRE 2020 stop 525"
+    },
+    "soldati": {
+     "name": "Villa Soldati",
+     "lat": -34.662201,
+     "lon": -58.440897,
+     "ref": "TRE 2020 stop 427"
+    },
+    "illia": {
+     "name": "Pte. Illia",
+     "lat": -34.666138,
+     "lon": -58.450222,
+     "ref": "TRE 2020 stop 313"
+    },
+    "lugano": {
+     "name": "Lugano",
+     "lat": -34.67713,
+     "lon": -58.47697,
+     "ref": "TRE 2020 stop 422"
+    },
+    "madero": {
+     "name": "Villa Madero",
+     "lat": -34.684098,
+     "lon": -58.492537,
+     "ref": "TRE 2020 stop 424"
+    },
+    "fournier": {
+     "name": "M. del Fournier",
+     "lat": -34.690178,
+     "lon": -58.50763,
+     "ref": "TRE 2020 stop 260"
+    },
+    "tapiales": {
+     "name": "Tapiales",
+     "lat": -34.702529,
+     "lon": -58.511537,
+     "ref": "TRE 2020 stop 385"
+    },
+    "castello": {
+     "name": "Ing. Castello / Km 12",
+     "lat": -34.710542,
+     "lon": -58.506352,
+     "ref": "TRE 2020 stop 181"
+    },
+    "querandi": {
+     "name": "Querandí",
+     "lat": -34.722369,
+     "lon": -58.530728,
+     "ref": "TRE 2020 stop 321"
+    },
+    "laferrere": {
+     "name": "Laferrere",
+     "lat": -34.750653,
+     "lon": -58.58425,
+     "ref": "TRE 2020 stop 209"
+    },
+    "eva_duarte": {
+     "name": "M. Eva Duarte",
+     "lat": -34.75648,
+     "lon": -58.602045,
+     "ref": "TRE 2020 stop 256"
+    },
+    "independencia": {
+     "name": "Independencia",
+     "lat": -34.760798,
+     "lon": -58.617341,
+     "ref": "TRE 2020 stop 178"
+    },
+    "catan": {
+     "name": "González Catán",
+     "lat": -34.771464,
+     "lon": -58.646546,
+     "ref": "TRE 2020 stop 154"
+    },
+    "bonzi": {
+     "name": "Aldo Bonzi",
+     "lat": -34.710655,
+     "lon": -58.514139,
+     "ref": "TRE 2020 stop 12"
+    },
+    "mendeville": {
+     "name": "María S. de Mendeville",
+     "lat": -34.712446,
+     "lon": -58.523873,
+     "ref": "TRE 2020 stop 354"
+    },
+    "ingenieros": {
+     "name": "José Ingenieros",
+     "lat": -34.710762,
+     "lon": -58.537256,
+     "ref": "TRE 2020 stop 195"
+    },
+    "villegas": {
+     "name": "J. Villegas",
+     "lat": -34.708965,
+     "lon": -58.551939,
+     "ref": "TRE 2020 stop 203"
+    },
+    "casanova": {
+     "name": "Isidro Casanova",
+     "lat": -34.704464,
+     "lon": -58.58799,
+     "ref": "TRE 2020 stop 184"
+    },
+    "castillo": {
+     "name": "Rafael Castillo",
+     "lat": -34.699697,
+     "lon": -58.626194,
+     "ref": "TRE 2020 stop 325"
+    },
+    "merlo_gomez": {
+     "name": "Merlo Gómez",
+     "lat": -34.697171,
+     "lon": -58.646266,
+     "ref": "TRE 2020 stop 270"
+    },
+    "libertad": {
+     "name": "Libertad",
+     "lat": -34.692177,
+     "lon": -58.686188,
+     "ref": "TRE 2020 stop 232"
+    },
+    "marinos": {
+     "name": "Marinos del C. Gral. Belgrano",
+     "lat": -34.708681,
+     "lon": -58.730706,
+     "ref": "TRE 2020 stop 259"
+    },
+    "junio": {
+     "name": "20 de Junio",
+     "lat": -34.780255,
+     "lon": -58.737837,
+     "ref": "TRE 2020 stop 526"
+    },
+    "marcos_paz": {
+     "name": "Marcos Paz - Braian Toledo",
+     "lat": -34.786173,
+     "lon": -58.829358,
+     "ref": "OSM node 7472509429"
+    },
+    "villars": {
+     "name": "Villars",
+     "lat": -34.828778,
+     "lon": -58.938007,
+     "ref": "OSM node 10609223803"
+    },
+    "lozano": {
+     "name": "Lozano",
+     "lat": -34.851289,
+     "lon": -59.05394,
+     "ref": "OSM node 11237404416"
+    }
+   },
+   "patterns": {
+    "saenz_out": [
+     "saenz",
+     "soldati",
+     "illia",
+     "lugano",
+     "madero",
+     "fournier",
+     "tapiales",
+     "castello",
+     "querandi",
+     "laferrere",
+     "eva_duarte",
+     "independencia",
+     "catan",
+     "bonzi",
+     "mendeville",
+     "ingenieros",
+     "villegas",
+     "casanova",
+     "castillo",
+     "merlo_gomez",
+     "libertad",
+     "marinos"
+    ],
+    "saenz_in": [
+     "marinos",
+     "libertad",
+     "merlo_gomez",
+     "castillo",
+     "casanova",
+     "villegas",
+     "ingenieros",
+     "mendeville",
+     "bonzi",
+     "catan",
+     "independencia",
+     "eva_duarte",
+     "laferrere",
+     "querandi",
+     "castello",
+     "tapiales",
+     "fournier",
+     "madero",
+     "lugano",
+     "illia",
+     "soldati",
+     "saenz"
+    ],
+    "lozano_out": [
+     "catan",
+     "junio",
+     "marcos_paz",
+     "villars",
+     "lozano"
+    ],
+    "lozano_in": [
+     "lozano",
+     "villars",
+     "marcos_paz",
+     "junio",
+     "catan"
+    ],
+    "villars_out": [
+     "catan",
+     "junio",
+     "marcos_paz",
+     "villars"
+    ],
+    "villars_in": [
+     "villars",
+     "marcos_paz",
+     "junio",
+     "catan"
+    ]
+   },
+   "sources": {
+    "saenz": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/lineabelgranosur/buenos-aires-gonzalez-catan-buenos-aires-marinos-del-crucero-02",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/dr_saenz_-_g_catan_-_tapiales_-_marinos_-_horarios_2026-05-25_-_web.pdf",
+     "title": "Servicio Dr. A. Sáenz - G. Catán / M. C. Gral. Belgrano",
+     "valid_from": "2026-05-25",
+     "layout": "trip-rows",
+     "_note": "Each table spans both branches after Tapiales (González Catán, then Marinos); a train only has times in its own branch's columns.",
+     "pages": {
+      "1": {
+       "service": "weekday",
+       "expect": [
+        "Lunes a viernes",
+        "Trenes a G. Catán"
+       ],
+       "tables": [
+        {
+         "pattern": "saenz_out",
+         "dir": 0
+        }
+       ]
+      },
+      "2": {
+       "service": "weekday",
+       "expect": [
+        "Lunes a viernes",
+        "Trenes a Tapiales"
+       ],
+       "tables": [
+        {
+         "pattern": "saenz_in",
+         "dir": 1
+        }
+       ]
+      },
+      "3": {
+       "service": "saturday",
+       "expect": [
+        "Sábados",
+        "Trenes a G. Catán"
+       ],
+       "tables": [
+        {
+         "pattern": "saenz_out",
+         "dir": 0
+        }
+       ]
+      },
+      "4": {
+       "service": "saturday",
+       "expect": [
+        "Sábados",
+        "Trenes a Tapiales"
+       ],
+       "tables": [
+        {
+         "pattern": "saenz_in",
+         "dir": 1
+        }
+       ]
+      },
+      "5": {
+       "service": "sunday",
+       "expect": [
+        "Domingos",
+        "Trenes a G. Catán"
+       ],
+       "tables": [
+        {
+         "pattern": "saenz_out",
+         "dir": 0
+        }
+       ]
+      },
+      "6": {
+       "service": "sunday",
+       "expect": [
+        "Domingos",
+        "Trenes a Tapiales"
+       ],
+       "tables": [
+        {
+         "pattern": "saenz_in",
+         "dir": 1
+        }
+       ]
+      }
+     }
+    },
+    "lozano": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos-de-trenes/gonzalez-catan-lozano",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/g_catan_-_m_paz_-_villars_-_lozano_-_horarios_2026-05-25_-_web.pdf",
+     "title": "Servicio G. Catán - M. Paz - Villars - Lozano",
+     "valid_from": "2026-05-25",
+     "layout": "trip-rows",
+     "_note": "Pages 4 (días no laborables) and 5 (feriados) are not used: holidays are not modeled; Sunday service stands in. On weekdays trains run to Villars only (Lozano column empty).",
+     "pages": {
+      "1": {
+       "bands": [
+        {
+         "heading": "Trenes a Marcos Paz",
+         "service": "weekday",
+         "tables": [
+          {
+           "pattern": "villars_out",
+           "dir": 0
+          }
+         ]
+        },
+        {
+         "heading": "Trenes a González Catán",
+         "service": "weekday",
+         "tables": [
+          {
+           "pattern": "villars_in",
+           "dir": 1
+          }
+         ]
+        }
+       ]
+      },
+      "2": {
+       "bands": [
+        {
+         "heading": "Trenes a Marcos Paz",
+         "service": "saturday",
+         "tables": [
+          {
+           "pattern": "lozano_out",
+           "dir": 0
+          }
+         ]
+        },
+        {
+         "heading": "Trenes a González Catán",
+         "service": "saturday",
+         "tables": [
+          {
+           "pattern": "lozano_in",
+           "dir": 1
+          }
+         ]
+        }
+       ]
+      },
+      "3": {
+       "bands": [
+        {
+         "heading": "Trenes a Marcos Paz",
+         "service": "sunday",
+         "tables": [
+          {
+           "pattern": "lozano_out",
+           "dir": 0
+          }
+         ]
+        },
+        {
+         "heading": "Trenes a González Catán",
+         "service": "sunday",
+         "tables": [
+          {
+           "pattern": "lozano_in",
+           "dir": 1
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "COSTA",
+   "agency": {
+    "agency_id": "TRENES_ARGENTINOS",
+    "agency_name": "Trenes Argentinos",
+    "agency_url": "https://www.argentina.gob.ar/transporte/trenes-argentinos",
+    "agency_timezone": "America/Argentina/Buenos_Aires",
+    "agency_lang": "es"
+   },
+   "route": {
+    "route_short_name": "Tren de la Costa",
+    "route_long_name": "Tren de la Costa",
+    "route_type": 2
+   },
+   "replaces": {
+    "feed": "TRE",
+    "route_ids": [
+     "41"
+    ]
+   },
+   "stations_from": "TRE 2020 feed stops (ref)",
+   "stations": {
+    "maipu": {
+     "name": "Av. Maipú",
+     "lat": -34.513089,
+     "lon": -58.487579,
+     "ref": "TRE 2020 stop 248"
+    },
+    "borges": {
+     "name": "Borges",
+     "lat": -34.508151,
+     "lon": -58.484554,
+     "ref": "TRE 2020 stop 42"
+    },
+    "libertador": {
+     "name": "Libertador",
+     "lat": -34.502728,
+     "lon": -58.482126,
+     "ref": "TRE 2020 stop 233"
+    },
+    "anchorena": {
+     "name": "J. Anchorena",
+     "lat": -34.489111,
+     "lon": -58.481217,
+     "ref": "TRE 2020 stop 198"
+    },
+    "barrancas": {
+     "name": "Las Barrancas",
+     "lat": -34.472214,
+     "lon": -58.493421,
+     "ref": "TRE 2020 stop 222"
+    },
+    "san_isidro_r": {
+     "name": "San Isidro R",
+     "lat": -34.465447,
+     "lon": -58.508131,
+     "ref": "TRE 2020 stop 358"
+    },
+    "punta_chica": {
+     "name": "Punta Chica",
+     "lat": -34.450659,
+     "lon": -58.523699,
+     "ref": "TRE 2020 stop 319"
+    },
+    "marina_nueva": {
+     "name": "Marina Nueva",
+     "lat": -34.444552,
+     "lon": -58.539051,
+     "ref": "TRE 2020 stop 258"
+    },
+    "san_fernando_r": {
+     "name": "San Fernando R",
+     "lat": -34.437537,
+     "lon": -58.553991,
+     "ref": "TRE 2020 stop 356"
+    },
+    "canal": {
+     "name": "Canal San Fernando",
+     "lat": -34.429912,
+     "lon": -58.562921,
+     "ref": "TRE 2020 stop 58"
+    },
+    "delta": {
+     "name": "Delta",
+     "lat": -34.419003,
+     "lon": -58.576195,
+     "ref": "TRE 2020 stop 104"
+    }
+   },
+   "patterns": {
+    "delta_out": [
+     "maipu",
+     "borges",
+     "libertador",
+     "anchorena",
+     "barrancas",
+     "san_isidro_r",
+     "punta_chica",
+     "marina_nueva",
+     "san_fernando_r",
+     "canal",
+     "delta"
+    ],
+    "delta_in": [
+     "delta",
+     "canal",
+     "san_fernando_r",
+     "marina_nueva",
+     "punta_chica",
+     "san_isidro_r",
+     "barrancas",
+     "anchorena",
+     "libertador",
+     "borges",
+     "maipu"
+    ]
+   },
+   "sources": {
+    "costa": {
+     "page": "https://www.argentina.gob.ar/transporte/trenes-argentinos/horarios-tarifas-y-recorridos/areametropolitana/tren-de-la-costa/av-maipu-delta",
+     "pdf": "https://www.argentina.gob.ar/sites/default/files/tren_de_la_costa_-_horarios_2026-01-02_-_web.pdf",
+     "title": "Tren de la Costa",
+     "valid_from": "2026-01-02",
+     "layout": "trip-rows",
+     "pages": {
+      "1": {
+       "service": "weekday",
+       "expect": [
+        "Lunes a viernes",
+        "Trenes a Delta"
+       ],
+       "tables": [
+        {
+         "pattern": "delta_out",
+         "dir": 0
+        }
+       ]
+      },
+      "2": {
+       "service": "weekday",
+       "expect": [
+        "Lunes a viernes",
+        "Trenes a Av. Maipú"
+       ],
+       "tables": [
+        {
+         "pattern": "delta_in",
+         "dir": 1
+        }
+       ]
+      },
+      "3": {
+       "service": "weekend",
+       "expect": [
+        "Sábados, domingos y feriados",
+        "Trenes a Delta"
+       ],
+       "tables": [
+        {
+         "pattern": "delta_out",
+         "dir": 0
+        }
+       ]
+      },
+      "4": {
+       "service": "weekend",
+       "expect": [
+        "Sábados, domingos y feriados",
+        "Trenes a Av. Maipú"
+       ],
+       "tables": [
+        {
+         "pattern": "delta_in",
+         "dir": 1
+        }
+       ]
+      }
+     }
+    }
+   }
   }
  ]
 }

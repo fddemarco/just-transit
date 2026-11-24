@@ -1,5 +1,5 @@
 route_id,service_id,trip_id,trip_headsign,direction_id,trip_short_name
-BN,BN-weekday,BN-weekday-3001,Villa Rosa,0,3001
+BN,BN-weekday,BN-weekday-3001,Boulogne Sur Mer,0,3001
 BN,BN-weekday,BN-weekday-3003,Villa Rosa,0,3003
 BN,BN-weekday,BN-weekday-3005,Villa Rosa,0,3005
 BN,BN-weekday,BN-weekday-3007,Villa Rosa,0,3007
@@ -7,74 +7,74 @@ BN,BN-weekday,BN-weekday-3009,Villa Rosa,0,3009
 BN,BN-weekday,BN-weekday-3013,Villa Rosa,0,3013
 BN,BN-weekday,BN-weekday-3011,Villa Rosa,0,3011
 BN,BN-weekday,BN-weekday-3017,Villa Rosa,0,3017
-BN,BN-weekday,BN-weekday-3015,Villa Rosa,0,3015
+BN,BN-weekday,BN-weekday-3015,Grand Bourg,0,3015
 BN,BN-weekday,BN-weekday-3019,Villa Rosa,0,3019
 BN,BN-weekday,BN-weekday-3021,Villa Rosa,0,3021
-BN,BN-weekday,BN-weekday-3023,Villa Rosa,0,3023
+BN,BN-weekday,BN-weekday-3023,Grand Bourg,0,3023
 BN,BN-weekday,BN-weekday-3025,Villa Rosa,0,3025
 BN,BN-weekday,BN-weekday-3027,Villa Rosa,0,3027
-BN,BN-weekday,BN-weekday-3029,Villa Rosa,0,3029
+BN,BN-weekday,BN-weekday-3029,Grand Bourg,0,3029
 BN,BN-weekday,BN-weekday-3031,Villa Rosa,0,3031
 BN,BN-weekday,BN-weekday-3033,Villa Rosa,0,3033
-BN,BN-weekday,BN-weekday-3035,Villa Rosa,0,3035
+BN,BN-weekday,BN-weekday-3035,Grand Bourg,0,3035
 BN,BN-weekday,BN-weekday-3037,Villa Rosa,0,3037
 BN,BN-weekday,BN-weekday-3039,Villa Rosa,0,3039
-BN,BN-weekday,BN-weekday-3041,Villa Rosa,0,3041
+BN,BN-weekday,BN-weekday-3041,Grand Bourg,0,3041
 BN,BN-weekday,BN-weekday-3043,Villa Rosa,0,3043
 BN,BN-weekday,BN-weekday-3045,Villa Rosa,0,3045
-BN,BN-weekday,BN-weekday-3047,Villa Rosa,0,3047
+BN,BN-weekday,BN-weekday-3047,Grand Bourg,0,3047
 BN,BN-weekday,BN-weekday-3049,Villa Rosa,0,3049
 BN,BN-weekday,BN-weekday-3051,Villa Rosa,0,3051
-BN,BN-weekday,BN-weekday-3053,Villa Rosa,0,3053
+BN,BN-weekday,BN-weekday-3053,Grand Bourg,0,3053
 BN,BN-weekday,BN-weekday-3055,Villa Rosa,0,3055
 BN,BN-weekday,BN-weekday-3057,Villa Rosa,0,3057
-BN,BN-weekday,BN-weekday-3059,Villa Rosa,0,3059
+BN,BN-weekday,BN-weekday-3059,Grand Bourg,0,3059
 BN,BN-weekday,BN-weekday-3061,Villa Rosa,0,3061
 BN,BN-weekday,BN-weekday-3063,Villa Rosa,0,3063
-BN,BN-weekday,BN-weekday-3065,Villa Rosa,0,3065
+BN,BN-weekday,BN-weekday-3065,Grand Bourg,0,3065
 BN,BN-weekday,BN-weekday-3067,Villa Rosa,0,3067
 BN,BN-weekday,BN-weekday-3069,Villa Rosa,0,3069
-BN,BN-weekday,BN-weekday-3071,Villa Rosa,0,3071
+BN,BN-weekday,BN-weekday-3071,Grand Bourg,0,3071
 BN,BN-weekday,BN-weekday-3073,Villa Rosa,0,3073
 BN,BN-weekday,BN-weekday-3075,Villa Rosa,0,3075
-BN,BN-weekday,BN-weekday-3077,Villa Rosa,0,3077
+BN,BN-weekday,BN-weekday-3077,Grand Bourg,0,3077
 BN,BN-weekday,BN-weekday-3079,Villa Rosa,0,3079
 BN,BN-weekday,BN-weekday-3081,Villa Rosa,0,3081
-BN,BN-weekday,BN-weekday-3083,Villa Rosa,0,3083
+BN,BN-weekday,BN-weekday-3083,Grand Bourg,0,3083
 BN,BN-weekday,BN-weekday-3085,Villa Rosa,0,3085
 BN,BN-weekday,BN-weekday-3087,Villa Rosa,0,3087
-BN,BN-weekday,BN-weekday-3089,Villa Rosa,0,3089
+BN,BN-weekday,BN-weekday-3089,Grand Bourg,0,3089
 BN,BN-weekday,BN-weekday-3091,Villa Rosa,0,3091
 BN,BN-weekday,BN-weekday-3093,Villa Rosa,0,3093
-BN,BN-weekday,BN-weekday-3095,Villa Rosa,0,3095
+BN,BN-weekday,BN-weekday-3095,Grand Bourg,0,3095
 BN,BN-weekday,BN-weekday-3097,Villa Rosa,0,3097
 BN,BN-weekday,BN-weekday-3099,Villa Rosa,0,3099
-BN,BN-weekday,BN-weekday-3101,Villa Rosa,0,3101
+BN,BN-weekday,BN-weekday-3101,Grand Bourg,0,3101
 BN,BN-weekday,BN-weekday-3103,Villa Rosa,0,3103
 BN,BN-weekday,BN-weekday-3105,Villa Rosa,0,3105
 BN,BN-weekday,BN-weekday-3107,Villa Rosa,0,3107
-BN,BN-weekday,BN-weekday-3109,Villa Rosa,0,3109
+BN,BN-weekday,BN-weekday-3109,Grand Bourg,0,3109
 BN,BN-weekday,BN-weekday-3111,Villa Rosa,0,3111
 BN,BN-weekday,BN-weekday-3113,Villa Rosa,0,3113
 BN,BN-weekday,BN-weekday-3115,Villa Rosa,0,3115
-BN,BN-weekday,BN-weekday-3117,Villa Rosa,0,3117
+BN,BN-weekday,BN-weekday-3117,Grand Bourg,0,3117
 BN,BN-weekday,BN-weekday-3119,Villa Rosa,0,3119
 BN,BN-weekday,BN-weekday-3121,Villa Rosa,0,3121
-BN,BN-weekday,BN-weekday-3123,Villa Rosa,0,3123
+BN,BN-weekday,BN-weekday-3123,Grand Bourg,0,3123
 BN,BN-weekday,BN-weekday-3125,Villa Rosa,0,3125
 BN,BN-weekday,BN-weekday-3127,Villa Rosa,0,3127
-BN,BN-weekday,BN-weekday-3129,Villa Rosa,0,3129
+BN,BN-weekday,BN-weekday-3129,Grand Bourg,0,3129
 BN,BN-weekday,BN-weekday-3131,Villa Rosa,0,3131
-BN,BN-weekday,BN-weekday-3133,Villa Rosa,0,3133
+BN,BN-weekday,BN-weekday-3133,Grand Bourg,0,3133
 BN,BN-weekday,BN-weekday-3135,Villa Rosa,0,3135
-BN,BN-weekday,BN-weekday-3137,Villa Rosa,0,3137
+BN,BN-weekday,BN-weekday-3137,Grand Bourg,0,3137
 BN,BN-weekday,BN-weekday-3139,Villa Rosa,0,3139
-BN,BN-weekday,BN-weekday-3141,Villa Rosa,0,3141
+BN,BN-weekday,BN-weekday-3141,Boulogne Sur Mer,0,3141
 BN,BN-weekday,BN-weekday-3143,Villa Rosa,0,3143
-BN,BN-weekday,BN-weekday-3145,Villa Rosa,0,3145
+BN,BN-weekday,BN-weekday-3145,Boulogne Sur Mer,0,3145
 BN,BN-weekday,BN-weekday-3147,Villa Rosa,0,3147
-BN,BN-weekday,BN-weekday-3002,Retiro,1,3002
-BN,BN-weekday,BN-weekday-3004,Retiro,1,3004
+BN,BN-weekday,BN-weekday-3002,Boulogne Sur Mer,1,3002
+BN,BN-weekday,BN-weekday-3004,Boulogne Sur Mer,1,3004
 BN,BN-weekday,BN-weekday-3006,Retiro,1,3006
 BN,BN-weekday,BN-weekday-3008,Retiro,1,3008
 BN,BN-weekday,BN-weekday-3010,Retiro,1,3010
@@ -143,67 +143,67 @@ BN,BN-weekday,BN-weekday-3134,Retiro,1,3134
 BN,BN-weekday,BN-weekday-3136,Retiro,1,3136
 BN,BN-weekday,BN-weekday-3138,Retiro,1,3138
 BN,BN-weekday,BN-weekday-3140,Retiro,1,3140
-BN,BN-weekday,BN-weekday-3142,Retiro,1,3142
-BN,BN-saturday,BN-saturday-3001,Villa Rosa,0,3001
+BN,BN-weekday,BN-weekday-3142,Boulogne Sur Mer,1,3142
+BN,BN-saturday,BN-saturday-3001,Boulogne Sur Mer,0,3001
 BN,BN-saturday,BN-saturday-3003,Villa Rosa,0,3003
 BN,BN-saturday,BN-saturday-3005,Villa Rosa,0,3005
 BN,BN-saturday,BN-saturday-3007,Villa Rosa,0,3007
 BN,BN-saturday,BN-saturday-3009,Villa Rosa,0,3009
 BN,BN-saturday,BN-saturday-3011,Villa Rosa,0,3011
-BN,BN-saturday,BN-saturday-3013,Villa Rosa,0,3013
+BN,BN-saturday,BN-saturday-3013,Grand Bourg,0,3013
 BN,BN-saturday,BN-saturday-3015,Villa Rosa,0,3015
-BN,BN-saturday,BN-saturday-3017,Villa Rosa,0,3017
+BN,BN-saturday,BN-saturday-3017,Grand Bourg,0,3017
 BN,BN-saturday,BN-saturday-3019,Villa Rosa,0,3019
-BN,BN-saturday,BN-saturday-3021,Villa Rosa,0,3021
+BN,BN-saturday,BN-saturday-3021,Grand Bourg,0,3021
 BN,BN-saturday,BN-saturday-3023,Villa Rosa,0,3023
-BN,BN-saturday,BN-saturday-3025,Villa Rosa,0,3025
+BN,BN-saturday,BN-saturday-3025,Grand Bourg,0,3025
 BN,BN-saturday,BN-saturday-3027,Villa Rosa,0,3027
-BN,BN-saturday,BN-saturday-3029,Villa Rosa,0,3029
+BN,BN-saturday,BN-saturday-3029,Grand Bourg,0,3029
 BN,BN-saturday,BN-saturday-3031,Villa Rosa,0,3031
-BN,BN-saturday,BN-saturday-3033,Villa Rosa,0,3033
+BN,BN-saturday,BN-saturday-3033,Grand Bourg,0,3033
 BN,BN-saturday,BN-saturday-3035,Villa Rosa,0,3035
-BN,BN-saturday,BN-saturday-3037,Villa Rosa,0,3037
+BN,BN-saturday,BN-saturday-3037,Grand Bourg,0,3037
 BN,BN-saturday,BN-saturday-3039,Villa Rosa,0,3039
-BN,BN-saturday,BN-saturday-3041,Villa Rosa,0,3041
+BN,BN-saturday,BN-saturday-3041,Grand Bourg,0,3041
 BN,BN-saturday,BN-saturday-3043,Villa Rosa,0,3043
-BN,BN-saturday,BN-saturday-3045,Villa Rosa,0,3045
+BN,BN-saturday,BN-saturday-3045,Grand Bourg,0,3045
 BN,BN-saturday,BN-saturday-3047,Villa Rosa,0,3047
-BN,BN-saturday,BN-saturday-3049,Villa Rosa,0,3049
+BN,BN-saturday,BN-saturday-3049,Grand Bourg,0,3049
 BN,BN-saturday,BN-saturday-3051,Villa Rosa,0,3051
-BN,BN-saturday,BN-saturday-3053,Villa Rosa,0,3053
+BN,BN-saturday,BN-saturday-3053,Grand Bourg,0,3053
 BN,BN-saturday,BN-saturday-3055,Villa Rosa,0,3055
-BN,BN-saturday,BN-saturday-3057,Villa Rosa,0,3057
+BN,BN-saturday,BN-saturday-3057,Grand Bourg,0,3057
 BN,BN-saturday,BN-saturday-3059,Villa Rosa,0,3059
-BN,BN-saturday,BN-saturday-3061,Villa Rosa,0,3061
+BN,BN-saturday,BN-saturday-3061,Grand Bourg,0,3061
 BN,BN-saturday,BN-saturday-3063,Villa Rosa,0,3063
-BN,BN-saturday,BN-saturday-3065,Villa Rosa,0,3065
+BN,BN-saturday,BN-saturday-3065,Grand Bourg,0,3065
 BN,BN-saturday,BN-saturday-3067,Villa Rosa,0,3067
 BN,BN-saturday,BN-saturday-3069,Villa Rosa,0,3069
-BN,BN-saturday,BN-saturday-3071,Villa Rosa,0,3071
+BN,BN-saturday,BN-saturday-3071,Grand Bourg,0,3071
 BN,BN-saturday,BN-saturday-3073,Villa Rosa,0,3073
-BN,BN-saturday,BN-saturday-3075,Villa Rosa,0,3075
+BN,BN-saturday,BN-saturday-3075,Grand Bourg,0,3075
 BN,BN-saturday,BN-saturday-3077,Villa Rosa,0,3077
-BN,BN-saturday,BN-saturday-3079,Villa Rosa,0,3079
+BN,BN-saturday,BN-saturday-3079,Grand Bourg,0,3079
 BN,BN-saturday,BN-saturday-3081,Villa Rosa,0,3081
 BN,BN-saturday,BN-saturday-3083,Villa Rosa,0,3083
-BN,BN-saturday,BN-saturday-3085,Villa Rosa,0,3085
+BN,BN-saturday,BN-saturday-3085,Grand Bourg,0,3085
 BN,BN-saturday,BN-saturday-3087,Villa Rosa,0,3087
-BN,BN-saturday,BN-saturday-3089,Villa Rosa,0,3089
+BN,BN-saturday,BN-saturday-3089,Grand Bourg,0,3089
 BN,BN-saturday,BN-saturday-3091,Villa Rosa,0,3091
-BN,BN-saturday,BN-saturday-3093,Villa Rosa,0,3093
+BN,BN-saturday,BN-saturday-3093,Grand Bourg,0,3093
 BN,BN-saturday,BN-saturday-3095,Villa Rosa,0,3095
-BN,BN-saturday,BN-saturday-3097,Villa Rosa,0,3097
+BN,BN-saturday,BN-saturday-3097,Grand Bourg,0,3097
 BN,BN-saturday,BN-saturday-3099,Villa Rosa,0,3099
-BN,BN-saturday,BN-saturday-3101,Villa Rosa,0,3101
+BN,BN-saturday,BN-saturday-3101,Grand Bourg,0,3101
 BN,BN-saturday,BN-saturday-3103,Villa Rosa,0,3103
-BN,BN-saturday,BN-saturday-3105,Villa Rosa,0,3105
+BN,BN-saturday,BN-saturday-3105,Grand Bourg,0,3105
 BN,BN-saturday,BN-saturday-3107,Villa Rosa,0,3107
-BN,BN-saturday,BN-saturday-3109,Villa Rosa,0,3109
+BN,BN-saturday,BN-saturday-3109,Boulogne Sur Mer,0,3109
 BN,BN-saturday,BN-saturday-3111,Villa Rosa,0,3111
 BN,BN-saturday,BN-saturday-3113,Villa Rosa,0,3113
 BN,BN-saturday,BN-saturday-3115,Villa Rosa,0,3115
-BN,BN-saturday,BN-saturday-3002,Retiro,1,3002
-BN,BN-saturday,BN-saturday-3004,Retiro,1,3004
+BN,BN-saturday,BN-saturday-3002,Boulogne Sur Mer,1,3002
+BN,BN-saturday,BN-saturday-3004,Boulogne Sur Mer,1,3004
 BN,BN-saturday,BN-saturday-3006,Retiro,1,3006
 BN,BN-saturday,BN-saturday-3008,Retiro,1,3008
 BN,BN-saturday,BN-saturday-3012,Retiro,1,3012
@@ -260,8 +260,8 @@ BN,BN-saturday,BN-saturday-3110,Retiro,1,3110
 BN,BN-saturday,BN-saturday-3112,Retiro,1,3112
 BN,BN-saturday,BN-saturday-3114,Retiro,1,3114
 BN,BN-saturday,BN-saturday-3116,Retiro,1,3116
-BN,BN-saturday,BN-saturday-3118,Retiro,1,3118
-BN,BN-sunday,BN-sunday-3001,Villa Rosa,0,3001
+BN,BN-saturday,BN-saturday-3118,Boulogne Sur Mer,1,3118
+BN,BN-sunday,BN-sunday-3001,Boulogne Sur Mer,0,3001
 BN,BN-sunday,BN-sunday-3003,Villa Rosa,0,3003
 BN,BN-sunday,BN-sunday-3005,Villa Rosa,0,3005
 BN,BN-sunday,BN-sunday-3007,Villa Rosa,0,3007
@@ -297,10 +297,10 @@ BN,BN-sunday,BN-sunday-3065,Villa Rosa,0,3065
 BN,BN-sunday,BN-sunday-3067,Villa Rosa,0,3067
 BN,BN-sunday,BN-sunday-3069,Villa Rosa,0,3069
 BN,BN-sunday,BN-sunday-3071,Villa Rosa,0,3071
-BN,BN-sunday,BN-sunday-3073,Villa Rosa,0,3073
+BN,BN-sunday,BN-sunday-3073,Boulogne Sur Mer,0,3073
 BN,BN-sunday,BN-sunday-3075,Villa Rosa,0,3075
-BN,BN-sunday,BN-sunday-3002,Retiro,1,3002
-BN,BN-sunday,BN-sunday-3004,Retiro,1,3004
+BN,BN-sunday,BN-sunday-3002,Boulogne Sur Mer,1,3002
+BN,BN-sunday,BN-sunday-3004,Boulogne Sur Mer,1,3004
 BN,BN-sunday,BN-sunday-3008,Retiro,1,3008
 BN,BN-sunday,BN-sunday-3006,Retiro,1,3006
 BN,BN-sunday,BN-sunday-3010,Retiro,1,3010
@@ -335,4 +335,4 @@ BN,BN-sunday,BN-sunday-3066,Retiro,1,3066
 BN,BN-sunday,BN-sunday-3068,Retiro,1,3068
 BN,BN-sunday,BN-sunday-3070,Retiro,1,3070
 BN,BN-sunday,BN-sunday-3072,Retiro,1,3072
-BN,BN-sunday,BN-sunday-3074,Retiro,1,3074
+BN,BN-sunday,BN-sunday-3074,Boulogne Sur Mer,1,3074

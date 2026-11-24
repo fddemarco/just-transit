@@ -1,0 +1,159 @@
+route_id,service_id,trip_id,trip_headsign,direction_id,trip_short_name
+COSTA,COSTA-weekday,COSTA-weekday-101,Delta,0,101
+COSTA,COSTA-weekday,COSTA-weekday-103,Delta,0,103
+COSTA,COSTA-weekday,COSTA-weekday-105,Delta,0,105
+COSTA,COSTA-weekday,COSTA-weekday-107,Delta,0,107
+COSTA,COSTA-weekday,COSTA-weekday-109,Delta,0,109
+COSTA,COSTA-weekday,COSTA-weekday-111,Delta,0,111
+COSTA,COSTA-weekday,COSTA-weekday-113,Delta,0,113
+COSTA,COSTA-weekday,COSTA-weekday-115,Delta,0,115
+COSTA,COSTA-weekday,COSTA-weekday-117,Delta,0,117
+COSTA,COSTA-weekday,COSTA-weekday-119,Delta,0,119
+COSTA,COSTA-weekday,COSTA-weekday-121,Delta,0,121
+COSTA,COSTA-weekday,COSTA-weekday-123,Delta,0,123
+COSTA,COSTA-weekday,COSTA-weekday-125,Delta,0,125
+COSTA,COSTA-weekday,COSTA-weekday-127,Delta,0,127
+COSTA,COSTA-weekday,COSTA-weekday-129,Delta,0,129
+COSTA,COSTA-weekday,COSTA-weekday-131,Delta,0,131
+COSTA,COSTA-weekday,COSTA-weekday-133,Delta,0,133
+COSTA,COSTA-weekday,COSTA-weekday-135,Delta,0,135
+COSTA,COSTA-weekday,COSTA-weekday-137,Delta,0,137
+COSTA,COSTA-weekday,COSTA-weekday-139,Delta,0,139
+COSTA,COSTA-weekday,COSTA-weekday-141,Delta,0,141
+COSTA,COSTA-weekday,COSTA-weekday-143,Delta,0,143
+COSTA,COSTA-weekday,COSTA-weekday-145,Delta,0,145
+COSTA,COSTA-weekday,COSTA-weekday-147,Delta,0,147
+COSTA,COSTA-weekday,COSTA-weekday-149,Delta,0,149
+COSTA,COSTA-weekday,COSTA-weekday-151,Delta,0,151
+COSTA,COSTA-weekday,COSTA-weekday-153,Delta,0,153
+COSTA,COSTA-weekday,COSTA-weekday-155,Delta,0,155
+COSTA,COSTA-weekday,COSTA-weekday-157,Delta,0,157
+COSTA,COSTA-weekday,COSTA-weekday-159,Delta,0,159
+COSTA,COSTA-weekday,COSTA-weekday-161,Delta,0,161
+COSTA,COSTA-weekday,COSTA-weekday-163,Delta,0,163
+COSTA,COSTA-weekday,COSTA-weekday-165,Delta,0,165
+COSTA,COSTA-weekday,COSTA-weekday-167,Delta,0,167
+COSTA,COSTA-weekday,COSTA-weekday-169,Delta,0,169
+COSTA,COSTA-weekday,COSTA-weekday-171,Delta,0,171
+COSTA,COSTA-weekday,COSTA-weekday-173,Delta,0,173
+COSTA,COSTA-weekday,COSTA-weekday-175,Delta,0,175
+COSTA,COSTA-weekday,COSTA-weekday-177,Delta,0,177
+COSTA,COSTA-weekday,COSTA-weekday-179,Delta,0,179
+COSTA,COSTA-weekday,COSTA-weekday-102,Av. Maipú,1,102
+COSTA,COSTA-weekday,COSTA-weekday-104,Av. Maipú,1,104
+COSTA,COSTA-weekday,COSTA-weekday-106,Av. Maipú,1,106
+COSTA,COSTA-weekday,COSTA-weekday-108,Av. Maipú,1,108
+COSTA,COSTA-weekday,COSTA-weekday-110,Av. Maipú,1,110
+COSTA,COSTA-weekday,COSTA-weekday-112,Av. Maipú,1,112
+COSTA,COSTA-weekday,COSTA-weekday-114,Av. Maipú,1,114
+COSTA,COSTA-weekday,COSTA-weekday-116,Av. Maipú,1,116
+COSTA,COSTA-weekday,COSTA-weekday-118,Av. Maipú,1,118
+COSTA,COSTA-weekday,COSTA-weekday-120,Av. Maipú,1,120
+COSTA,COSTA-weekday,COSTA-weekday-122,Av. Maipú,1,122
+COSTA,COSTA-weekday,COSTA-weekday-124,Av. Maipú,1,124
+COSTA,COSTA-weekday,COSTA-weekday-126,Av. Maipú,1,126
+COSTA,COSTA-weekday,COSTA-weekday-128,Av. Maipú,1,128
+COSTA,COSTA-weekday,COSTA-weekday-130,Av. Maipú,1,130
+COSTA,COSTA-weekday,COSTA-weekday-132,Av. Maipú,1,132
+COSTA,COSTA-weekday,COSTA-weekday-134,Av. Maipú,1,134
+COSTA,COSTA-weekday,COSTA-weekday-136,Av. Maipú,1,136
+COSTA,COSTA-weekday,COSTA-weekday-138,Av. Maipú,1,138
+COSTA,COSTA-weekday,COSTA-weekday-140,Av. Maipú,1,140
+COSTA,COSTA-weekday,COSTA-weekday-142,Av. Maipú,1,142
+COSTA,COSTA-weekday,COSTA-weekday-144,Av. Maipú,1,144
+COSTA,COSTA-weekday,COSTA-weekday-146,Av. Maipú,1,146
+COSTA,COSTA-weekday,COSTA-weekday-148,Av. Maipú,1,148
+COSTA,COSTA-weekday,COSTA-weekday-150,Av. Maipú,1,150
+COSTA,COSTA-weekday,COSTA-weekday-152,Av. Maipú,1,152
+COSTA,COSTA-weekday,COSTA-weekday-154,Av. Maipú,1,154
+COSTA,COSTA-weekday,COSTA-weekday-156,Av. Maipú,1,156
+COSTA,COSTA-weekday,COSTA-weekday-158,Av. Maipú,1,158
+COSTA,COSTA-weekday,COSTA-weekday-160,Av. Maipú,1,160
+COSTA,COSTA-weekday,COSTA-weekday-162,Av. Maipú,1,162
+COSTA,COSTA-weekday,COSTA-weekday-164,Av. Maipú,1,164
+COSTA,COSTA-weekday,COSTA-weekday-166,Av. Maipú,1,166
+COSTA,COSTA-weekday,COSTA-weekday-168,Av. Maipú,1,168
+COSTA,COSTA-weekday,COSTA-weekday-170,Av. Maipú,1,170
+COSTA,COSTA-weekday,COSTA-weekday-172,Av. Maipú,1,172
+COSTA,COSTA-weekday,COSTA-weekday-174,Av. Maipú,1,174
+COSTA,COSTA-weekday,COSTA-weekday-176,Av. Maipú,1,176
+COSTA,COSTA-weekday,COSTA-weekday-178,Av. Maipú,1,178
+COSTA,COSTA-weekday,COSTA-weekday-180,Av. Maipú,1,180
+COSTA,COSTA-weekend,COSTA-weekend-101,Delta,0,101
+COSTA,COSTA-weekend,COSTA-weekend-103,Delta,0,103
+COSTA,COSTA-weekend,COSTA-weekend-105,Delta,0,105
+COSTA,COSTA-weekend,COSTA-weekend-107,Delta,0,107
+COSTA,COSTA-weekend,COSTA-weekend-109,Delta,0,109
+COSTA,COSTA-weekend,COSTA-weekend-111,Delta,0,111
+COSTA,COSTA-weekend,COSTA-weekend-113,Delta,0,113
+COSTA,COSTA-weekend,COSTA-weekend-115,Delta,0,115
+COSTA,COSTA-weekend,COSTA-weekend-117,Delta,0,117
+COSTA,COSTA-weekend,COSTA-weekend-119,Delta,0,119
+COSTA,COSTA-weekend,COSTA-weekend-121,Delta,0,121
+COSTA,COSTA-weekend,COSTA-weekend-123,Delta,0,123
+COSTA,COSTA-weekend,COSTA-weekend-125,Delta,0,125
+COSTA,COSTA-weekend,COSTA-weekend-127,Delta,0,127
+COSTA,COSTA-weekend,COSTA-weekend-129,Delta,0,129
+COSTA,COSTA-weekend,COSTA-weekend-131,Delta,0,131
+COSTA,COSTA-weekend,COSTA-weekend-133,Delta,0,133
+COSTA,COSTA-weekend,COSTA-weekend-135,Delta,0,135
+COSTA,COSTA-weekend,COSTA-weekend-137,Delta,0,137
+COSTA,COSTA-weekend,COSTA-weekend-139,Delta,0,139
+COSTA,COSTA-weekend,COSTA-weekend-141,Delta,0,141
+COSTA,COSTA-weekend,COSTA-weekend-143,Delta,0,143
+COSTA,COSTA-weekend,COSTA-weekend-145,Delta,0,145
+COSTA,COSTA-weekend,COSTA-weekend-147,Delta,0,147
+COSTA,COSTA-weekend,COSTA-weekend-149,Delta,0,149
+COSTA,COSTA-weekend,COSTA-weekend-151,Delta,0,151
+COSTA,COSTA-weekend,COSTA-weekend-153,Delta,0,153
+COSTA,COSTA-weekend,COSTA-weekend-155,Delta,0,155
+COSTA,COSTA-weekend,COSTA-weekend-157,Delta,0,157
+COSTA,COSTA-weekend,COSTA-weekend-159,Delta,0,159
+COSTA,COSTA-weekend,COSTA-weekend-161,Delta,0,161
+COSTA,COSTA-weekend,COSTA-weekend-163,Delta,0,163
+COSTA,COSTA-weekend,COSTA-weekend-165,Delta,0,165
+COSTA,COSTA-weekend,COSTA-weekend-167,Delta,0,167
+COSTA,COSTA-weekend,COSTA-weekend-169,Delta,0,169
+COSTA,COSTA-weekend,COSTA-weekend-171,Delta,0,171
+COSTA,COSTA-weekend,COSTA-weekend-173,Delta,0,173
+COSTA,COSTA-weekend,COSTA-weekend-175,Delta,0,175
+COSTA,COSTA-weekend,COSTA-weekend-177,Delta,0,177
+COSTA,COSTA-weekend,COSTA-weekend-102,Av. Maipú,1,102
+COSTA,COSTA-weekend,COSTA-weekend-104,Av. Maipú,1,104
+COSTA,COSTA-weekend,COSTA-weekend-106,Av. Maipú,1,106
+COSTA,COSTA-weekend,COSTA-weekend-108,Av. Maipú,1,108
+COSTA,COSTA-weekend,COSTA-weekend-110,Av. Maipú,1,110
+COSTA,COSTA-weekend,COSTA-weekend-112,Av. Maipú,1,112
+COSTA,COSTA-weekend,COSTA-weekend-114,Av. Maipú,1,114
+COSTA,COSTA-weekend,COSTA-weekend-116,Av. Maipú,1,116
+COSTA,COSTA-weekend,COSTA-weekend-118,Av. Maipú,1,118
+COSTA,COSTA-weekend,COSTA-weekend-120,Av. Maipú,1,120
+COSTA,COSTA-weekend,COSTA-weekend-122,Av. Maipú,1,122
+COSTA,COSTA-weekend,COSTA-weekend-124,Av. Maipú,1,124
+COSTA,COSTA-weekend,COSTA-weekend-126,Av. Maipú,1,126
+COSTA,COSTA-weekend,COSTA-weekend-128,Av. Maipú,1,128
+COSTA,COSTA-weekend,COSTA-weekend-130,Av. Maipú,1,130
+COSTA,COSTA-weekend,COSTA-weekend-132,Av. Maipú,1,132
+COSTA,COSTA-weekend,COSTA-weekend-134,Av. Maipú,1,134
+COSTA,COSTA-weekend,COSTA-weekend-136,Av. Maipú,1,136
+COSTA,COSTA-weekend,COSTA-weekend-138,Av. Maipú,1,138
+COSTA,COSTA-weekend,COSTA-weekend-140,Av. Maipú,1,140
+COSTA,COSTA-weekend,COSTA-weekend-142,Av. Maipú,1,142
+COSTA,COSTA-weekend,COSTA-weekend-144,Av. Maipú,1,144
+COSTA,COSTA-weekend,COSTA-weekend-146,Av. Maipú,1,146
+COSTA,COSTA-weekend,COSTA-weekend-148,Av. Maipú,1,148
+COSTA,COSTA-weekend,COSTA-weekend-150,Av. Maipú,1,150
+COSTA,COSTA-weekend,COSTA-weekend-152,Av. Maipú,1,152
+COSTA,COSTA-weekend,COSTA-weekend-154,Av. Maipú,1,154
+COSTA,COSTA-weekend,COSTA-weekend-156,Av. Maipú,1,156
+COSTA,COSTA-weekend,COSTA-weekend-158,Av. Maipú,1,158
+COSTA,COSTA-weekend,COSTA-weekend-160,Av. Maipú,1,160
+COSTA,COSTA-weekend,COSTA-weekend-162,Av. Maipú,1,162
+COSTA,COSTA-weekend,COSTA-weekend-164,Av. Maipú,1,164
+COSTA,COSTA-weekend,COSTA-weekend-166,Av. Maipú,1,166
+COSTA,COSTA-weekend,COSTA-weekend-168,Av. Maipú,1,168
+COSTA,COSTA-weekend,COSTA-weekend-170,Av. Maipú,1,170
+COSTA,COSTA-weekend,COSTA-weekend-172,Av. Maipú,1,172
+COSTA,COSTA-weekend,COSTA-weekend-174,Av. Maipú,1,174
+COSTA,COSTA-weekend,COSTA-weekend-176,Av. Maipú,1,176
+COSTA,COSTA-weekend,COSTA-weekend-178,Av. Maipú,1,178

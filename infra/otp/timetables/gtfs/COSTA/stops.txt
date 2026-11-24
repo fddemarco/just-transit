@@ -1,0 +1,12 @@
+stop_id,stop_name,stop_lat,stop_lon
+COSTA-maipu,Av. Maipú,-34.513089,-58.487579
+COSTA-borges,Borges,-34.508151,-58.484554
+COSTA-libertador,Libertador,-34.502728,-58.482126
+COSTA-anchorena,J. Anchorena,-34.489111,-58.481217
+COSTA-barrancas,Las Barrancas,-34.472214,-58.493421
+COSTA-san_isidro_r,San Isidro R,-34.465447,-58.508131
+COSTA-punta_chica,Punta Chica,-34.450659,-58.523699
+COSTA-marina_nueva,Marina Nueva,-34.444552,-58.539051
+COSTA-san_fernando_r,San Fernando R,-34.437537,-58.553991
+COSTA-canal,Canal San Fernando,-34.429912,-58.562921
+COSTA-delta,Delta,-34.419003,-58.576195

@@ -1,0 +1,286 @@
+route_id,service_id,trip_id,trip_headsign,direction_id,trip_short_name
+MITRE,MITRE-weekday,MITRE-weekday-2501,Zárate,0,2501
+MITRE,MITRE-weekday,MITRE-weekday-2505,Zárate,0,2505
+MITRE,MITRE-weekday,MITRE-weekday-2509,Zárate,0,2509
+MITRE,MITRE-weekday,MITRE-weekday-1705,Tigre,0,1705
+MITRE,MITRE-weekday,MITRE-weekday-1707,Tigre,0,1707
+MITRE,MITRE-weekday,MITRE-weekday-1709,Tigre,0,1709
+MITRE,MITRE-weekday,MITRE-weekday-3017,Tigre,0,3017
+MITRE,MITRE-weekday,MITRE-weekday-1711,Tigre,0,1711
+MITRE,MITRE-weekday,MITRE-weekday-3019,Tigre,0,3019
+MITRE,MITRE-weekday,MITRE-weekday-1713,Tigre,0,1713
+MITRE,MITRE-weekday,MITRE-weekday-3021,Tigre,0,3021
+MITRE,MITRE-weekday,MITRE-weekday-1715,Tigre,0,1715
+MITRE,MITRE-weekday,MITRE-weekday-3023,Tigre,0,3023
+MITRE,MITRE-weekday,MITRE-weekday-3025,Tigre,0,3025
+MITRE,MITRE-weekday,MITRE-weekday-3027,Tigre,0,3027
+MITRE,MITRE-weekday,MITRE-weekday-2513,Zárate,0,2513
+MITRE,MITRE-weekday,MITRE-weekday-3029,Tigre,0,3029
+MITRE,MITRE-weekday,MITRE-weekday-3031,Tigre,0,3031
+MITRE,MITRE-weekday,MITRE-weekday-3033,Tigre,0,3033
+MITRE,MITRE-weekday,MITRE-weekday-3035,Tigre,0,3035
+MITRE,MITRE-weekday,MITRE-weekday-3037,Tigre,0,3037
+MITRE,MITRE-weekday,MITRE-weekday-3039,Tigre,0,3039
+MITRE,MITRE-weekday,MITRE-weekday-3041,Tigre,0,3041
+MITRE,MITRE-weekday,MITRE-weekday-2517,Zárate,0,2517
+MITRE,MITRE-weekday,MITRE-weekday-3043,Tigre,0,3043
+MITRE,MITRE-weekday,MITRE-weekday-3045,Tigre,0,3045
+MITRE,MITRE-weekday,MITRE-weekday-3047,Tigre,0,3047
+MITRE,MITRE-weekday,MITRE-weekday-3049,Tigre,0,3049
+MITRE,MITRE-weekday,MITRE-weekday-3051,Tigre,0,3051
+MITRE,MITRE-weekday,MITRE-weekday-3053,Tigre,0,3053
+MITRE,MITRE-weekday,MITRE-weekday-3055,Tigre,0,3055
+MITRE,MITRE-weekday,MITRE-weekday-3057,Tigre,0,3057
+MITRE,MITRE-weekday,MITRE-weekday-3059,Tigre,0,3059
+MITRE,MITRE-weekday,MITRE-weekday-2521,Zárate,0,2521
+MITRE,MITRE-weekday,MITRE-weekday-3061,Tigre,0,3061
+MITRE,MITRE-weekday,MITRE-weekday-3063,Tigre,0,3063
+MITRE,MITRE-weekday,MITRE-weekday-3065,Tigre,0,3065
+MITRE,MITRE-weekday,MITRE-weekday-3067,Tigre,0,3067
+MITRE,MITRE-weekday,MITRE-weekday-3069,Tigre,0,3069
+MITRE,MITRE-weekday,MITRE-weekday-3071,Tigre,0,3071
+MITRE,MITRE-weekday,MITRE-weekday-2523,Zárate,0,2523
+MITRE,MITRE-weekday,MITRE-weekday-3073,Tigre,0,3073
+MITRE,MITRE-weekday,MITRE-weekday-3075,Tigre,0,3075
+MITRE,MITRE-weekday,MITRE-weekday-3077,Tigre,0,3077
+MITRE,MITRE-weekday,MITRE-weekday-3079,Tigre,0,3079
+MITRE,MITRE-weekday,MITRE-weekday-3081,Tigre,0,3081
+MITRE,MITRE-weekday,MITRE-weekday-3083,Tigre,0,3083
+MITRE,MITRE-weekday,MITRE-weekday-3085,Tigre,0,3085
+MITRE,MITRE-weekday,MITRE-weekday-3087,Tigre,0,3087
+MITRE,MITRE-weekday,MITRE-weekday-3089,Tigre,0,3089
+MITRE,MITRE-weekday,MITRE-weekday-2527,Zárate,0,2527
+MITRE,MITRE-weekday,MITRE-weekday-3091,Tigre,0,3091
+MITRE,MITRE-weekday,MITRE-weekday-3093,Tigre,0,3093
+MITRE,MITRE-weekday,MITRE-weekday-3095,Tigre,0,3095
+MITRE,MITRE-weekday,MITRE-weekday-3097,Tigre,0,3097
+MITRE,MITRE-weekday,MITRE-weekday-3099,Tigre,0,3099
+MITRE,MITRE-weekday,MITRE-weekday-3101,Tigre,0,3101
+MITRE,MITRE-weekday,MITRE-weekday-3103,Tigre,0,3103
+MITRE,MITRE-weekday,MITRE-weekday-3105,Tigre,0,3105
+MITRE,MITRE-weekday,MITRE-weekday-2531,Zárate,0,2531
+MITRE,MITRE-weekday,MITRE-weekday-3107,Tigre,0,3107
+MITRE,MITRE-weekday,MITRE-weekday-3109,Tigre,0,3109
+MITRE,MITRE-weekday,MITRE-weekday-3111,Tigre,0,3111
+MITRE,MITRE-weekday,MITRE-weekday-3113,Tigre,0,3113
+MITRE,MITRE-weekday,MITRE-weekday-3115,Tigre,0,3115
+MITRE,MITRE-weekday,MITRE-weekday-3117,Tigre,0,3117
+MITRE,MITRE-weekday,MITRE-weekday-3119,Tigre,0,3119
+MITRE,MITRE-weekday,MITRE-weekday-3121,Tigre,0,3121
+MITRE,MITRE-weekday,MITRE-weekday-3123,Tigre,0,3123
+MITRE,MITRE-weekday,MITRE-weekday-3125,Tigre,0,3125
+MITRE,MITRE-weekday,MITRE-weekday-2535,Zárate,0,2535
+MITRE,MITRE-weekday,MITRE-weekday-1827,Tigre,0,1827
+MITRE,MITRE-weekday,MITRE-weekday-3129,Victoria,0,3129
+MITRE,MITRE-weekday,MITRE-weekday-3133,Victoria,0,3133
+MITRE,MITRE-weekday,MITRE-weekday-2504,Villa Ballester,1,2504
+MITRE,MITRE-weekday,MITRE-weekday-2508,Villa Ballester,1,2508
+MITRE,MITRE-weekday,MITRE-weekday-1720,Retiro,1,1720
+MITRE,MITRE-weekday,MITRE-weekday-1722,Retiro,1,1722
+MITRE,MITRE-weekday,MITRE-weekday-3026,Retiro,1,3026
+MITRE,MITRE-weekday,MITRE-weekday-1724,Retiro,1,1724
+MITRE,MITRE-weekday,MITRE-weekday-3028,Retiro,1,3028
+MITRE,MITRE-weekday,MITRE-weekday-3030,Retiro,1,3030
+MITRE,MITRE-weekday,MITRE-weekday-3032,Retiro,1,3032
+MITRE,MITRE-weekday,MITRE-weekday-3034,Retiro,1,3034
+MITRE,MITRE-weekday,MITRE-weekday-3036,Retiro,1,3036
+MITRE,MITRE-weekday,MITRE-weekday-3038,Retiro,1,3038
+MITRE,MITRE-weekday,MITRE-weekday-2512,Villa Ballester,1,2512
+MITRE,MITRE-weekday,MITRE-weekday-3040,Retiro,1,3040
+MITRE,MITRE-weekday,MITRE-weekday-3042,Retiro,1,3042
+MITRE,MITRE-weekday,MITRE-weekday-3044,Retiro,1,3044
+MITRE,MITRE-weekday,MITRE-weekday-3046,Retiro,1,3046
+MITRE,MITRE-weekday,MITRE-weekday-3048,Retiro,1,3048
+MITRE,MITRE-weekday,MITRE-weekday-3050,Retiro,1,3050
+MITRE,MITRE-weekday,MITRE-weekday-3052,Retiro,1,3052
+MITRE,MITRE-weekday,MITRE-weekday-3054,Retiro,1,3054
+MITRE,MITRE-weekday,MITRE-weekday-3056,Retiro,1,3056
+MITRE,MITRE-weekday,MITRE-weekday-2516,Villa Ballester,1,2516
+MITRE,MITRE-weekday,MITRE-weekday-3058,Retiro,1,3058
+MITRE,MITRE-weekday,MITRE-weekday-3060,Retiro,1,3060
+MITRE,MITRE-weekday,MITRE-weekday-3062,Retiro,1,3062
+MITRE,MITRE-weekday,MITRE-weekday-3064,Retiro,1,3064
+MITRE,MITRE-weekday,MITRE-weekday-3066,Retiro,1,3066
+MITRE,MITRE-weekday,MITRE-weekday-2518,Villa Ballester,1,2518
+MITRE,MITRE-weekday,MITRE-weekday-3068,Retiro,1,3068
+MITRE,MITRE-weekday,MITRE-weekday-3070,Retiro,1,3070
+MITRE,MITRE-weekday,MITRE-weekday-3072,Retiro,1,3072
+MITRE,MITRE-weekday,MITRE-weekday-3074,Retiro,1,3074
+MITRE,MITRE-weekday,MITRE-weekday-3076,Retiro,1,3076
+MITRE,MITRE-weekday,MITRE-weekday-3078,Retiro,1,3078
+MITRE,MITRE-weekday,MITRE-weekday-3080,Retiro,1,3080
+MITRE,MITRE-weekday,MITRE-weekday-3082,Retiro,1,3082
+MITRE,MITRE-weekday,MITRE-weekday-2522,Villa Ballester,1,2522
+MITRE,MITRE-weekday,MITRE-weekday-3084,Retiro,1,3084
+MITRE,MITRE-weekday,MITRE-weekday-3086,Retiro,1,3086
+MITRE,MITRE-weekday,MITRE-weekday-3088,Retiro,1,3088
+MITRE,MITRE-weekday,MITRE-weekday-3090,Retiro,1,3090
+MITRE,MITRE-weekday,MITRE-weekday-3092,Retiro,1,3092
+MITRE,MITRE-weekday,MITRE-weekday-3094,Retiro,1,3094
+MITRE,MITRE-weekday,MITRE-weekday-3096,Retiro,1,3096
+MITRE,MITRE-weekday,MITRE-weekday-3098,Retiro,1,3098
+MITRE,MITRE-weekday,MITRE-weekday-2526,Villa Ballester,1,2526
+MITRE,MITRE-weekday,MITRE-weekday-3100,Retiro,1,3100
+MITRE,MITRE-weekday,MITRE-weekday-3102,Retiro,1,3102
+MITRE,MITRE-weekday,MITRE-weekday-3104,Retiro,1,3104
+MITRE,MITRE-weekday,MITRE-weekday-3106,Retiro,1,3106
+MITRE,MITRE-weekday,MITRE-weekday-3108,Retiro,1,3108
+MITRE,MITRE-weekday,MITRE-weekday-3110,Retiro,1,3110
+MITRE,MITRE-weekday,MITRE-weekday-3112,Retiro,1,3112
+MITRE,MITRE-weekday,MITRE-weekday-3114,Retiro,1,3114
+MITRE,MITRE-weekday,MITRE-weekday-3116,Retiro,1,3116
+MITRE,MITRE-weekday,MITRE-weekday-2530,Villa Ballester,1,2530
+MITRE,MITRE-weekday,MITRE-weekday-3118,Retiro,1,3118
+MITRE,MITRE-weekday,MITRE-weekday-3120,Retiro,1,3120
+MITRE,MITRE-weekday,MITRE-weekday-3122,Retiro,1,3122
+MITRE,MITRE-weekday,MITRE-weekday-3124,Retiro,1,3124
+MITRE,MITRE-weekday,MITRE-weekday-3126,Retiro,1,3126
+MITRE,MITRE-weekday,MITRE-weekday-3128,Retiro,1,3128
+MITRE,MITRE-weekday,MITRE-weekday-3130,Retiro,1,3130
+MITRE,MITRE-weekday,MITRE-weekday-3132,Retiro,1,3132
+MITRE,MITRE-weekday,MITRE-weekday-3134,Retiro,1,3134
+MITRE,MITRE-weekday,MITRE-weekday-2534,Villa Ballester,1,2534
+MITRE,MITRE-weekday,MITRE-weekday-2538,Villa Ballester,1,2538
+MITRE,MITRE-saturday,MITRE-saturday-2501,Zárate,0,2501
+MITRE,MITRE-saturday,MITRE-saturday-2503,Zárate,0,2503
+MITRE,MITRE-saturday,MITRE-saturday-2507,Zárate,0,2507
+MITRE,MITRE-saturday,MITRE-saturday-2511,Zárate,0,2511
+MITRE,MITRE-saturday,MITRE-saturday-2513,Zárate,0,2513
+MITRE,MITRE-saturday,MITRE-saturday-2515,Zárate,0,2515
+MITRE,MITRE-saturday,MITRE-saturday-2517,Zárate,0,2517
+MITRE,MITRE-saturday,MITRE-saturday-2519,Zárate,0,2519
+MITRE,MITRE-saturday,MITRE-saturday-2523,Zárate,0,2523
+MITRE,MITRE-saturday,MITRE-saturday-2525,Zárate,0,2525
+MITRE,MITRE-saturday,MITRE-saturday-2502,Villa Ballester,1,2502
+MITRE,MITRE-saturday,MITRE-saturday-2506,Villa Ballester,1,2506
+MITRE,MITRE-saturday,MITRE-saturday-2510,Villa Ballester,1,2510
+MITRE,MITRE-saturday,MITRE-saturday-2512,Villa Ballester,1,2512
+MITRE,MITRE-saturday,MITRE-saturday-2514,Villa Ballester,1,2514
+MITRE,MITRE-saturday,MITRE-saturday-2516,Villa Ballester,1,2516
+MITRE,MITRE-saturday,MITRE-saturday-2518,Villa Ballester,1,2518
+MITRE,MITRE-saturday,MITRE-saturday-2522,Villa Ballester,1,2522
+MITRE,MITRE-saturday,MITRE-saturday-2524,Villa Ballester,1,2524
+MITRE,MITRE-saturday,MITRE-saturday-2528,Villa Ballester,1,2528
+MITRE,MITRE-sunday,MITRE-sunday-2501,Zárate,0,2501
+MITRE,MITRE-sunday,MITRE-sunday-2503,Zárate,0,2503
+MITRE,MITRE-sunday,MITRE-sunday-2505,Zárate,0,2505
+MITRE,MITRE-sunday,MITRE-sunday-2507,Zárate,0,2507
+MITRE,MITRE-sunday,MITRE-sunday-2509,Zárate,0,2509
+MITRE,MITRE-sunday,MITRE-sunday-2511,Zárate,0,2511
+MITRE,MITRE-sunday,MITRE-sunday-2513,Zárate,0,2513
+MITRE,MITRE-sunday,MITRE-sunday-2515,Zárate,0,2515
+MITRE,MITRE-sunday,MITRE-sunday-2517,Zárate,0,2517
+MITRE,MITRE-sunday,MITRE-sunday-2519,Zárate,0,2519
+MITRE,MITRE-sunday,MITRE-sunday-2721,Escobar,0,2721
+MITRE,MITRE-sunday,MITRE-sunday-2502,Villa Ballester,1,2502
+MITRE,MITRE-sunday,MITRE-sunday-2504,Villa Ballester,1,2504
+MITRE,MITRE-sunday,MITRE-sunday-2506,Villa Ballester,1,2506
+MITRE,MITRE-sunday,MITRE-sunday-2508,Villa Ballester,1,2508
+MITRE,MITRE-sunday,MITRE-sunday-2510,Villa Ballester,1,2510
+MITRE,MITRE-sunday,MITRE-sunday-2512,Villa Ballester,1,2512
+MITRE,MITRE-sunday,MITRE-sunday-2514,Villa Ballester,1,2514
+MITRE,MITRE-sunday,MITRE-sunday-2516,Villa Ballester,1,2516
+MITRE,MITRE-sunday,MITRE-sunday-2518,Villa Ballester,1,2518
+MITRE,MITRE-sunday,MITRE-sunday-2522,Villa Ballester,1,2522
+MITRE,MITRE-sunday,MITRE-sunday-2720,Villa Ballester,1,2720
+MITRE,MITRE-weekend,MITRE-weekend-1703,Tigre,0,1703
+MITRE,MITRE-weekend,MITRE-weekend-1705,Tigre,0,1705
+MITRE,MITRE-weekend,MITRE-weekend-3009,Tigre,0,3009
+MITRE,MITRE-weekend,MITRE-weekend-1707,Tigre,0,1707
+MITRE,MITRE-weekend,MITRE-weekend-3011,Tigre,0,3011
+MITRE,MITRE-weekend,MITRE-weekend-3013,Tigre,0,3013
+MITRE,MITRE-weekend,MITRE-weekend-3015,Tigre,0,3015
+MITRE,MITRE-weekend,MITRE-weekend-3017,Tigre,0,3017
+MITRE,MITRE-weekend,MITRE-weekend-3019,Tigre,0,3019
+MITRE,MITRE-weekend,MITRE-weekend-3021,Tigre,0,3021
+MITRE,MITRE-weekend,MITRE-weekend-3023,Tigre,0,3023
+MITRE,MITRE-weekend,MITRE-weekend-3025,Tigre,0,3025
+MITRE,MITRE-weekend,MITRE-weekend-3027,Tigre,0,3027
+MITRE,MITRE-weekend,MITRE-weekend-3029,Tigre,0,3029
+MITRE,MITRE-weekend,MITRE-weekend-3031,Tigre,0,3031
+MITRE,MITRE-weekend,MITRE-weekend-3033,Tigre,0,3033
+MITRE,MITRE-weekend,MITRE-weekend-3035,Tigre,0,3035
+MITRE,MITRE-weekend,MITRE-weekend-3037,Tigre,0,3037
+MITRE,MITRE-weekend,MITRE-weekend-3039,Tigre,0,3039
+MITRE,MITRE-weekend,MITRE-weekend-3041,Tigre,0,3041
+MITRE,MITRE-weekend,MITRE-weekend-3043,Tigre,0,3043
+MITRE,MITRE-weekend,MITRE-weekend-3045,Tigre,0,3045
+MITRE,MITRE-weekend,MITRE-weekend-3047,Tigre,0,3047
+MITRE,MITRE-weekend,MITRE-weekend-3049,Tigre,0,3049
+MITRE,MITRE-weekend,MITRE-weekend-3051,Tigre,0,3051
+MITRE,MITRE-weekend,MITRE-weekend-3053,Tigre,0,3053
+MITRE,MITRE-weekend,MITRE-weekend-3055,Tigre,0,3055
+MITRE,MITRE-weekend,MITRE-weekend-3057,Tigre,0,3057
+MITRE,MITRE-weekend,MITRE-weekend-3059,Tigre,0,3059
+MITRE,MITRE-weekend,MITRE-weekend-3061,Tigre,0,3061
+MITRE,MITRE-weekend,MITRE-weekend-3063,Tigre,0,3063
+MITRE,MITRE-weekend,MITRE-weekend-3065,Tigre,0,3065
+MITRE,MITRE-weekend,MITRE-weekend-3067,Tigre,0,3067
+MITRE,MITRE-weekend,MITRE-weekend-3069,Tigre,0,3069
+MITRE,MITRE-weekend,MITRE-weekend-3071,Tigre,0,3071
+MITRE,MITRE-weekend,MITRE-weekend-3073,Tigre,0,3073
+MITRE,MITRE-weekend,MITRE-weekend-3075,Tigre,0,3075
+MITRE,MITRE-weekend,MITRE-weekend-3077,Tigre,0,3077
+MITRE,MITRE-weekend,MITRE-weekend-3079,Tigre,0,3079
+MITRE,MITRE-weekend,MITRE-weekend-1781,Tigre,0,1781
+MITRE,MITRE-weekend,MITRE-weekend-3085,Victoria,0,3085
+MITRE,MITRE-weekend,MITRE-weekend-1787,Victoria,0,1787
+MITRE,MITRE-weekend,MITRE-weekend-1712,Retiro,1,1712
+MITRE,MITRE-weekend,MITRE-weekend-1714,Retiro,1,1714
+MITRE,MITRE-weekend,MITRE-weekend-3016,Retiro,1,3016
+MITRE,MITRE-weekend,MITRE-weekend-3018,Retiro,1,3018
+MITRE,MITRE-weekend,MITRE-weekend-3020,Retiro,1,3020
+MITRE,MITRE-weekend,MITRE-weekend-3022,Retiro,1,3022
+MITRE,MITRE-weekend,MITRE-weekend-3024,Retiro,1,3024
+MITRE,MITRE-weekend,MITRE-weekend-3026,Retiro,1,3026
+MITRE,MITRE-weekend,MITRE-weekend-3028,Retiro,1,3028
+MITRE,MITRE-weekend,MITRE-weekend-3030,Retiro,1,3030
+MITRE,MITRE-weekend,MITRE-weekend-3032,Retiro,1,3032
+MITRE,MITRE-weekend,MITRE-weekend-3034,Retiro,1,3034
+MITRE,MITRE-weekend,MITRE-weekend-3036,Retiro,1,3036
+MITRE,MITRE-weekend,MITRE-weekend-3038,Retiro,1,3038
+MITRE,MITRE-weekend,MITRE-weekend-3040,Retiro,1,3040
+MITRE,MITRE-weekend,MITRE-weekend-3042,Retiro,1,3042
+MITRE,MITRE-weekend,MITRE-weekend-3044,Retiro,1,3044
+MITRE,MITRE-weekend,MITRE-weekend-3046,Retiro,1,3046
+MITRE,MITRE-weekend,MITRE-weekend-3048,Retiro,1,3048
+MITRE,MITRE-weekend,MITRE-weekend-3050,Retiro,1,3050
+MITRE,MITRE-weekend,MITRE-weekend-3052,Retiro,1,3052
+MITRE,MITRE-weekend,MITRE-weekend-3054,Retiro,1,3054
+MITRE,MITRE-weekend,MITRE-weekend-3056,Retiro,1,3056
+MITRE,MITRE-weekend,MITRE-weekend-3058,Retiro,1,3058
+MITRE,MITRE-weekend,MITRE-weekend-3060,Retiro,1,3060
+MITRE,MITRE-weekend,MITRE-weekend-3062,Retiro,1,3062
+MITRE,MITRE-weekend,MITRE-weekend-3064,Retiro,1,3064
+MITRE,MITRE-weekend,MITRE-weekend-3066,Retiro,1,3066
+MITRE,MITRE-weekend,MITRE-weekend-3068,Retiro,1,3068
+MITRE,MITRE-weekend,MITRE-weekend-3070,Retiro,1,3070
+MITRE,MITRE-weekend,MITRE-weekend-3072,Retiro,1,3072
+MITRE,MITRE-weekend,MITRE-weekend-3074,Retiro,1,3074
+MITRE,MITRE-weekend,MITRE-weekend-3076,Retiro,1,3076
+MITRE,MITRE-weekend,MITRE-weekend-3078,Retiro,1,3078
+MITRE,MITRE-weekend,MITRE-weekend-3080,Retiro,1,3080
+MITRE,MITRE-weekend,MITRE-weekend-3082,Retiro,1,3082
+MITRE,MITRE-weekend,MITRE-weekend-3084,Retiro,1,3084
+MITRE,MITRE-weekend,MITRE-weekend-3086,Retiro,1,3086
+MITRE,MITRE-weekend,MITRE-weekend-3088,Retiro,1,3088
+MITRE,MITRE-daily,MITRE-daily-2001,Los Cardales,0,2001
+MITRE,MITRE-daily,MITRE-daily-2003,Matheu,0,2003
+MITRE,MITRE-daily,MITRE-daily-2005,Los Cardales,0,2005
+MITRE,MITRE-daily,MITRE-daily-2007,Los Cardales,0,2007
+MITRE,MITRE-daily,MITRE-daily-2009,Los Cardales,0,2009
+MITRE,MITRE-daily,MITRE-daily-2011,Los Cardales,0,2011
+MITRE,MITRE-daily,MITRE-daily-2013,Los Cardales,0,2013
+MITRE,MITRE-daily,MITRE-daily-2015,Los Cardales,0,2015
+MITRE,MITRE-daily,MITRE-daily-2017,Los Cardales,0,2017
+MITRE,MITRE-daily,MITRE-daily-2019,Matheu,0,2019
+MITRE,MITRE-daily,MITRE-daily-2002,Victoria,1,2002
+MITRE,MITRE-daily,MITRE-daily-2004,Victoria,1,2004
+MITRE,MITRE-daily,MITRE-daily-2006,Victoria,1,2006
+MITRE,MITRE-daily,MITRE-daily-2008,Victoria,1,2008
+MITRE,MITRE-daily,MITRE-daily-2010,Victoria,1,2010
+MITRE,MITRE-daily,MITRE-daily-2012,Victoria,1,2012
+MITRE,MITRE-daily,MITRE-daily-2014,Victoria,1,2014
+MITRE,MITRE-daily,MITRE-daily-2016,Victoria,1,2016
+MITRE,MITRE-daily,MITRE-daily-2018,Victoria,1,2018
+MITRE,MITRE-daily,MITRE-daily-2020,Victoria,1,2020

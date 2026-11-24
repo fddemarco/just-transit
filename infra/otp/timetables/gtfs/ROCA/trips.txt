@@ -1,0 +1,1676 @@
+route_id,service_id,trip_id,trip_headsign,direction_id,trip_short_name
+ROCA,ROCA-weekday,ROCA-weekday-4693,Cañuelas,0,4693
+ROCA,ROCA-weekday,ROCA-weekday-4695,Cañuelas,0,4695
+ROCA,ROCA-weekday,ROCA-weekday-501,Monte,0,501
+ROCA,ROCA-weekday,ROCA-weekday-5303,Alejandro Korn,0,5303
+ROCA,ROCA-weekday,ROCA-weekday-1037,Bosques,0,1037
+ROCA,ROCA-weekday,ROCA-weekday-3005,Ezeiza,0,3005
+ROCA,ROCA-weekday,ROCA-weekday-4603,Cañuelas,0,4603
+ROCA,ROCA-weekday,ROCA-weekday-1041,Bosques,0,1041
+ROCA,ROCA-weekday,ROCA-weekday-5307,Alejandro Korn,0,5307
+ROCA,ROCA-weekday,ROCA-weekday-1533,Bosques,0,1533
+ROCA,ROCA-weekday,ROCA-weekday-4043,La Plata,0,4043
+ROCA,ROCA-weekday,ROCA-weekday-3009,Ezeiza,0,3009
+ROCA,ROCA-weekday,ROCA-weekday-1045,Bosques,0,1045
+ROCA,ROCA-weekday,ROCA-weekday-2039,Bosques,0,2039
+ROCA,ROCA-weekday,ROCA-weekday-5311,Alejandro Korn,0,5311
+ROCA,ROCA-weekday,ROCA-weekday-2047,Bosques,0,2047
+ROCA,ROCA-weekday,ROCA-weekday-3013,Ezeiza,0,3013
+ROCA,ROCA-weekday,ROCA-weekday-1049,Bosques,0,1049
+ROCA,ROCA-weekday,ROCA-weekday-4507,Haedo,0,4507
+ROCA,ROCA-weekday,ROCA-weekday-5315,Alejandro Korn,0,5315
+ROCA,ROCA-weekday,ROCA-weekday-1405,Gutiérrez,0,1405
+ROCA,ROCA-weekday,ROCA-weekday-4605,Cañuelas,0,4605
+ROCA,ROCA-weekday,ROCA-weekday-4051,La Plata,0,4051
+ROCA,ROCA-weekday,ROCA-weekday-3017,Ezeiza,0,3017
+ROCA,ROCA-weekday,ROCA-weekday-1057,Bosques,0,1057
+ROCA,ROCA-weekday,ROCA-weekday-5319,Alejandro Korn,0,5319
+ROCA,ROCA-weekday,ROCA-weekday-2055,Bosques,0,2055
+ROCA,ROCA-weekday,ROCA-weekday-3021,Ezeiza,0,3021
+ROCA,ROCA-weekday,ROCA-weekday-1061,Bosques,0,1061
+ROCA,ROCA-weekday,ROCA-weekday-1053,Bosques,0,1053
+ROCA,ROCA-weekday,ROCA-weekday-5323,Alejandro Korn,0,5323
+ROCA,ROCA-weekday,ROCA-weekday-4059,La Plata,0,4059
+ROCA,ROCA-weekday,ROCA-weekday-1065,Bosques,0,1065
+ROCA,ROCA-weekday,ROCA-weekday-3025,Ezeiza,0,3025
+ROCA,ROCA-weekday,ROCA-weekday-4607,Cañuelas,0,4607
+ROCA,ROCA-weekday,ROCA-weekday-5327,Alejandro Korn,0,5327
+ROCA,ROCA-weekday,ROCA-weekday-1069,Bosques,0,1069
+ROCA,ROCA-weekday,ROCA-weekday-3029,Ezeiza,0,3029
+ROCA,ROCA-weekday,ROCA-weekday-801,Chascomús,0,801
+ROCA,ROCA-weekday,ROCA-weekday-2063,Bosques,0,2063
+ROCA,ROCA-weekday,ROCA-weekday-5331,Alejandro Korn,0,5331
+ROCA,ROCA-weekday,ROCA-weekday-1073,Bosques,0,1073
+ROCA,ROCA-weekday,ROCA-weekday-1407,Gutiérrez,0,1407
+ROCA,ROCA-weekday,ROCA-weekday-4067,La Plata,0,4067
+ROCA,ROCA-weekday,ROCA-weekday-3033,Ezeiza,0,3033
+ROCA,ROCA-weekday,ROCA-weekday-5335,Alejandro Korn,0,5335
+ROCA,ROCA-weekday,ROCA-weekday-1077,Bosques,0,1077
+ROCA,ROCA-weekday,ROCA-weekday-3037,Ezeiza,0,3037
+ROCA,ROCA-weekday,ROCA-weekday-2071,Bosques,0,2071
+ROCA,ROCA-weekday,ROCA-weekday-4609,Cañuelas,0,4609
+ROCA,ROCA-weekday,ROCA-weekday-5339,Alejandro Korn,0,5339
+ROCA,ROCA-weekday,ROCA-weekday-1081,Bosques,0,1081
+ROCA,ROCA-weekday,ROCA-weekday-4075,La Plata,0,4075
+ROCA,ROCA-weekday,ROCA-weekday-3041,Ezeiza,0,3041
+ROCA,ROCA-weekday,ROCA-weekday-5343,Alejandro Korn,0,5343
+ROCA,ROCA-weekday,ROCA-weekday-1085,Bosques,0,1085
+ROCA,ROCA-weekday,ROCA-weekday-3045,Ezeiza,0,3045
+ROCA,ROCA-weekday,ROCA-weekday-2079,Bosques,0,2079
+ROCA,ROCA-weekday,ROCA-weekday-5347,Alejandro Korn,0,5347
+ROCA,ROCA-weekday,ROCA-weekday-1089,Bosques,0,1089
+ROCA,ROCA-weekday,ROCA-weekday-4083,La Plata,0,4083
+ROCA,ROCA-weekday,ROCA-weekday-3049,Ezeiza,0,3049
+ROCA,ROCA-weekday,ROCA-weekday-5351,Alejandro Korn,0,5351
+ROCA,ROCA-weekday,ROCA-weekday-1409,Gutiérrez,0,1409
+ROCA,ROCA-weekday,ROCA-weekday-3053,Ezeiza,0,3053
+ROCA,ROCA-weekday,ROCA-weekday-4611,Cañuelas,0,4611
+ROCA,ROCA-weekday,ROCA-weekday-2087,Bosques,0,2087
+ROCA,ROCA-weekday,ROCA-weekday-701,Hospital San Juan de Dios,0,701
+ROCA,ROCA-weekday,ROCA-weekday-5355,Alejandro Korn,0,5355
+ROCA,ROCA-weekday,ROCA-weekday-1097,Bosques,0,1097
+ROCA,ROCA-weekday,ROCA-weekday-3057,Ezeiza,0,3057
+ROCA,ROCA-weekday,ROCA-weekday-5359,Alejandro Korn,0,5359
+ROCA,ROCA-weekday,ROCA-weekday-1101,Bosques,0,1101
+ROCA,ROCA-weekday,ROCA-weekday-3061,Ezeiza,0,3061
+ROCA,ROCA-weekday,ROCA-weekday-2095,Bosques,0,2095
+ROCA,ROCA-weekday,ROCA-weekday-5363,Alejandro Korn,0,5363
+ROCA,ROCA-weekday,ROCA-weekday-1105,Bosques,0,1105
+ROCA,ROCA-weekday,ROCA-weekday-4099,La Plata,0,4099
+ROCA,ROCA-weekday,ROCA-weekday-3065,Ezeiza,0,3065
+ROCA,ROCA-weekday,ROCA-weekday-5367,Alejandro Korn,0,5367
+ROCA,ROCA-weekday,ROCA-weekday-4615,Cañuelas,0,4615
+ROCA,ROCA-weekday,ROCA-weekday-1109,Bosques,0,1109
+ROCA,ROCA-weekday,ROCA-weekday-3069,Ezeiza,0,3069
+ROCA,ROCA-weekday,ROCA-weekday-5371,Alejandro Korn,0,5371
+ROCA,ROCA-weekday,ROCA-weekday-1113,Bosques,0,1113
+ROCA,ROCA-weekday,ROCA-weekday-1411,Gutiérrez,0,1411
+ROCA,ROCA-weekday,ROCA-weekday-4107,La Plata,0,4107
+ROCA,ROCA-weekday,ROCA-weekday-3073,Ezeiza,0,3073
+ROCA,ROCA-weekday,ROCA-weekday-5375,Alejandro Korn,0,5375
+ROCA,ROCA-weekday,ROCA-weekday-4511,Haedo,0,4511
+ROCA,ROCA-weekday,ROCA-weekday-1117,Bosques,0,1117
+ROCA,ROCA-weekday,ROCA-weekday-3077,Ezeiza,0,3077
+ROCA,ROCA-weekday,ROCA-weekday-2111,Bosques,0,2111
+ROCA,ROCA-weekday,ROCA-weekday-5379,Alejandro Korn,0,5379
+ROCA,ROCA-weekday,ROCA-weekday-1121,Bosques,0,1121
+ROCA,ROCA-weekday,ROCA-weekday-4115,La Plata,0,4115
+ROCA,ROCA-weekday,ROCA-weekday-4617,Cañuelas,0,4617
+ROCA,ROCA-weekday,ROCA-weekday-5383,Alejandro Korn,0,5383
+ROCA,ROCA-weekday,ROCA-weekday-1125,Bosques,0,1125
+ROCA,ROCA-weekday,ROCA-weekday-3085,Ezeiza,0,3085
+ROCA,ROCA-weekday,ROCA-weekday-2119,Bosques,0,2119
+ROCA,ROCA-weekday,ROCA-weekday-5387,Alejandro Korn,0,5387
+ROCA,ROCA-weekday,ROCA-weekday-1129,Bosques,0,1129
+ROCA,ROCA-weekday,ROCA-weekday-4123,La Plata,0,4123
+ROCA,ROCA-weekday,ROCA-weekday-703,Hospital San Juan de Dios,0,703
+ROCA,ROCA-weekday,ROCA-weekday-3089,Ezeiza,0,3089
+ROCA,ROCA-weekday,ROCA-weekday-5391,Alejandro Korn,0,5391
+ROCA,ROCA-weekday,ROCA-weekday-1413,Gutiérrez,0,1413
+ROCA,ROCA-weekday,ROCA-weekday-1133,Bosques,0,1133
+ROCA,ROCA-weekday,ROCA-weekday-3093,Ezeiza,0,3093
+ROCA,ROCA-weekday,ROCA-weekday-2127,Bosques,0,2127
+ROCA,ROCA-weekday,ROCA-weekday-4619,Cañuelas,0,4619
+ROCA,ROCA-weekday,ROCA-weekday-5395,Alejandro Korn,0,5395
+ROCA,ROCA-weekday,ROCA-weekday-1137,Bosques,0,1137
+ROCA,ROCA-weekday,ROCA-weekday-3971,Llavallol,0,3971
+ROCA,ROCA-weekday,ROCA-weekday-3097,Ezeiza,0,3097
+ROCA,ROCA-weekday,ROCA-weekday-5399,Alejandro Korn,0,5399
+ROCA,ROCA-weekday,ROCA-weekday-1141,Bosques,0,1141
+ROCA,ROCA-weekday,ROCA-weekday-3101,Ezeiza,0,3101
+ROCA,ROCA-weekday,ROCA-weekday-2135,Bosques,0,2135
+ROCA,ROCA-weekday,ROCA-weekday-1145,Bosques,0,1145
+ROCA,ROCA-weekday,ROCA-weekday-4139,La Plata,0,4139
+ROCA,ROCA-weekday,ROCA-weekday-3105,Ezeiza,0,3105
+ROCA,ROCA-weekday,ROCA-weekday-5407,Alejandro Korn,0,5407
+ROCA,ROCA-weekday,ROCA-weekday-1149,Bosques,0,1149
+ROCA,ROCA-weekday,ROCA-weekday-3109,Ezeiza,0,3109
+ROCA,ROCA-weekday,ROCA-weekday-4621,Cañuelas,0,4621
+ROCA,ROCA-weekday,ROCA-weekday-3511,Glew,0,3511
+ROCA,ROCA-weekday,ROCA-weekday-2143,Bosques,0,2143
+ROCA,ROCA-weekday,ROCA-weekday-1415,Gutiérrez,0,1415
+ROCA,ROCA-weekday,ROCA-weekday-803,Chascomús,0,803
+ROCA,ROCA-weekday,ROCA-weekday-3113,Ezeiza,0,3113
+ROCA,ROCA-weekday,ROCA-weekday-5415,Alejandro Korn,0,5415
+ROCA,ROCA-weekday,ROCA-weekday-4147,La Plata,0,4147
+ROCA,ROCA-weekday,ROCA-weekday-3117,Ezeiza,0,3117
+ROCA,ROCA-weekday,ROCA-weekday-1157,Bosques,0,1157
+ROCA,ROCA-weekday,ROCA-weekday-3519,Glew,0,3519
+ROCA,ROCA-weekday,ROCA-weekday-3121,Ezeiza,0,3121
+ROCA,ROCA-weekday,ROCA-weekday-2151,Bosques,0,2151
+ROCA,ROCA-weekday,ROCA-weekday-5423,Alejandro Korn,0,5423
+ROCA,ROCA-weekday,ROCA-weekday-3125,Ezeiza,0,3125
+ROCA,ROCA-weekday,ROCA-weekday-4623,Cañuelas,0,4623
+ROCA,ROCA-weekday,ROCA-weekday-4155,La Plata,0,4155
+ROCA,ROCA-weekday,ROCA-weekday-3527,Glew,0,3527
+ROCA,ROCA-weekday,ROCA-weekday-705,Hospital San Juan de Dios,0,705
+ROCA,ROCA-weekday,ROCA-weekday-1161,Bosques,0,1161
+ROCA,ROCA-weekday,ROCA-weekday-3929,Llavallol,0,3929
+ROCA,ROCA-weekday,ROCA-weekday-5431,Alejandro Korn,0,5431
+ROCA,ROCA-weekday,ROCA-weekday-1417,Gutiérrez,0,1417
+ROCA,ROCA-weekday,ROCA-weekday-3133,Ezeiza,0,3133
+ROCA,ROCA-weekday,ROCA-weekday-3535,Glew,0,3535
+ROCA,ROCA-weekday,ROCA-weekday-3137,Ezeiza,0,3137
+ROCA,ROCA-weekday,ROCA-weekday-4163,La Plata,0,4163
+ROCA,ROCA-weekday,ROCA-weekday-1169,Bosques,0,1169
+ROCA,ROCA-weekday,ROCA-weekday-5439,Alejandro Korn,0,5439
+ROCA,ROCA-weekday,ROCA-weekday-4625,Cañuelas,0,4625
+ROCA,ROCA-weekday,ROCA-weekday-3141,Ezeiza,0,3141
+ROCA,ROCA-weekday,ROCA-weekday-4515,Haedo,0,4515
+ROCA,ROCA-weekday,ROCA-weekday-2167,Bosques,0,2167
+ROCA,ROCA-weekday,ROCA-weekday-3543,Glew,0,3543
+ROCA,ROCA-weekday,ROCA-weekday-3145,Ezeiza,0,3145
+ROCA,ROCA-weekday,ROCA-weekday-5447,Alejandro Korn,0,5447
+ROCA,ROCA-weekday,ROCA-weekday-4171,La Plata,0,4171
+ROCA,ROCA-weekday,ROCA-weekday-3149,Ezeiza,0,3149
+ROCA,ROCA-weekday,ROCA-weekday-1177,Bosques,0,1177
+ROCA,ROCA-weekday,ROCA-weekday-3551,Glew,0,3551
+ROCA,ROCA-weekday,ROCA-weekday-1419,Gutiérrez,0,1419
+ROCA,ROCA-weekday,ROCA-weekday-2175,Bosques,0,2175
+ROCA,ROCA-weekday,ROCA-weekday-3153,Ezeiza,0,3153
+ROCA,ROCA-weekday,ROCA-weekday-5455,Alejandro Korn,0,5455
+ROCA,ROCA-weekday,ROCA-weekday-4627,Cañuelas,0,4627
+ROCA,ROCA-weekday,ROCA-weekday-4179,La Plata,0,4179
+ROCA,ROCA-weekday,ROCA-weekday-3157,Ezeiza,0,3157
+ROCA,ROCA-weekday,ROCA-weekday-1181,Bosques,0,1181
+ROCA,ROCA-weekday,ROCA-weekday-3559,Glew,0,3559
+ROCA,ROCA-weekday,ROCA-weekday-3161,Ezeiza,0,3161
+ROCA,ROCA-weekday,ROCA-weekday-2183,Bosques,0,2183
+ROCA,ROCA-weekday,ROCA-weekday-707,Hospital San Juan de Dios,0,707
+ROCA,ROCA-weekday,ROCA-weekday-5463,Alejandro Korn,0,5463
+ROCA,ROCA-weekday,ROCA-weekday-3165,Ezeiza,0,3165
+ROCA,ROCA-weekday,ROCA-weekday-4187,La Plata,0,4187
+ROCA,ROCA-weekday,ROCA-weekday-3567,Glew,0,3567
+ROCA,ROCA-weekday,ROCA-weekday-1189,Bosques,0,1189
+ROCA,ROCA-weekday,ROCA-weekday-3169,Ezeiza,0,3169
+ROCA,ROCA-weekday,ROCA-weekday-4629,Cañuelas,0,4629
+ROCA,ROCA-weekday,ROCA-weekday-2191,Bosques,0,2191
+ROCA,ROCA-weekday,ROCA-weekday-5471,Alejandro Korn,0,5471
+ROCA,ROCA-weekday,ROCA-weekday-1421,Gutiérrez,0,1421
+ROCA,ROCA-weekday,ROCA-weekday-3173,Ezeiza,0,3173
+ROCA,ROCA-weekday,ROCA-weekday-1193,Bosques,0,1193
+ROCA,ROCA-weekday,ROCA-weekday-3575,Glew,0,3575
+ROCA,ROCA-weekday,ROCA-weekday-4195,La Plata,0,4195
+ROCA,ROCA-weekday,ROCA-weekday-3177,Ezeiza,0,3177
+ROCA,ROCA-weekday,ROCA-weekday-5479,Alejandro Korn,0,5479
+ROCA,ROCA-weekday,ROCA-weekday-3981,Llavallol,0,3981
+ROCA,ROCA-weekday,ROCA-weekday-4199,Berazategui,0,4199
+ROCA,ROCA-weekday,ROCA-weekday-3583,Glew,0,3583
+ROCA,ROCA-weekday,ROCA-weekday-4631,Cañuelas,0,4631
+ROCA,ROCA-weekday,ROCA-weekday-1201,Bosques,0,1201
+ROCA,ROCA-weekday,ROCA-weekday-3185,Ezeiza,0,3185
+ROCA,ROCA-weekday,ROCA-weekday-5487,Alejandro Korn,0,5487
+ROCA,ROCA-weekday,ROCA-weekday-4203,La Plata,0,4203
+ROCA,ROCA-weekday,ROCA-weekday-1205,Bosques,0,1205
+ROCA,ROCA-weekday,ROCA-weekday-3189,Ezeiza,0,3189
+ROCA,ROCA-weekday,ROCA-weekday-3591,Glew,0,3591
+ROCA,ROCA-weekday,ROCA-weekday-1423,Gutiérrez,0,1423
+ROCA,ROCA-weekday,ROCA-weekday-2207,Bosques,0,2207
+ROCA,ROCA-weekday,ROCA-weekday-3193,Ezeiza,0,3193
+ROCA,ROCA-weekday,ROCA-weekday-805,Chascomús,0,805
+ROCA,ROCA-weekday,ROCA-weekday-5495,Alejandro Korn,0,5495
+ROCA,ROCA-weekday,ROCA-weekday-709,Hospital San Juan de Dios,0,709
+ROCA,ROCA-weekday,ROCA-weekday-3197,Ezeiza,0,3197
+ROCA,ROCA-weekday,ROCA-weekday-4211,La Plata,0,4211
+ROCA,ROCA-weekday,ROCA-weekday-4633,Cañuelas,0,4633
+ROCA,ROCA-weekday,ROCA-weekday-3599,Glew,0,3599
+ROCA,ROCA-weekday,ROCA-weekday-1213,Bosques,0,1213
+ROCA,ROCA-weekday,ROCA-weekday-3901,Llavallol,0,3901
+ROCA,ROCA-weekday,ROCA-weekday-2215,Bosques,0,2215
+ROCA,ROCA-weekday,ROCA-weekday-5503,Alejandro Korn,0,5503
+ROCA,ROCA-weekday,ROCA-weekday-3205,Ezeiza,0,3205
+ROCA,ROCA-weekday,ROCA-weekday-4219,La Plata,0,4219
+ROCA,ROCA-weekday,ROCA-weekday-3607,Glew,0,3607
+ROCA,ROCA-weekday,ROCA-weekday-1221,Bosques,0,1221
+ROCA,ROCA-weekday,ROCA-weekday-3209,Ezeiza,0,3209
+ROCA,ROCA-weekday,ROCA-weekday-5511,Alejandro Korn,0,5511
+ROCA,ROCA-weekday,ROCA-weekday-1425,Gutiérrez,0,1425
+ROCA,ROCA-weekday,ROCA-weekday-4519,Haedo,0,4519
+ROCA,ROCA-weekday,ROCA-weekday-4635,Cañuelas,0,4635
+ROCA,ROCA-weekday,ROCA-weekday-2223,Bosques,0,2223
+ROCA,ROCA-weekday,ROCA-weekday-3213,Ezeiza,0,3213
+ROCA,ROCA-weekday,ROCA-weekday-3615,Glew,0,3615
+ROCA,ROCA-weekday,ROCA-weekday-1225,Bosques,0,1225
+ROCA,ROCA-weekday,ROCA-weekday-4227,La Plata,0,4227
+ROCA,ROCA-weekday,ROCA-weekday-3217,Ezeiza,0,3217
+ROCA,ROCA-weekday,ROCA-weekday-5519,Alejandro Korn,0,5519
+ROCA,ROCA-weekday,ROCA-weekday-1229,Bosques,0,1229
+ROCA,ROCA-weekday,ROCA-weekday-3221,Ezeiza,0,3221
+ROCA,ROCA-weekday,ROCA-weekday-2231,Bosques,0,2231
+ROCA,ROCA-weekday,ROCA-weekday-5523,Alejandro Korn,0,5523
+ROCA,ROCA-weekday,ROCA-weekday-1233,Bosques,0,1233
+ROCA,ROCA-weekday,ROCA-weekday-4235,La Plata,0,4235
+ROCA,ROCA-weekday,ROCA-weekday-3225,Ezeiza,0,3225
+ROCA,ROCA-weekday,ROCA-weekday-4637,Cañuelas,0,4637
+ROCA,ROCA-weekday,ROCA-weekday-5527,Alejandro Korn,0,5527
+ROCA,ROCA-weekday,ROCA-weekday-1237,Bosques,0,1237
+ROCA,ROCA-weekday,ROCA-weekday-3229,Ezeiza,0,3229
+ROCA,ROCA-weekday,ROCA-weekday-2239,Bosques,0,2239
+ROCA,ROCA-weekday,ROCA-weekday-711,Hospital San Juan de Dios,0,711
+ROCA,ROCA-weekday,ROCA-weekday-5531,Alejandro Korn,0,5531
+ROCA,ROCA-weekday,ROCA-weekday-1241,Bosques,0,1241
+ROCA,ROCA-weekday,ROCA-weekday-1427,Gutiérrez,0,1427
+ROCA,ROCA-weekday,ROCA-weekday-4243,La Plata,0,4243
+ROCA,ROCA-weekday,ROCA-weekday-5535,Alejandro Korn,0,5535
+ROCA,ROCA-weekday,ROCA-weekday-3237,Ezeiza,0,3237
+ROCA,ROCA-weekday,ROCA-weekday-2247,Bosques,0,2247
+ROCA,ROCA-weekday,ROCA-weekday-5539,Alejandro Korn,0,5539
+ROCA,ROCA-weekday,ROCA-weekday-1249,Bosques,0,1249
+ROCA,ROCA-weekday,ROCA-weekday-4639,Cañuelas,0,4639
+ROCA,ROCA-weekday,ROCA-weekday-3241,Ezeiza,0,3241
+ROCA,ROCA-weekday,ROCA-weekday-5543,Alejandro Korn,0,5543
+ROCA,ROCA-weekday,ROCA-weekday-1253,Bosques,0,1253
+ROCA,ROCA-weekday,ROCA-weekday-3245,Ezeiza,0,3245
+ROCA,ROCA-weekday,ROCA-weekday-2255,Bosques,0,2255
+ROCA,ROCA-weekday,ROCA-weekday-5547,Alejandro Korn,0,5547
+ROCA,ROCA-weekday,ROCA-weekday-1257,Bosques,0,1257
+ROCA,ROCA-weekday,ROCA-weekday-4259,La Plata,0,4259
+ROCA,ROCA-weekday,ROCA-weekday-3249,Ezeiza,0,3249
+ROCA,ROCA-weekday,ROCA-weekday-5551,Alejandro Korn,0,5551
+ROCA,ROCA-weekday,ROCA-weekday-1429,Gutiérrez,0,1429
+ROCA,ROCA-weekday,ROCA-weekday-1261,Bosques,0,1261
+ROCA,ROCA-weekday,ROCA-weekday-3253,Ezeiza,0,3253
+ROCA,ROCA-weekday,ROCA-weekday-2263,Bosques,0,2263
+ROCA,ROCA-weekday,ROCA-weekday-4641,Cañuelas,0,4641
+ROCA,ROCA-weekday,ROCA-weekday-5555,Alejandro Korn,0,5555
+ROCA,ROCA-weekday,ROCA-weekday-1265,Bosques,0,1265
+ROCA,ROCA-weekday,ROCA-weekday-4267,La Plata,0,4267
+ROCA,ROCA-weekday,ROCA-weekday-3257,Ezeiza,0,3257
+ROCA,ROCA-weekday,ROCA-weekday-5559,Alejandro Korn,0,5559
+ROCA,ROCA-weekday,ROCA-weekday-1269,Bosques,0,1269
+ROCA,ROCA-weekday,ROCA-weekday-3261,Ezeiza,0,3261
+ROCA,ROCA-weekday,ROCA-weekday-2271,Bosques,0,2271
+ROCA,ROCA-weekday,ROCA-weekday-5563,Alejandro Korn,0,5563
+ROCA,ROCA-weekday,ROCA-weekday-1273,Bosques,0,1273
+ROCA,ROCA-weekday,ROCA-weekday-4275,La Plata,0,4275
+ROCA,ROCA-weekday,ROCA-weekday-3265,Ezeiza,0,3265
+ROCA,ROCA-weekday,ROCA-weekday-5567,Alejandro Korn,0,5567
+ROCA,ROCA-weekday,ROCA-weekday-713,Hospital San Juan de Dios,0,713
+ROCA,ROCA-weekday,ROCA-weekday-4643,Cañuelas,0,4643
+ROCA,ROCA-weekday,ROCA-weekday-1277,Bosques,0,1277
+ROCA,ROCA-weekday,ROCA-weekday-3269,Ezeiza,0,3269
+ROCA,ROCA-weekday,ROCA-weekday-5571,Alejandro Korn,0,5571
+ROCA,ROCA-weekday,ROCA-weekday-1281,Bosques,0,1281
+ROCA,ROCA-weekday,ROCA-weekday-1431,Gutiérrez,0,1431
+ROCA,ROCA-weekday,ROCA-weekday-4283,La Plata,0,4283
+ROCA,ROCA-weekday,ROCA-weekday-3273,Ezeiza,0,3273
+ROCA,ROCA-weekday,ROCA-weekday-5575,Alejandro Korn,0,5575
+ROCA,ROCA-weekday,ROCA-weekday-4523,Haedo,0,4523
+ROCA,ROCA-weekday,ROCA-weekday-3277,Ezeiza,0,3277
+ROCA,ROCA-weekday,ROCA-weekday-2287,Bosques,0,2287
+ROCA,ROCA-weekday,ROCA-weekday-1289,Bosques,0,1289
+ROCA,ROCA-weekday,ROCA-weekday-807,Chascomús,0,807
+ROCA,ROCA-weekday,ROCA-weekday-4291,La Plata,0,4291
+ROCA,ROCA-weekday,ROCA-weekday-3281,Ezeiza,0,3281
+ROCA,ROCA-weekday,ROCA-weekday-4645,Cañuelas,0,4645
+ROCA,ROCA-weekday,ROCA-weekday-5583,Alejandro Korn,0,5583
+ROCA,ROCA-weekday,ROCA-weekday-1293,Bosques,0,1293
+ROCA,ROCA-weekday,ROCA-weekday-3285,Ezeiza,0,3285
+ROCA,ROCA-weekday,ROCA-weekday-2295,Bosques,0,2295
+ROCA,ROCA-weekday,ROCA-weekday-507,Monte,0,507
+ROCA,ROCA-weekday,ROCA-weekday-5587,Alejandro Korn,0,5587
+ROCA,ROCA-weekday,ROCA-weekday-1297,Bosques,0,1297
+ROCA,ROCA-weekday,ROCA-weekday-4299,La Plata,0,4299
+ROCA,ROCA-weekday,ROCA-weekday-3289,Ezeiza,0,3289
+ROCA,ROCA-weekday,ROCA-weekday-5591,Alejandro Korn,0,5591
+ROCA,ROCA-weekday,ROCA-weekday-1433,Gutiérrez,0,1433
+ROCA,ROCA-weekday,ROCA-weekday-1301,Bosques,0,1301
+ROCA,ROCA-weekday,ROCA-weekday-3293,Ezeiza,0,3293
+ROCA,ROCA-weekday,ROCA-weekday-2303,Bosques,0,2303
+ROCA,ROCA-weekday,ROCA-weekday-5595,Alejandro Korn,0,5595
+ROCA,ROCA-weekday,ROCA-weekday-1305,Bosques,0,1305
+ROCA,ROCA-weekday,ROCA-weekday-4647,Cañuelas,0,4647
+ROCA,ROCA-weekday,ROCA-weekday-4307,La Plata,0,4307
+ROCA,ROCA-weekday,ROCA-weekday-3297,Ezeiza,0,3297
+ROCA,ROCA-weekday,ROCA-weekday-5599,Alejandro Korn,0,5599
+ROCA,ROCA-weekday,ROCA-weekday-1309,Bosques,0,1309
+ROCA,ROCA-weekday,ROCA-weekday-3301,Ezeiza,0,3301
+ROCA,ROCA-weekday,ROCA-weekday-2311,Bosques,0,2311
+ROCA,ROCA-weekday,ROCA-weekday-715,Hospital San Juan de Dios,0,715
+ROCA,ROCA-weekday,ROCA-weekday-1313,Bosques,0,1313
+ROCA,ROCA-weekday,ROCA-weekday-4315,La Plata,0,4315
+ROCA,ROCA-weekday,ROCA-weekday-3305,Ezeiza,0,3305
+ROCA,ROCA-weekday,ROCA-weekday-5607,Alejandro Korn,0,5607
+ROCA,ROCA-weekday,ROCA-weekday-3309,Ezeiza,0,3309
+ROCA,ROCA-weekday,ROCA-weekday-4649,Cañuelas,0,4649
+ROCA,ROCA-weekday,ROCA-weekday-1435,Gutiérrez,0,1435
+ROCA,ROCA-weekday,ROCA-weekday-5611,Alejandro Korn,0,5611
+ROCA,ROCA-weekday,ROCA-weekday-1321,Bosques,0,1321
+ROCA,ROCA-weekday,ROCA-weekday-3313,Ezeiza,0,3313
+ROCA,ROCA-weekday,ROCA-weekday-4323,La Plata,0,4323
+ROCA,ROCA-weekday,ROCA-weekday-5615,Alejandro Korn,0,5615
+ROCA,ROCA-weekday,ROCA-weekday-3317,Ezeiza,0,3317
+ROCA,ROCA-weekday,ROCA-weekday-1325,Bosques,0,1325
+ROCA,ROCA-weekday,ROCA-weekday-2327,Bosques,0,2327
+ROCA,ROCA-weekday,ROCA-weekday-5619,Alejandro Korn,0,5619
+ROCA,ROCA-weekday,ROCA-weekday-3919,Llavallol,0,3919
+ROCA,ROCA-weekday,ROCA-weekday-4651,Cañuelas,0,4651
+ROCA,ROCA-weekday,ROCA-weekday-3321,Ezeiza,0,3321
+ROCA,ROCA-weekday,ROCA-weekday-4331,La Plata,0,4331
+ROCA,ROCA-weekday,ROCA-weekday-5623,Alejandro Korn,0,5623
+ROCA,ROCA-weekday,ROCA-weekday-3325,Ezeiza,0,3325
+ROCA,ROCA-weekday,ROCA-weekday-3827,Burzaco,0,3827
+ROCA,ROCA-weekday,ROCA-weekday-3937,Llavallol,0,3937
+ROCA,ROCA-weekday,ROCA-weekday-4339,Villa Elisa,0,4339
+ROCA,ROCA-weekday,ROCA-weekday-3329,Ezeiza,0,3329
+ROCA,ROCA-weekday,ROCA-weekday-717,Hospital San Juan de Dios,0,717
+ROCA,ROCA-weekday,ROCA-weekday-5631,Alejandro Korn,0,5631
+ROCA,ROCA-weekday,ROCA-weekday-4653,Cañuelas,0,4653
+ROCA,ROCA-weekday,ROCA-weekday-1341,Temperley,0,1341
+ROCA,ROCA-weekday,ROCA-weekday-3333,Ezeiza,0,3333
+ROCA,ROCA-weekday,ROCA-weekday-2343,Quilmes,0,2343
+ROCA,ROCA-weekday,ROCA-weekday-5635,Alejandro Korn,0,5635
+ROCA,ROCA-weekday,ROCA-weekday-3935,Llavallol,0,3935
+ROCA,ROCA-weekday,ROCA-weekday-3337,Ezeiza,0,3337
+ROCA,ROCA-weekday,ROCA-weekday-3839,Burzaco,0,3839
+ROCA,ROCA-weekday,ROCA-weekday-4347,Berazategui,0,4347
+ROCA,ROCA-weekday,ROCA-weekday-3341,Ezeiza,0,3341
+ROCA,ROCA-weekday,ROCA-weekday-3943,Llavallol,0,3943
+ROCA,ROCA-weekday,ROCA-weekday-4655,Cañuelas,0,4655
+ROCA,ROCA-weekday,ROCA-weekday-5643,Alejandro Korn,0,5643
+ROCA,ROCA-weekday,ROCA-weekday-3945,Llavallol,0,3945
+ROCA,ROCA-weekday,ROCA-weekday-5647,Alejandro Korn,0,5647
+ROCA,ROCA-weekday,ROCA-weekday-1357,Temperley,0,1357
+ROCA,ROCA-weekday,ROCA-weekday-3349,Ezeiza,0,3349
+ROCA,ROCA-weekday,ROCA-weekday-3751,Glew,0,3751
+ROCA,ROCA-weekday,ROCA-weekday-3961,Llavallol,0,3961
+ROCA,ROCA-weekday,ROCA-weekday-3953,Llavallol,0,3953
+ROCA,ROCA-weekday,ROCA-weekday-3965,Llavallol,0,3965
+ROCA,ROCA-weekday,ROCA-weekday-4657,Cañuelas,0,4657
+ROCA,ROCA-weekday,ROCA-weekday-3004,Plaza Constitución,1,3004
+ROCA,ROCA-weekday,ROCA-weekday-4602,Ezeiza,1,4602
+ROCA,ROCA-weekday,ROCA-weekday-3406,Plaza Constitución,1,3406
+ROCA,ROCA-weekday,ROCA-weekday-3008,Plaza Constitución,1,3008
+ROCA,ROCA-weekday,ROCA-weekday-5310,Plaza Constitución,1,5310
+ROCA,ROCA-weekday,ROCA-weekday-4044,Plaza Constitución,1,4044
+ROCA,ROCA-weekday,ROCA-weekday-4036,Plaza Constitución,1,4036
+ROCA,ROCA-weekday,ROCA-weekday-3014,Plaza Constitución,1,3014
+ROCA,ROCA-weekday,ROCA-weekday-5316,Plaza Constitución,1,5316
+ROCA,ROCA-weekday,ROCA-weekday-1030,Plaza Constitución,1,1030
+ROCA,ROCA-weekday,ROCA-weekday-4604,Ezeiza,1,4604
+ROCA,ROCA-weekday,ROCA-weekday-3812,Plaza Constitución,1,3812
+ROCA,ROCA-weekday,ROCA-weekday-4050,Plaza Constitución,1,4050
+ROCA,ROCA-weekday,ROCA-weekday-2048,Plaza Constitución,1,2048
+ROCA,ROCA-weekday,ROCA-weekday-4052,Plaza Constitución,1,4052
+ROCA,ROCA-weekday,ROCA-weekday-3022,Plaza Constitución,1,3022
+ROCA,ROCA-weekday,ROCA-weekday-1038,Plaza Constitución,1,1038
+ROCA,ROCA-weekday,ROCA-weekday-5324,Plaza Constitución,1,5324
+ROCA,ROCA-weekday,ROCA-weekday-3818,Plaza Constitución,1,3818
+ROCA,ROCA-weekday,ROCA-weekday-1042,Plaza Constitución,1,1042
+ROCA,ROCA-weekday,ROCA-weekday-3026,Plaza Constitución,1,3026
+ROCA,ROCA-weekday,ROCA-weekday-4606,Ezeiza,1,4606
+ROCA,ROCA-weekday,ROCA-weekday-1046,Plaza Constitución,1,1046
+ROCA,ROCA-weekday,ROCA-weekday-3428,Plaza Constitución,1,3428
+ROCA,ROCA-weekday,ROCA-weekday-5332,Plaza Constitución,1,5332
+ROCA,ROCA-weekday,ROCA-weekday-1406,Bosques,1,1406
+ROCA,ROCA-weekday,ROCA-weekday-3030,Plaza Constitución,1,3030
+ROCA,ROCA-weekday,ROCA-weekday-2056,Plaza Constitución,1,2056
+ROCA,ROCA-weekday,ROCA-weekday-4060,Plaza Constitución,1,4060
+ROCA,ROCA-weekday,ROCA-weekday-3928,Plaza Constitución,1,3928
+ROCA,ROCA-weekday,ROCA-weekday-1050,Plaza Constitución,1,1050
+ROCA,ROCA-weekday,ROCA-weekday-3034,Plaza Constitución,1,3034
+ROCA,ROCA-weekday,ROCA-weekday-5336,Plaza Constitución,1,5336
+ROCA,ROCA-weekday,ROCA-weekday-1054,Plaza Constitución,1,1054
+ROCA,ROCA-weekday,ROCA-weekday-502,Cañuelas,1,502
+ROCA,ROCA-weekday,ROCA-weekday-5340,Plaza Constitución,1,5340
+ROCA,ROCA-weekday,ROCA-weekday-3038,Plaza Constitución,1,3038
+ROCA,ROCA-weekday,ROCA-weekday-4608,Ezeiza,1,4608
+ROCA,ROCA-weekday,ROCA-weekday-1058,Plaza Constitución,1,1058
+ROCA,ROCA-weekday,ROCA-weekday-3042,Plaza Constitución,1,3042
+ROCA,ROCA-weekday,ROCA-weekday-4068,Plaza Constitución,1,4068
+ROCA,ROCA-weekday,ROCA-weekday-5344,Plaza Constitución,1,5344
+ROCA,ROCA-weekday,ROCA-weekday-2064,Plaza Constitución,1,2064
+ROCA,ROCA-weekday,ROCA-weekday-1062,Plaza Constitución,1,1062
+ROCA,ROCA-weekday,ROCA-weekday-5348,Plaza Constitución,1,5348
+ROCA,ROCA-weekday,ROCA-weekday-1066,Plaza Constitución,1,1066
+ROCA,ROCA-weekday,ROCA-weekday-3050,Plaza Constitución,1,3050
+ROCA,ROCA-weekday,ROCA-weekday-5352,Plaza Constitución,1,5352
+ROCA,ROCA-weekday,ROCA-weekday-1408,Bosques,1,1408
+ROCA,ROCA-weekday,ROCA-weekday-4076,Plaza Constitución,1,4076
+ROCA,ROCA-weekday,ROCA-weekday-4508,Temperley,1,4508
+ROCA,ROCA-weekday,ROCA-weekday-1070,Plaza Constitución,1,1070
+ROCA,ROCA-weekday,ROCA-weekday-5356,Plaza Constitución,1,5356
+ROCA,ROCA-weekday,ROCA-weekday-3054,Plaza Constitución,1,3054
+ROCA,ROCA-weekday,ROCA-weekday-2072,Plaza Constitución,1,2072
+ROCA,ROCA-weekday,ROCA-weekday-4612,Ezeiza,1,4612
+ROCA,ROCA-weekday,ROCA-weekday-1074,Plaza Constitución,1,1074
+ROCA,ROCA-weekday,ROCA-weekday-3058,Plaza Constitución,1,3058
+ROCA,ROCA-weekday,ROCA-weekday-5360,Plaza Constitución,1,5360
+ROCA,ROCA-weekday,ROCA-weekday-4084,Plaza Constitución,1,4084
+ROCA,ROCA-weekday,ROCA-weekday-1078,Plaza Constitución,1,1078
+ROCA,ROCA-weekday,ROCA-weekday-5364,Plaza Constitución,1,5364
+ROCA,ROCA-weekday,ROCA-weekday-3062,Plaza Constitución,1,3062
+ROCA,ROCA-weekday,ROCA-weekday-2080,Plaza Constitución,1,2080
+ROCA,ROCA-weekday,ROCA-weekday-1082,Plaza Constitución,1,1082
+ROCA,ROCA-weekday,ROCA-weekday-3066,Plaza Constitución,1,3066
+ROCA,ROCA-weekday,ROCA-weekday-5368,Plaza Constitución,1,5368
+ROCA,ROCA-weekday,ROCA-weekday-4092,Plaza Constitución,1,4092
+ROCA,ROCA-weekday,ROCA-weekday-1086,Plaza Constitución,1,1086
+ROCA,ROCA-weekday,ROCA-weekday-4614,Ezeiza,1,4614
+ROCA,ROCA-weekday,ROCA-weekday-5372,Plaza Constitución,1,5372
+ROCA,ROCA-weekday,ROCA-weekday-1410,Bosques,1,1410
+ROCA,ROCA-weekday,ROCA-weekday-3070,Plaza Constitución,1,3070
+ROCA,ROCA-weekday,ROCA-weekday-2088,Plaza Constitución,1,2088
+ROCA,ROCA-weekday,ROCA-weekday-1090,Plaza Constitución,1,1090
+ROCA,ROCA-weekday,ROCA-weekday-3074,Plaza Constitución,1,3074
+ROCA,ROCA-weekday,ROCA-weekday-5376,Plaza Constitución,1,5376
+ROCA,ROCA-weekday,ROCA-weekday-802,Alejandro Korn,1,802
+ROCA,ROCA-weekday,ROCA-weekday-4100,Plaza Constitución,1,4100
+ROCA,ROCA-weekday,ROCA-weekday-1094,Plaza Constitución,1,1094
+ROCA,ROCA-weekday,ROCA-weekday-5380,Plaza Constitución,1,5380
+ROCA,ROCA-weekday,ROCA-weekday-3078,Plaza Constitución,1,3078
+ROCA,ROCA-weekday,ROCA-weekday-702,La Plata,1,702
+ROCA,ROCA-weekday,ROCA-weekday-1098,Plaza Constitución,1,1098
+ROCA,ROCA-weekday,ROCA-weekday-3082,Plaza Constitución,1,3082
+ROCA,ROCA-weekday,ROCA-weekday-5384,Plaza Constitución,1,5384
+ROCA,ROCA-weekday,ROCA-weekday-4616,Ezeiza,1,4616
+ROCA,ROCA-weekday,ROCA-weekday-4108,Plaza Constitución,1,4108
+ROCA,ROCA-weekday,ROCA-weekday-1102,Plaza Constitución,1,1102
+ROCA,ROCA-weekday,ROCA-weekday-3086,Plaza Constitución,1,3086
+ROCA,ROCA-weekday,ROCA-weekday-5388,Plaza Constitución,1,5388
+ROCA,ROCA-weekday,ROCA-weekday-2104,Plaza Constitución,1,2104
+ROCA,ROCA-weekday,ROCA-weekday-1106,Plaza Constitución,1,1106
+ROCA,ROCA-weekday,ROCA-weekday-3090,Plaza Constitución,1,3090
+ROCA,ROCA-weekday,ROCA-weekday-5392,Plaza Constitución,1,5392
+ROCA,ROCA-weekday,ROCA-weekday-1412,Bosques,1,1412
+ROCA,ROCA-weekday,ROCA-weekday-4116,Plaza Constitución,1,4116
+ROCA,ROCA-weekday,ROCA-weekday-1110,Plaza Constitución,1,1110
+ROCA,ROCA-weekday,ROCA-weekday-5396,Plaza Constitución,1,5396
+ROCA,ROCA-weekday,ROCA-weekday-3094,Plaza Constitución,1,3094
+ROCA,ROCA-weekday,ROCA-weekday-2112,Plaza Constitución,1,2112
+ROCA,ROCA-weekday,ROCA-weekday-4618,Ezeiza,1,4618
+ROCA,ROCA-weekday,ROCA-weekday-3098,Plaza Constitución,1,3098
+ROCA,ROCA-weekday,ROCA-weekday-5400,Plaza Constitución,1,5400
+ROCA,ROCA-weekday,ROCA-weekday-1118,Plaza Constitución,1,1118
+ROCA,ROCA-weekday,ROCA-weekday-5404,Plaza Constitución,1,5404
+ROCA,ROCA-weekday,ROCA-weekday-3102,Plaza Constitución,1,3102
+ROCA,ROCA-weekday,ROCA-weekday-2120,Plaza Constitución,1,2120
+ROCA,ROCA-weekday,ROCA-weekday-1122,Plaza Constitución,1,1122
+ROCA,ROCA-weekday,ROCA-weekday-3106,Plaza Constitución,1,3106
+ROCA,ROCA-weekday,ROCA-weekday-5408,Plaza Constitución,1,5408
+ROCA,ROCA-weekday,ROCA-weekday-4132,Plaza Constitución,1,4132
+ROCA,ROCA-weekday,ROCA-weekday-1126,Plaza Constitución,1,1126
+ROCA,ROCA-weekday,ROCA-weekday-5412,Plaza Constitución,1,5412
+ROCA,ROCA-weekday,ROCA-weekday-1414,Bosques,1,1414
+ROCA,ROCA-weekday,ROCA-weekday-2128,Plaza Constitución,1,2128
+ROCA,ROCA-weekday,ROCA-weekday-4620,Ezeiza,1,4620
+ROCA,ROCA-weekday,ROCA-weekday-1130,Plaza Constitución,1,1130
+ROCA,ROCA-weekday,ROCA-weekday-3114,Plaza Constitución,1,3114
+ROCA,ROCA-weekday,ROCA-weekday-5416,Plaza Constitución,1,5416
+ROCA,ROCA-weekday,ROCA-weekday-704,La Plata,1,704
+ROCA,ROCA-weekday,ROCA-weekday-4140,Plaza Constitución,1,4140
+ROCA,ROCA-weekday,ROCA-weekday-1134,Plaza Constitución,1,1134
+ROCA,ROCA-weekday,ROCA-weekday-4512,Temperley,1,4512
+ROCA,ROCA-weekday,ROCA-weekday-5420,Plaza Constitución,1,5420
+ROCA,ROCA-weekday,ROCA-weekday-3118,Plaza Constitución,1,3118
+ROCA,ROCA-weekday,ROCA-weekday-2136,Plaza Constitución,1,2136
+ROCA,ROCA-weekday,ROCA-weekday-1138,Plaza Constitución,1,1138
+ROCA,ROCA-weekday,ROCA-weekday-5424,Plaza Constitución,1,5424
+ROCA,ROCA-weekday,ROCA-weekday-3122,Plaza Constitución,1,3122
+ROCA,ROCA-weekday,ROCA-weekday-4148,Plaza Constitución,1,4148
+ROCA,ROCA-weekday,ROCA-weekday-1142,Plaza Constitución,1,1142
+ROCA,ROCA-weekday,ROCA-weekday-3126,Plaza Constitución,1,3126
+ROCA,ROCA-weekday,ROCA-weekday-2144,Plaza Constitución,1,2144
+ROCA,ROCA-weekday,ROCA-weekday-4622,Ezeiza,1,4622
+ROCA,ROCA-weekday,ROCA-weekday-1146,Plaza Constitución,1,1146
+ROCA,ROCA-weekday,ROCA-weekday-5432,Plaza Constitución,1,5432
+ROCA,ROCA-weekday,ROCA-weekday-1416,Bosques,1,1416
+ROCA,ROCA-weekday,ROCA-weekday-3130,Plaza Constitución,1,3130
+ROCA,ROCA-weekday,ROCA-weekday-1150,Plaza Constitución,1,1150
+ROCA,ROCA-weekday,ROCA-weekday-4156,Plaza Constitución,1,4156
+ROCA,ROCA-weekday,ROCA-weekday-5436,Plaza Constitución,1,5436
+ROCA,ROCA-weekday,ROCA-weekday-3134,Plaza Constitución,1,3134
+ROCA,ROCA-weekday,ROCA-weekday-2152,Plaza Constitución,1,2152
+ROCA,ROCA-weekday,ROCA-weekday-1154,Plaza Constitución,1,1154
+ROCA,ROCA-weekday,ROCA-weekday-3138,Plaza Constitución,1,3138
+ROCA,ROCA-weekday,ROCA-weekday-3540,Plaza Constitución,1,3540
+ROCA,ROCA-weekday,ROCA-weekday-5444,Plaza Constitución,1,5444
+ROCA,ROCA-weekday,ROCA-weekday-3142,Plaza Constitución,1,3142
+ROCA,ROCA-weekday,ROCA-weekday-4624,Ezeiza,1,4624
+ROCA,ROCA-weekday,ROCA-weekday-2160,Plaza Constitución,1,2160
+ROCA,ROCA-weekday,ROCA-weekday-3146,Plaza Constitución,1,3146
+ROCA,ROCA-weekday,ROCA-weekday-1162,Plaza Constitución,1,1162
+ROCA,ROCA-weekday,ROCA-weekday-3548,Plaza Constitución,1,3548
+ROCA,ROCA-weekday,ROCA-weekday-5452,Plaza Constitución,1,5452
+ROCA,ROCA-weekday,ROCA-weekday-1418,Bosques,1,1418
+ROCA,ROCA-weekday,ROCA-weekday-3150,Plaza Constitución,1,3150
+ROCA,ROCA-weekday,ROCA-weekday-706,La Plata,1,706
+ROCA,ROCA-weekday,ROCA-weekday-4172,Plaza Constitución,1,4172
+ROCA,ROCA-weekday,ROCA-weekday-3154,Plaza Constitución,1,3154
+ROCA,ROCA-weekday,ROCA-weekday-3556,Plaza Constitución,1,3556
+ROCA,ROCA-weekday,ROCA-weekday-4626,Ezeiza,1,4626
+ROCA,ROCA-weekday,ROCA-weekday-5460,Plaza Constitución,1,5460
+ROCA,ROCA-weekday,ROCA-weekday-804,Alejandro Korn,1,804
+ROCA,ROCA-weekday,ROCA-weekday-3162,Plaza Constitución,1,3162
+ROCA,ROCA-weekday,ROCA-weekday-4180,Plaza Constitución,1,4180
+ROCA,ROCA-weekday,ROCA-weekday-1170,Plaza Constitución,1,1170
+ROCA,ROCA-weekday,ROCA-weekday-3958,Plaza Constitución,1,3958
+ROCA,ROCA-weekday,ROCA-weekday-2176,Plaza Constitución,1,2176
+ROCA,ROCA-weekday,ROCA-weekday-3564,Plaza Constitución,1,3564
+ROCA,ROCA-weekday,ROCA-weekday-5468,Plaza Constitución,1,5468
+ROCA,ROCA-weekday,ROCA-weekday-3166,Plaza Constitución,1,3166
+ROCA,ROCA-weekday,ROCA-weekday-1174,Plaza Constitución,1,1174
+ROCA,ROCA-weekday,ROCA-weekday-1420,Bosques,1,1420
+ROCA,ROCA-weekday,ROCA-weekday-3170,Plaza Constitución,1,3170
+ROCA,ROCA-weekday,ROCA-weekday-4628,Ezeiza,1,4628
+ROCA,ROCA-weekday,ROCA-weekday-4188,Plaza Constitución,1,4188
+ROCA,ROCA-weekday,ROCA-weekday-3572,Plaza Constitución,1,3572
+ROCA,ROCA-weekday,ROCA-weekday-5476,Plaza Constitución,1,5476
+ROCA,ROCA-weekday,ROCA-weekday-3174,Plaza Constitución,1,3174
+ROCA,ROCA-weekday,ROCA-weekday-2184,Plaza Constitución,1,2184
+ROCA,ROCA-weekday,ROCA-weekday-1182,Plaza Constitución,1,1182
+ROCA,ROCA-weekday,ROCA-weekday-3178,Plaza Constitución,1,3178
+ROCA,ROCA-weekday,ROCA-weekday-3580,Plaza Constitución,1,3580
+ROCA,ROCA-weekday,ROCA-weekday-5484,Plaza Constitución,1,5484
+ROCA,ROCA-weekday,ROCA-weekday-3182,Plaza Constitución,1,3182
+ROCA,ROCA-weekday,ROCA-weekday-4196,Plaza Constitución,1,4196
+ROCA,ROCA-weekday,ROCA-weekday-2192,Plaza Constitución,1,2192
+ROCA,ROCA-weekday,ROCA-weekday-4630,Ezeiza,1,4630
+ROCA,ROCA-weekday,ROCA-weekday-708,La Plata,1,708
+ROCA,ROCA-weekday,ROCA-weekday-3186,Plaza Constitución,1,3186
+ROCA,ROCA-weekday,ROCA-weekday-1186,Plaza Constitución,1,1186
+ROCA,ROCA-weekday,ROCA-weekday-4516,Temperley,1,4516
+ROCA,ROCA-weekday,ROCA-weekday-3588,Plaza Constitución,1,3588
+ROCA,ROCA-weekday,ROCA-weekday-5492,Plaza Constitución,1,5492
+ROCA,ROCA-weekday,ROCA-weekday-1422,Bosques,1,1422
+ROCA,ROCA-weekday,ROCA-weekday-3190,Plaza Constitución,1,3190
+ROCA,ROCA-weekday,ROCA-weekday-4204,Plaza Constitución,1,4204
+ROCA,ROCA-weekday,ROCA-weekday-2200,Plaza Constitución,1,2200
+ROCA,ROCA-weekday,ROCA-weekday-3194,Plaza Constitución,1,3194
+ROCA,ROCA-weekday,ROCA-weekday-1194,Plaza Constitución,1,1194
+ROCA,ROCA-weekday,ROCA-weekday-3596,Plaza Constitución,1,3596
+ROCA,ROCA-weekday,ROCA-weekday-5500,Plaza Constitución,1,5500
+ROCA,ROCA-weekday,ROCA-weekday-3198,Plaza Constitución,1,3198
+ROCA,ROCA-weekday,ROCA-weekday-4632,Ezeiza,1,4632
+ROCA,ROCA-weekday,ROCA-weekday-3202,Plaza Constitución,1,3202
+ROCA,ROCA-weekday,ROCA-weekday-4212,Plaza Constitución,1,4212
+ROCA,ROCA-weekday,ROCA-weekday-1198,Plaza Constitución,1,1198
+ROCA,ROCA-weekday,ROCA-weekday-3604,Plaza Constitución,1,3604
+ROCA,ROCA-weekday,ROCA-weekday-5508,Plaza Constitución,1,5508
+ROCA,ROCA-weekday,ROCA-weekday-1424,Bosques,1,1424
+ROCA,ROCA-weekday,ROCA-weekday-3210,Plaza Constitución,1,3210
+ROCA,ROCA-weekday,ROCA-weekday-4208,Plaza Constitución,1,4208
+ROCA,ROCA-weekday,ROCA-weekday-3906,Plaza Constitución,1,3906
+ROCA,ROCA-weekday,ROCA-weekday-4220,Plaza Constitución,1,4220
+ROCA,ROCA-weekday,ROCA-weekday-1206,Plaza Constitución,1,1206
+ROCA,ROCA-weekday,ROCA-weekday-3612,Plaza Constitución,1,3612
+ROCA,ROCA-weekday,ROCA-weekday-5516,Plaza Constitución,1,5516
+ROCA,ROCA-weekday,ROCA-weekday-3214,Plaza Constitución,1,3214
+ROCA,ROCA-weekday,ROCA-weekday-4634,Ezeiza,1,4634
+ROCA,ROCA-weekday,ROCA-weekday-2216,Plaza Constitución,1,2216
+ROCA,ROCA-weekday,ROCA-weekday-1210,Plaza Constitución,1,1210
+ROCA,ROCA-weekday,ROCA-weekday-3218,Plaza Constitución,1,3218
+ROCA,ROCA-weekday,ROCA-weekday-710,La Plata,1,710
+ROCA,ROCA-weekday,ROCA-weekday-3620,Plaza Constitución,1,3620
+ROCA,ROCA-weekday,ROCA-weekday-5524,Plaza Constitución,1,5524
+ROCA,ROCA-weekday,ROCA-weekday-3222,Plaza Constitución,1,3222
+ROCA,ROCA-weekday,ROCA-weekday-4228,Plaza Constitución,1,4228
+ROCA,ROCA-weekday,ROCA-weekday-2224,Plaza Constitución,1,2224
+ROCA,ROCA-weekday,ROCA-weekday-4636,Ezeiza,1,4636
+ROCA,ROCA-weekday,ROCA-weekday-1218,Plaza Constitución,1,1218
+ROCA,ROCA-weekday,ROCA-weekday-5532,Plaza Constitución,1,5532
+ROCA,ROCA-weekday,ROCA-weekday-3628,Plaza Constitución,1,3628
+ROCA,ROCA-weekday,ROCA-weekday-1426,Bosques,1,1426
+ROCA,ROCA-weekday,ROCA-weekday-3230,Plaza Constitución,1,3230
+ROCA,ROCA-weekday,ROCA-weekday-3926,Plaza Constitución,1,3926
+ROCA,ROCA-weekday,ROCA-weekday-3234,Plaza Constitución,1,3234
+ROCA,ROCA-weekday,ROCA-weekday-4236,Plaza Constitución,1,4236
+ROCA,ROCA-weekday,ROCA-weekday-2232,Plaza Constitución,1,2232
+ROCA,ROCA-weekday,ROCA-weekday-3636,Plaza Constitución,1,3636
+ROCA,ROCA-weekday,ROCA-weekday-5540,Plaza Constitución,1,5540
+ROCA,ROCA-weekday,ROCA-weekday-3238,Plaza Constitución,1,3238
+ROCA,ROCA-weekday,ROCA-weekday-1226,Plaza Constitución,1,1226
+ROCA,ROCA-weekday,ROCA-weekday-3242,Plaza Constitución,1,3242
+ROCA,ROCA-weekday,ROCA-weekday-4638,Ezeiza,1,4638
+ROCA,ROCA-weekday,ROCA-weekday-806,Alejandro Korn,1,806
+ROCA,ROCA-weekday,ROCA-weekday-4244,Plaza Constitución,1,4244
+ROCA,ROCA-weekday,ROCA-weekday-1230,Plaza Constitución,1,1230
+ROCA,ROCA-weekday,ROCA-weekday-3644,Plaza Constitución,1,3644
+ROCA,ROCA-weekday,ROCA-weekday-5548,Plaza Constitución,1,5548
+ROCA,ROCA-weekday,ROCA-weekday-3246,Plaza Constitución,1,3246
+ROCA,ROCA-weekday,ROCA-weekday-2240,Plaza Constitución,1,2240
+ROCA,ROCA-weekday,ROCA-weekday-1234,Plaza Constitución,1,1234
+ROCA,ROCA-weekday,ROCA-weekday-3250,Plaza Constitución,1,3250
+ROCA,ROCA-weekday,ROCA-weekday-5552,Plaza Constitución,1,5552
+ROCA,ROCA-weekday,ROCA-weekday-1428,Bosques,1,1428
+ROCA,ROCA-weekday,ROCA-weekday-4520,Temperley,1,4520
+ROCA,ROCA-weekday,ROCA-weekday-4252,Plaza Constitución,1,4252
+ROCA,ROCA-weekday,ROCA-weekday-1238,Plaza Constitución,1,1238
+ROCA,ROCA-weekday,ROCA-weekday-5556,Plaza Constitución,1,5556
+ROCA,ROCA-weekday,ROCA-weekday-3254,Plaza Constitución,1,3254
+ROCA,ROCA-weekday,ROCA-weekday-2248,Plaza Constitución,1,2248
+ROCA,ROCA-weekday,ROCA-weekday-712,La Plata,1,712
+ROCA,ROCA-weekday,ROCA-weekday-4640,Ezeiza,1,4640
+ROCA,ROCA-weekday,ROCA-weekday-1242,Plaza Constitución,1,1242
+ROCA,ROCA-weekday,ROCA-weekday-3258,Plaza Constitución,1,3258
+ROCA,ROCA-weekday,ROCA-weekday-5560,Plaza Constitución,1,5560
+ROCA,ROCA-weekday,ROCA-weekday-4260,Plaza Constitución,1,4260
+ROCA,ROCA-weekday,ROCA-weekday-1246,Plaza Constitución,1,1246
+ROCA,ROCA-weekday,ROCA-weekday-5564,Plaza Constitución,1,5564
+ROCA,ROCA-weekday,ROCA-weekday-1250,Plaza Constitución,1,1250
+ROCA,ROCA-weekday,ROCA-weekday-3266,Plaza Constitución,1,3266
+ROCA,ROCA-weekday,ROCA-weekday-5568,Plaza Constitución,1,5568
+ROCA,ROCA-weekday,ROCA-weekday-4268,Plaza Constitución,1,4268
+ROCA,ROCA-weekday,ROCA-weekday-1254,Plaza Constitución,1,1254
+ROCA,ROCA-weekday,ROCA-weekday-5572,Plaza Constitución,1,5572
+ROCA,ROCA-weekday,ROCA-weekday-1430,Bosques,1,1430
+ROCA,ROCA-weekday,ROCA-weekday-3270,Plaza Constitución,1,3270
+ROCA,ROCA-weekday,ROCA-weekday-4642,Ezeiza,1,4642
+ROCA,ROCA-weekday,ROCA-weekday-2264,Plaza Constitución,1,2264
+ROCA,ROCA-weekday,ROCA-weekday-1258,Plaza Constitución,1,1258
+ROCA,ROCA-weekday,ROCA-weekday-3274,Plaza Constitución,1,3274
+ROCA,ROCA-weekday,ROCA-weekday-5576,Plaza Constitución,1,5576
+ROCA,ROCA-weekday,ROCA-weekday-4276,Plaza Constitución,1,4276
+ROCA,ROCA-weekday,ROCA-weekday-1262,Plaza Constitución,1,1262
+ROCA,ROCA-weekday,ROCA-weekday-5580,Plaza Constitución,1,5580
+ROCA,ROCA-weekday,ROCA-weekday-3278,Plaza Constitución,1,3278
+ROCA,ROCA-weekday,ROCA-weekday-2272,Plaza Constitución,1,2272
+ROCA,ROCA-weekday,ROCA-weekday-1266,Plaza Constitución,1,1266
+ROCA,ROCA-weekday,ROCA-weekday-3282,Plaza Constitución,1,3282
+ROCA,ROCA-weekday,ROCA-weekday-5584,Plaza Constitución,1,5584
+ROCA,ROCA-weekday,ROCA-weekday-4644,Ezeiza,1,4644
+ROCA,ROCA-weekday,ROCA-weekday-1270,Plaza Constitución,1,1270
+ROCA,ROCA-weekday,ROCA-weekday-5588,Plaza Constitución,1,5588
+ROCA,ROCA-weekday,ROCA-weekday-3286,Plaza Constitución,1,3286
+ROCA,ROCA-weekday,ROCA-weekday-2280,Plaza Constitución,1,2280
+ROCA,ROCA-weekday,ROCA-weekday-1274,Plaza Constitución,1,1274
+ROCA,ROCA-weekday,ROCA-weekday-3290,Plaza Constitución,1,3290
+ROCA,ROCA-weekday,ROCA-weekday-5592,Plaza Constitución,1,5592
+ROCA,ROCA-weekday,ROCA-weekday-1432,Bosques,1,1432
+ROCA,ROCA-weekday,ROCA-weekday-4292,Plaza Constitución,1,4292
+ROCA,ROCA-weekday,ROCA-weekday-714,La Plata,1,714
+ROCA,ROCA-weekday,ROCA-weekday-1278,Plaza Constitución,1,1278
+ROCA,ROCA-weekday,ROCA-weekday-5596,Plaza Constitución,1,5596
+ROCA,ROCA-weekday,ROCA-weekday-3294,Plaza Constitución,1,3294
+ROCA,ROCA-weekday,ROCA-weekday-2288,Plaza Constitución,1,2288
+ROCA,ROCA-weekday,ROCA-weekday-3298,Plaza Constitución,1,3298
+ROCA,ROCA-weekday,ROCA-weekday-5600,Plaza Constitución,1,5600
+ROCA,ROCA-weekday,ROCA-weekday-4646,Ezeiza,1,4646
+ROCA,ROCA-weekday,ROCA-weekday-4300,Plaza Constitución,1,4300
+ROCA,ROCA-weekday,ROCA-weekday-1286,Plaza Constitución,1,1286
+ROCA,ROCA-weekday,ROCA-weekday-5604,Plaza Constitución,1,5604
+ROCA,ROCA-weekday,ROCA-weekday-1290,Plaza Constitución,1,1290
+ROCA,ROCA-weekday,ROCA-weekday-3306,Plaza Constitución,1,3306
+ROCA,ROCA-weekday,ROCA-weekday-4308,Plaza Constitución,1,4308
+ROCA,ROCA-weekday,ROCA-weekday-3310,Plaza Constitución,1,3310
+ROCA,ROCA-weekday,ROCA-weekday-5612,Plaza Constitución,1,5612
+ROCA,ROCA-weekday,ROCA-weekday-1294,Plaza Constitución,1,1294
+ROCA,ROCA-weekday,ROCA-weekday-1434,Bosques,1,1434
+ROCA,ROCA-weekday,ROCA-weekday-2304,Plaza Constitución,1,2304
+ROCA,ROCA-weekday,ROCA-weekday-4648,Ezeiza,1,4648
+ROCA,ROCA-weekday,ROCA-weekday-1298,Plaza Constitución,1,1298
+ROCA,ROCA-weekday,ROCA-weekday-3314,Plaza Constitución,1,3314
+ROCA,ROCA-weekday,ROCA-weekday-5616,Plaza Constitución,1,5616
+ROCA,ROCA-weekday,ROCA-weekday-4316,Plaza Constitución,1,4316
+ROCA,ROCA-weekday,ROCA-weekday-1302,Plaza Constitución,1,1302
+ROCA,ROCA-weekday,ROCA-weekday-4524,Temperley,1,4524
+ROCA,ROCA-weekday,ROCA-weekday-2312,Plaza Constitución,1,2312
+ROCA,ROCA-weekday,ROCA-weekday-3318,Plaza Constitución,1,3318
+ROCA,ROCA-weekday,ROCA-weekday-5620,Plaza Constitución,1,5620
+ROCA,ROCA-weekday,ROCA-weekday-1306,Plaza Constitución,1,1306
+ROCA,ROCA-weekday,ROCA-weekday-3322,Plaza Constitución,1,3322
+ROCA,ROCA-weekday,ROCA-weekday-5624,Plaza Constitución,1,5624
+ROCA,ROCA-weekday,ROCA-weekday-1310,Plaza Constitución,1,1310
+ROCA,ROCA-weekday,ROCA-weekday-4650,Ezeiza,1,4650
+ROCA,ROCA-weekday,ROCA-weekday-2320,Plaza Constitución,1,2320
+ROCA,ROCA-weekday,ROCA-weekday-716,La Plata,1,716
+ROCA,ROCA-weekday,ROCA-weekday-1314,Plaza Constitución,1,1314
+ROCA,ROCA-weekday,ROCA-weekday-3326,Plaza Constitución,1,3326
+ROCA,ROCA-weekday,ROCA-weekday-808,Alejandro Korn,1,808
+ROCA,ROCA-weekday,ROCA-weekday-5628,Plaza Constitución,1,5628
+ROCA,ROCA-weekday,ROCA-weekday-1436,Bosques,1,1436
+ROCA,ROCA-weekday,ROCA-weekday-508,Cañuelas,1,508
+ROCA,ROCA-weekday,ROCA-weekday-1318,Plaza Constitución,1,1318
+ROCA,ROCA-weekday,ROCA-weekday-4332,Plaza Constitución,1,4332
+ROCA,ROCA-weekday,ROCA-weekday-3330,Plaza Constitución,1,3330
+ROCA,ROCA-weekday,ROCA-weekday-5632,Plaza Constitución,1,5632
+ROCA,ROCA-weekday,ROCA-weekday-3334,Plaza Constitución,1,3334
+ROCA,ROCA-weekday,ROCA-weekday-5636,Plaza Constitución,1,5636
+ROCA,ROCA-weekday,ROCA-weekday-4652,Ezeiza,1,4652
+ROCA,ROCA-weekday,ROCA-weekday-1326,Plaza Constitución,1,1326
+ROCA,ROCA-weekday,ROCA-weekday-3338,Plaza Constitución,1,3338
+ROCA,ROCA-weekday,ROCA-weekday-5640,Plaza Constitución,1,5640
+ROCA,ROCA-weekday,ROCA-weekday-2336,Plaza Constitución,1,2336
+ROCA,ROCA-weekday,ROCA-weekday-1330,Plaza Constitución,1,1330
+ROCA,ROCA-weekday,ROCA-weekday-3342,Plaza Constitución,1,3342
+ROCA,ROCA-weekday,ROCA-weekday-5644,Plaza Constitución,1,5644
+ROCA,ROCA-weekday,ROCA-weekday-4348,Plaza Constitución,1,4348
+ROCA,ROCA-weekday,ROCA-weekday-4692,Temperley,1,4692
+ROCA,ROCA-weekday,ROCA-weekday-5648,Plaza Constitución,1,5648
+ROCA,ROCA-weekday,ROCA-weekday-3346,Plaza Constitución,1,3346
+ROCA,ROCA-weekday,ROCA-weekday-1334,Plaza Constitución,1,1334
+ROCA,ROCA-weekday,ROCA-weekday-3350,Plaza Constitución,1,3350
+ROCA,ROCA-weekday,ROCA-weekday-718,La Plata,1,718
+ROCA,ROCA-weekday,ROCA-weekday-5652,Plaza Constitución,1,5652
+ROCA,ROCA-weekday,ROCA-weekday-2344,Plaza Constitución,1,2344
+ROCA,ROCA-weekday,ROCA-weekday-3354,Plaza Constitución,1,3354
+ROCA,ROCA-weekday,ROCA-weekday-4656,Ezeiza,1,4656
+ROCA,ROCA-weekday,ROCA-weekday-4356,Plaza Constitución,1,4356
+ROCA,ROCA-weekday,ROCA-weekday-3358,Plaza Constitución,1,3358
+ROCA,ROCA-weekday,ROCA-weekday-5660,Plaza Constitución,1,5660
+ROCA,ROCA-weekday,ROCA-weekday-4694,Temperley,1,4694
+ROCA,ROCA-saturday,ROCA-saturday-4693,Cañuelas,0,4693
+ROCA,ROCA-saturday,ROCA-saturday-5317,Alejandro Korn,0,5317
+ROCA,ROCA-saturday,ROCA-saturday-4603,Cañuelas,0,4603
+ROCA,ROCA-saturday,ROCA-saturday-3019,Ezeiza,0,3019
+ROCA,ROCA-saturday,ROCA-saturday-5321,Alejandro Korn,0,5321
+ROCA,ROCA-saturday,ROCA-saturday-3023,Ezeiza,0,3023
+ROCA,ROCA-saturday,ROCA-saturday-4005,La Plata,0,4005
+ROCA,ROCA-saturday,ROCA-saturday-5325,Alejandro Korn,0,5325
+ROCA,ROCA-saturday,ROCA-saturday-3027,Ezeiza,0,3027
+ROCA,ROCA-saturday,ROCA-saturday-4605,Cañuelas,0,4605
+ROCA,ROCA-saturday,ROCA-saturday-5329,Alejandro Korn,0,5329
+ROCA,ROCA-saturday,ROCA-saturday-3031,Ezeiza,0,3031
+ROCA,ROCA-saturday,ROCA-saturday-4013,La Plata,0,4013
+ROCA,ROCA-saturday,ROCA-saturday-5333,Alejandro Korn,0,5333
+ROCA,ROCA-saturday,ROCA-saturday-3035,Ezeiza,0,3035
+ROCA,ROCA-saturday,ROCA-saturday-1015,Bosques,0,1015
+ROCA,ROCA-saturday,ROCA-saturday-2017,Bosques,0,2017
+ROCA,ROCA-saturday,ROCA-saturday-5337,Alejandro Korn,0,5337
+ROCA,ROCA-saturday,ROCA-saturday-4607,Cañuelas,0,4607
+ROCA,ROCA-saturday,ROCA-saturday-4697,Cañuelas,0,4697
+ROCA,ROCA-saturday,ROCA-saturday-3039,Ezeiza,0,3039
+ROCA,ROCA-saturday,ROCA-saturday-801,Chascomús,0,801
+ROCA,ROCA-saturday,ROCA-saturday-1019,Bosques,0,1019
+ROCA,ROCA-saturday,ROCA-saturday-4509,Haedo,0,4509
+ROCA,ROCA-saturday,ROCA-saturday-4021,La Plata,0,4021
+ROCA,ROCA-saturday,ROCA-saturday-5341,Alejandro Korn,0,5341
+ROCA,ROCA-saturday,ROCA-saturday-3043,Ezeiza,0,3043
+ROCA,ROCA-saturday,ROCA-saturday-1023,Bosques,0,1023
+ROCA,ROCA-saturday,ROCA-saturday-2025,Bosques,0,2025
+ROCA,ROCA-saturday,ROCA-saturday-5345,Alejandro Korn,0,5345
+ROCA,ROCA-saturday,ROCA-saturday-3047,Ezeiza,0,3047
+ROCA,ROCA-saturday,ROCA-saturday-1027,Bosques,0,1027
+ROCA,ROCA-saturday,ROCA-saturday-4029,La Plata,0,4029
+ROCA,ROCA-saturday,ROCA-saturday-5349,Alejandro Korn,0,5349
+ROCA,ROCA-saturday,ROCA-saturday-4609,Cañuelas,0,4609
+ROCA,ROCA-saturday,ROCA-saturday-3051,Ezeiza,0,3051
+ROCA,ROCA-saturday,ROCA-saturday-1031,Bosques,0,1031
+ROCA,ROCA-saturday,ROCA-saturday-1409,Gutiérrez,0,1409
+ROCA,ROCA-saturday,ROCA-saturday-2033,Bosques,0,2033
+ROCA,ROCA-saturday,ROCA-saturday-5353,Alejandro Korn,0,5353
+ROCA,ROCA-saturday,ROCA-saturday-3055,Ezeiza,0,3055
+ROCA,ROCA-saturday,ROCA-saturday-1035,Bosques,0,1035
+ROCA,ROCA-saturday,ROCA-saturday-701,Hospital San Juan de Dios,0,701
+ROCA,ROCA-saturday,ROCA-saturday-4037,La Plata,0,4037
+ROCA,ROCA-saturday,ROCA-saturday-5357,Alejandro Korn,0,5357
+ROCA,ROCA-saturday,ROCA-saturday-3059,Ezeiza,0,3059
+ROCA,ROCA-saturday,ROCA-saturday-1039,Bosques,0,1039
+ROCA,ROCA-saturday,ROCA-saturday-2041,Bosques,0,2041
+ROCA,ROCA-saturday,ROCA-saturday-4611,Cañuelas,0,4611
+ROCA,ROCA-saturday,ROCA-saturday-5361,Alejandro Korn,0,5361
+ROCA,ROCA-saturday,ROCA-saturday-3063,Ezeiza,0,3063
+ROCA,ROCA-saturday,ROCA-saturday-1043,Bosques,0,1043
+ROCA,ROCA-saturday,ROCA-saturday-1411,Gutiérrez,0,1411
+ROCA,ROCA-saturday,ROCA-saturday-4045,La Plata,0,4045
+ROCA,ROCA-saturday,ROCA-saturday-5365,Alejandro Korn,0,5365
+ROCA,ROCA-saturday,ROCA-saturday-3067,Ezeiza,0,3067
+ROCA,ROCA-saturday,ROCA-saturday-1047,Bosques,0,1047
+ROCA,ROCA-saturday,ROCA-saturday-2049,Bosques,0,2049
+ROCA,ROCA-saturday,ROCA-saturday-5369,Alejandro Korn,0,5369
+ROCA,ROCA-saturday,ROCA-saturday-3071,Ezeiza,0,3071
+ROCA,ROCA-saturday,ROCA-saturday-1051,Bosques,0,1051
+ROCA,ROCA-saturday,ROCA-saturday-4613,Cañuelas,0,4613
+ROCA,ROCA-saturday,ROCA-saturday-4053,La Plata,0,4053
+ROCA,ROCA-saturday,ROCA-saturday-5373,Alejandro Korn,0,5373
+ROCA,ROCA-saturday,ROCA-saturday-3075,Ezeiza,0,3075
+ROCA,ROCA-saturday,ROCA-saturday-1055,Bosques,0,1055
+ROCA,ROCA-saturday,ROCA-saturday-1413,Gutiérrez,0,1413
+ROCA,ROCA-saturday,ROCA-saturday-2057,Bosques,0,2057
+ROCA,ROCA-saturday,ROCA-saturday-5377,Alejandro Korn,0,5377
+ROCA,ROCA-saturday,ROCA-saturday-3079,Ezeiza,0,3079
+ROCA,ROCA-saturday,ROCA-saturday-4513,Haedo,0,4513
+ROCA,ROCA-saturday,ROCA-saturday-1059,Bosques,0,1059
+ROCA,ROCA-saturday,ROCA-saturday-703,Hospital San Juan de Dios,0,703
+ROCA,ROCA-saturday,ROCA-saturday-4061,La Plata,0,4061
+ROCA,ROCA-saturday,ROCA-saturday-5381,Alejandro Korn,0,5381
+ROCA,ROCA-saturday,ROCA-saturday-3083,Ezeiza,0,3083
+ROCA,ROCA-saturday,ROCA-saturday-1063,Bosques,0,1063
+ROCA,ROCA-saturday,ROCA-saturday-4615,Cañuelas,0,4615
+ROCA,ROCA-saturday,ROCA-saturday-2065,Bosques,0,2065
+ROCA,ROCA-saturday,ROCA-saturday-5385,Alejandro Korn,0,5385
+ROCA,ROCA-saturday,ROCA-saturday-3087,Ezeiza,0,3087
+ROCA,ROCA-saturday,ROCA-saturday-803,Chascomús,0,803
+ROCA,ROCA-saturday,ROCA-saturday-1067,Bosques,0,1067
+ROCA,ROCA-saturday,ROCA-saturday-1415,Gutiérrez,0,1415
+ROCA,ROCA-saturday,ROCA-saturday-4069,La Plata,0,4069
+ROCA,ROCA-saturday,ROCA-saturday-5389,Alejandro Korn,0,5389
+ROCA,ROCA-saturday,ROCA-saturday-3091,Ezeiza,0,3091
+ROCA,ROCA-saturday,ROCA-saturday-1071,Bosques,0,1071
+ROCA,ROCA-saturday,ROCA-saturday-2073,Bosques,0,2073
+ROCA,ROCA-saturday,ROCA-saturday-5393,Alejandro Korn,0,5393
+ROCA,ROCA-saturday,ROCA-saturday-503,Monte,0,503
+ROCA,ROCA-saturday,ROCA-saturday-4617,Cañuelas,0,4617
+ROCA,ROCA-saturday,ROCA-saturday-3905,Llavallol,0,3905
+ROCA,ROCA-saturday,ROCA-saturday-4077,La Plata,0,4077
+ROCA,ROCA-saturday,ROCA-saturday-5397,Alejandro Korn,0,5397
+ROCA,ROCA-saturday,ROCA-saturday-3099,Ezeiza,0,3099
+ROCA,ROCA-saturday,ROCA-saturday-1079,Bosques,0,1079
+ROCA,ROCA-saturday,ROCA-saturday-1417,Gutiérrez,0,1417
+ROCA,ROCA-saturday,ROCA-saturday-2081,Bosques,0,2081
+ROCA,ROCA-saturday,ROCA-saturday-5401,Alejandro Korn,0,5401
+ROCA,ROCA-saturday,ROCA-saturday-3103,Ezeiza,0,3103
+ROCA,ROCA-saturday,ROCA-saturday-1083,Bosques,0,1083
+ROCA,ROCA-saturday,ROCA-saturday-705,Hospital San Juan de Dios,0,705
+ROCA,ROCA-saturday,ROCA-saturday-4085,La Plata,0,4085
+ROCA,ROCA-saturday,ROCA-saturday-5405,Alejandro Korn,0,5405
+ROCA,ROCA-saturday,ROCA-saturday-4619,Cañuelas,0,4619
+ROCA,ROCA-saturday,ROCA-saturday-3107,Ezeiza,0,3107
+ROCA,ROCA-saturday,ROCA-saturday-1087,Bosques,0,1087
+ROCA,ROCA-saturday,ROCA-saturday-2089,Bosques,0,2089
+ROCA,ROCA-saturday,ROCA-saturday-5409,Alejandro Korn,0,5409
+ROCA,ROCA-saturday,ROCA-saturday-3111,Ezeiza,0,3111
+ROCA,ROCA-saturday,ROCA-saturday-1419,Gutiérrez,0,1419
+ROCA,ROCA-saturday,ROCA-saturday-4093,La Plata,0,4093
+ROCA,ROCA-saturday,ROCA-saturday-5413,Alejandro Korn,0,5413
+ROCA,ROCA-saturday,ROCA-saturday-3115,Ezeiza,0,3115
+ROCA,ROCA-saturday,ROCA-saturday-1095,Bosques,0,1095
+ROCA,ROCA-saturday,ROCA-saturday-2097,Bosques,0,2097
+ROCA,ROCA-saturday,ROCA-saturday-4621,Cañuelas,0,4621
+ROCA,ROCA-saturday,ROCA-saturday-5417,Alejandro Korn,0,5417
+ROCA,ROCA-saturday,ROCA-saturday-3119,Ezeiza,0,3119
+ROCA,ROCA-saturday,ROCA-saturday-4517,Haedo,0,4517
+ROCA,ROCA-saturday,ROCA-saturday-1099,Bosques,0,1099
+ROCA,ROCA-saturday,ROCA-saturday-4101,La Plata,0,4101
+ROCA,ROCA-saturday,ROCA-saturday-5421,Alejandro Korn,0,5421
+ROCA,ROCA-saturday,ROCA-saturday-3123,Ezeiza,0,3123
+ROCA,ROCA-saturday,ROCA-saturday-1103,Bosques,0,1103
+ROCA,ROCA-saturday,ROCA-saturday-2105,Bosques,0,2105
+ROCA,ROCA-saturday,ROCA-saturday-5425,Alejandro Korn,0,5425
+ROCA,ROCA-saturday,ROCA-saturday-1421,Gutiérrez,0,1421
+ROCA,ROCA-saturday,ROCA-saturday-3127,Ezeiza,0,3127
+ROCA,ROCA-saturday,ROCA-saturday-1107,Bosques,0,1107
+ROCA,ROCA-saturday,ROCA-saturday-4623,Cañuelas,0,4623
+ROCA,ROCA-saturday,ROCA-saturday-707,Hospital San Juan de Dios,0,707
+ROCA,ROCA-saturday,ROCA-saturday-4109,La Plata,0,4109
+ROCA,ROCA-saturday,ROCA-saturday-5429,Alejandro Korn,0,5429
+ROCA,ROCA-saturday,ROCA-saturday-3931,Llavallol,0,3931
+ROCA,ROCA-saturday,ROCA-saturday-4113,Berazategui,0,4113
+ROCA,ROCA-saturday,ROCA-saturday-5433,Alejandro Korn,0,5433
+ROCA,ROCA-saturday,ROCA-saturday-3135,Ezeiza,0,3135
+ROCA,ROCA-saturday,ROCA-saturday-1115,Bosques,0,1115
+ROCA,ROCA-saturday,ROCA-saturday-805,Chascomús,0,805
+ROCA,ROCA-saturday,ROCA-saturday-4117,La Plata,0,4117
+ROCA,ROCA-saturday,ROCA-saturday-5437,Alejandro Korn,0,5437
+ROCA,ROCA-saturday,ROCA-saturday-1423,Gutiérrez,0,1423
+ROCA,ROCA-saturday,ROCA-saturday-3139,Ezeiza,0,3139
+ROCA,ROCA-saturday,ROCA-saturday-1119,Bosques,0,1119
+ROCA,ROCA-saturday,ROCA-saturday-4625,Cañuelas,0,4625
+ROCA,ROCA-saturday,ROCA-saturday-2121,Bosques,0,2121
+ROCA,ROCA-saturday,ROCA-saturday-5441,Alejandro Korn,0,5441
+ROCA,ROCA-saturday,ROCA-saturday-3143,Ezeiza,0,3143
+ROCA,ROCA-saturday,ROCA-saturday-1123,Bosques,0,1123
+ROCA,ROCA-saturday,ROCA-saturday-4125,La Plata,0,4125
+ROCA,ROCA-saturday,ROCA-saturday-5445,Alejandro Korn,0,5445
+ROCA,ROCA-saturday,ROCA-saturday-3147,Ezeiza,0,3147
+ROCA,ROCA-saturday,ROCA-saturday-1127,Bosques,0,1127
+ROCA,ROCA-saturday,ROCA-saturday-2129,Bosques,0,2129
+ROCA,ROCA-saturday,ROCA-saturday-5449,Alejandro Korn,0,5449
+ROCA,ROCA-saturday,ROCA-saturday-1425,Gutiérrez,0,1425
+ROCA,ROCA-saturday,ROCA-saturday-4627,Cañuelas,0,4627
+ROCA,ROCA-saturday,ROCA-saturday-3151,Ezeiza,0,3151
+ROCA,ROCA-saturday,ROCA-saturday-1131,Bosques,0,1131
+ROCA,ROCA-saturday,ROCA-saturday-709,Hospital San Juan de Dios,0,709
+ROCA,ROCA-saturday,ROCA-saturday-4133,La Plata,0,4133
+ROCA,ROCA-saturday,ROCA-saturday-5453,Alejandro Korn,0,5453
+ROCA,ROCA-saturday,ROCA-saturday-3155,Ezeiza,0,3155
+ROCA,ROCA-saturday,ROCA-saturday-1135,Bosques,0,1135
+ROCA,ROCA-saturday,ROCA-saturday-2137,Bosques,0,2137
+ROCA,ROCA-saturday,ROCA-saturday-5457,Alejandro Korn,0,5457
+ROCA,ROCA-saturday,ROCA-saturday-3159,Ezeiza,0,3159
+ROCA,ROCA-saturday,ROCA-saturday-4521,Haedo,0,4521
+ROCA,ROCA-saturday,ROCA-saturday-1139,Bosques,0,1139
+ROCA,ROCA-saturday,ROCA-saturday-4141,La Plata,0,4141
+ROCA,ROCA-saturday,ROCA-saturday-5461,Alejandro Korn,0,5461
+ROCA,ROCA-saturday,ROCA-saturday-1427,Gutiérrez,0,1427
+ROCA,ROCA-saturday,ROCA-saturday-4629,Cañuelas,0,4629
+ROCA,ROCA-saturday,ROCA-saturday-3163,Ezeiza,0,3163
+ROCA,ROCA-saturday,ROCA-saturday-1143,Bosques,0,1143
+ROCA,ROCA-saturday,ROCA-saturday-2145,Bosques,0,2145
+ROCA,ROCA-saturday,ROCA-saturday-5465,Alejandro Korn,0,5465
+ROCA,ROCA-saturday,ROCA-saturday-3167,Ezeiza,0,3167
+ROCA,ROCA-saturday,ROCA-saturday-1147,Bosques,0,1147
+ROCA,ROCA-saturday,ROCA-saturday-4149,La Plata,0,4149
+ROCA,ROCA-saturday,ROCA-saturday-5469,Alejandro Korn,0,5469
+ROCA,ROCA-saturday,ROCA-saturday-3171,Ezeiza,0,3171
+ROCA,ROCA-saturday,ROCA-saturday-1151,Bosques,0,1151
+ROCA,ROCA-saturday,ROCA-saturday-2153,Bosques,0,2153
+ROCA,ROCA-saturday,ROCA-saturday-4631,Cañuelas,0,4631
+ROCA,ROCA-saturday,ROCA-saturday-5473,Alejandro Korn,0,5473
+ROCA,ROCA-saturday,ROCA-saturday-1429,Gutiérrez,0,1429
+ROCA,ROCA-saturday,ROCA-saturday-3175,Ezeiza,0,3175
+ROCA,ROCA-saturday,ROCA-saturday-1155,Bosques,0,1155
+ROCA,ROCA-saturday,ROCA-saturday-711,Hospital San Juan de Dios,0,711
+ROCA,ROCA-saturday,ROCA-saturday-4157,La Plata,0,4157
+ROCA,ROCA-saturday,ROCA-saturday-5477,Alejandro Korn,0,5477
+ROCA,ROCA-saturday,ROCA-saturday-3179,Ezeiza,0,3179
+ROCA,ROCA-saturday,ROCA-saturday-1159,Bosques,0,1159
+ROCA,ROCA-saturday,ROCA-saturday-2161,Bosques,0,2161
+ROCA,ROCA-saturday,ROCA-saturday-5481,Alejandro Korn,0,5481
+ROCA,ROCA-saturday,ROCA-saturday-3183,Ezeiza,0,3183
+ROCA,ROCA-saturday,ROCA-saturday-1163,Bosques,0,1163
+ROCA,ROCA-saturday,ROCA-saturday-4633,Cañuelas,0,4633
+ROCA,ROCA-saturday,ROCA-saturday-4165,La Plata,0,4165
+ROCA,ROCA-saturday,ROCA-saturday-5485,Alejandro Korn,0,5485
+ROCA,ROCA-saturday,ROCA-saturday-1431,Gutiérrez,0,1431
+ROCA,ROCA-saturday,ROCA-saturday-3187,Ezeiza,0,3187
+ROCA,ROCA-saturday,ROCA-saturday-1167,Bosques,0,1167
+ROCA,ROCA-saturday,ROCA-saturday-2169,Bosques,0,2169
+ROCA,ROCA-saturday,ROCA-saturday-5489,Alejandro Korn,0,5489
+ROCA,ROCA-saturday,ROCA-saturday-3191,Ezeiza,0,3191
+ROCA,ROCA-saturday,ROCA-saturday-1171,Bosques,0,1171
+ROCA,ROCA-saturday,ROCA-saturday-4173,La Plata,0,4173
+ROCA,ROCA-saturday,ROCA-saturday-5493,Alejandro Korn,0,5493
+ROCA,ROCA-saturday,ROCA-saturday-807,Chascomús,0,807
+ROCA,ROCA-saturday,ROCA-saturday-507,Monte,0,507
+ROCA,ROCA-saturday,ROCA-saturday-3195,Ezeiza,0,3195
+ROCA,ROCA-saturday,ROCA-saturday-1175,Bosques,0,1175
+ROCA,ROCA-saturday,ROCA-saturday-4635,Cañuelas,0,4635
+ROCA,ROCA-saturday,ROCA-saturday-2177,Bosques,0,2177
+ROCA,ROCA-saturday,ROCA-saturday-5497,Alejandro Korn,0,5497
+ROCA,ROCA-saturday,ROCA-saturday-1433,Gutiérrez,0,1433
+ROCA,ROCA-saturday,ROCA-saturday-3199,Ezeiza,0,3199
+ROCA,ROCA-saturday,ROCA-saturday-1179,Bosques,0,1179
+ROCA,ROCA-saturday,ROCA-saturday-713,Hospital San Juan de Dios,0,713
+ROCA,ROCA-saturday,ROCA-saturday-4181,La Plata,0,4181
+ROCA,ROCA-saturday,ROCA-saturday-5501,Alejandro Korn,0,5501
+ROCA,ROCA-saturday,ROCA-saturday-3203,Ezeiza,0,3203
+ROCA,ROCA-saturday,ROCA-saturday-1183,Bosques,0,1183
+ROCA,ROCA-saturday,ROCA-saturday-2185,Bosques,0,2185
+ROCA,ROCA-saturday,ROCA-saturday-5505,Alejandro Korn,0,5505
+ROCA,ROCA-saturday,ROCA-saturday-4637,Cañuelas,0,4637
+ROCA,ROCA-saturday,ROCA-saturday-3207,Ezeiza,0,3207
+ROCA,ROCA-saturday,ROCA-saturday-1187,Bosques,0,1187
+ROCA,ROCA-saturday,ROCA-saturday-4189,La Plata,0,4189
+ROCA,ROCA-saturday,ROCA-saturday-5509,Alejandro Korn,0,5509
+ROCA,ROCA-saturday,ROCA-saturday-1435,Gutiérrez,0,1435
+ROCA,ROCA-saturday,ROCA-saturday-3211,Ezeiza,0,3211
+ROCA,ROCA-saturday,ROCA-saturday-1191,Bosques,0,1191
+ROCA,ROCA-saturday,ROCA-saturday-5513,Alejandro Korn,0,5513
+ROCA,ROCA-saturday,ROCA-saturday-2193,Bosques,0,2193
+ROCA,ROCA-saturday,ROCA-saturday-3215,Ezeiza,0,3215
+ROCA,ROCA-saturday,ROCA-saturday-4197,La Plata,0,4197
+ROCA,ROCA-saturday,ROCA-saturday-1195,Bosques,0,1195
+ROCA,ROCA-saturday,ROCA-saturday-5517,Alejandro Korn,0,5517
+ROCA,ROCA-saturday,ROCA-saturday-4639,Cañuelas,0,4639
+ROCA,ROCA-saturday,ROCA-saturday-3219,Ezeiza,0,3219
+ROCA,ROCA-saturday,ROCA-saturday-5521,Alejandro Korn,0,5521
+ROCA,ROCA-saturday,ROCA-saturday-1199,Bosques,0,1199
+ROCA,ROCA-saturday,ROCA-saturday-1437,Gutiérrez,0,1437
+ROCA,ROCA-saturday,ROCA-saturday-3223,Ezeiza,0,3223
+ROCA,ROCA-saturday,ROCA-saturday-4205,La Plata,0,4205
+ROCA,ROCA-saturday,ROCA-saturday-5525,Alejandro Korn,0,5525
+ROCA,ROCA-saturday,ROCA-saturday-3955,Llavallol,0,3955
+ROCA,ROCA-saturday,ROCA-saturday-3227,Ezeiza,0,3227
+ROCA,ROCA-saturday,ROCA-saturday-4209,Berazategui,0,4209
+ROCA,ROCA-saturday,ROCA-saturday-4641,Cañuelas,0,4641
+ROCA,ROCA-saturday,ROCA-saturday-3629,Glew,0,3629
+ROCA,ROCA-saturday,ROCA-saturday-3959,Llavallol,0,3959
+ROCA,ROCA-saturday,ROCA-saturday-3969,Llavallol,0,3969
+ROCA,ROCA-saturday,ROCA-saturday-5533,Alejandro Korn,0,5533
+ROCA,ROCA-saturday,ROCA-saturday-3235,Ezeiza,0,3235
+ROCA,ROCA-saturday,ROCA-saturday-4643,Cañuelas,0,4643
+ROCA,ROCA-saturday,ROCA-saturday-3973,Llavallol,0,3973
+ROCA,ROCA-saturday,ROCA-saturday-4604,Ezeiza,1,4604
+ROCA,ROCA-saturday,ROCA-saturday-3418,Plaza Constitución,1,3418
+ROCA,ROCA-saturday,ROCA-saturday-3020,Plaza Constitución,1,3020
+ROCA,ROCA-saturday,ROCA-saturday-3422,Plaza Constitución,1,3422
+ROCA,ROCA-saturday,ROCA-saturday-3024,Plaza Constitución,1,3024
+ROCA,ROCA-saturday,ROCA-saturday-5326,Plaza Constitución,1,5326
+ROCA,ROCA-saturday,ROCA-saturday-4606,Ezeiza,1,4606
+ROCA,ROCA-saturday,ROCA-saturday-4020,Plaza Constitución,1,4020
+ROCA,ROCA-saturday,ROCA-saturday-3906,Plaza Constitución,1,3906
+ROCA,ROCA-saturday,ROCA-saturday-3028,Plaza Constitución,1,3028
+ROCA,ROCA-saturday,ROCA-saturday-4012,Plaza Constitución,1,4012
+ROCA,ROCA-saturday,ROCA-saturday-5330,Plaza Constitución,1,5330
+ROCA,ROCA-saturday,ROCA-saturday-4016,Plaza Constitución,1,4016
+ROCA,ROCA-saturday,ROCA-saturday-3032,Plaza Constitución,1,3032
+ROCA,ROCA-saturday,ROCA-saturday-4024,Plaza Constitución,1,4024
+ROCA,ROCA-saturday,ROCA-saturday-5334,Plaza Constitución,1,5334
+ROCA,ROCA-saturday,ROCA-saturday-3918,Plaza Constitución,1,3918
+ROCA,ROCA-saturday,ROCA-saturday-3036,Plaza Constitución,1,3036
+ROCA,ROCA-saturday,ROCA-saturday-5338,Plaza Constitución,1,5338
+ROCA,ROCA-saturday,ROCA-saturday-3922,Plaza Constitución,1,3922
+ROCA,ROCA-saturday,ROCA-saturday-4608,Ezeiza,1,4608
+ROCA,ROCA-saturday,ROCA-saturday-4032,Plaza Constitución,1,4032
+ROCA,ROCA-saturday,ROCA-saturday-3040,Plaza Constitución,1,3040
+ROCA,ROCA-saturday,ROCA-saturday-5342,Plaza Constitución,1,5342
+ROCA,ROCA-saturday,ROCA-saturday-3926,Plaza Constitución,1,3926
+ROCA,ROCA-saturday,ROCA-saturday-3044,Plaza Constitución,1,3044
+ROCA,ROCA-saturday,ROCA-saturday-5346,Plaza Constitución,1,5346
+ROCA,ROCA-saturday,ROCA-saturday-3930,Plaza Constitución,1,3930
+ROCA,ROCA-saturday,ROCA-saturday-4040,Plaza Constitución,1,4040
+ROCA,ROCA-saturday,ROCA-saturday-2036,Plaza Constitución,1,2036
+ROCA,ROCA-saturday,ROCA-saturday-3048,Plaza Constitución,1,3048
+ROCA,ROCA-saturday,ROCA-saturday-5350,Plaza Constitución,1,5350
+ROCA,ROCA-saturday,ROCA-saturday-4610,Ezeiza,1,4610
+ROCA,ROCA-saturday,ROCA-saturday-1038,Plaza Constitución,1,1038
+ROCA,ROCA-saturday,ROCA-saturday-3934,Plaza Constitución,1,3934
+ROCA,ROCA-saturday,ROCA-saturday-3052,Plaza Constitución,1,3052
+ROCA,ROCA-saturday,ROCA-saturday-5354,Plaza Constitución,1,5354
+ROCA,ROCA-saturday,ROCA-saturday-1042,Plaza Constitución,1,1042
+ROCA,ROCA-saturday,ROCA-saturday-4048,Plaza Constitución,1,4048
+ROCA,ROCA-saturday,ROCA-saturday-2044,Plaza Constitución,1,2044
+ROCA,ROCA-saturday,ROCA-saturday-3056,Plaza Constitución,1,3056
+ROCA,ROCA-saturday,ROCA-saturday-5358,Plaza Constitución,1,5358
+ROCA,ROCA-saturday,ROCA-saturday-1046,Plaza Constitución,1,1046
+ROCA,ROCA-saturday,ROCA-saturday-3060,Plaza Constitución,1,3060
+ROCA,ROCA-saturday,ROCA-saturday-4612,Ezeiza,1,4612
+ROCA,ROCA-saturday,ROCA-saturday-1410,Bosques,1,1410
+ROCA,ROCA-saturday,ROCA-saturday-5362,Plaza Constitución,1,5362
+ROCA,ROCA-saturday,ROCA-saturday-1050,Plaza Constitución,1,1050
+ROCA,ROCA-saturday,ROCA-saturday-4510,Temperley,1,4510
+ROCA,ROCA-saturday,ROCA-saturday-4056,Plaza Constitución,1,4056
+ROCA,ROCA-saturday,ROCA-saturday-802,Alejandro Korn,1,802
+ROCA,ROCA-saturday,ROCA-saturday-2052,Plaza Constitución,1,2052
+ROCA,ROCA-saturday,ROCA-saturday-3064,Plaza Constitución,1,3064
+ROCA,ROCA-saturday,ROCA-saturday-5366,Plaza Constitución,1,5366
+ROCA,ROCA-saturday,ROCA-saturday-1054,Plaza Constitución,1,1054
+ROCA,ROCA-saturday,ROCA-saturday-702,La Plata,1,702
+ROCA,ROCA-saturday,ROCA-saturday-3068,Plaza Constitución,1,3068
+ROCA,ROCA-saturday,ROCA-saturday-5370,Plaza Constitución,1,5370
+ROCA,ROCA-saturday,ROCA-saturday-1058,Plaza Constitución,1,1058
+ROCA,ROCA-saturday,ROCA-saturday-4614,Ezeiza,1,4614
+ROCA,ROCA-saturday,ROCA-saturday-4064,Plaza Constitución,1,4064
+ROCA,ROCA-saturday,ROCA-saturday-2060,Plaza Constitución,1,2060
+ROCA,ROCA-saturday,ROCA-saturday-3072,Plaza Constitución,1,3072
+ROCA,ROCA-saturday,ROCA-saturday-1412,Bosques,1,1412
+ROCA,ROCA-saturday,ROCA-saturday-5374,Plaza Constitución,1,5374
+ROCA,ROCA-saturday,ROCA-saturday-1062,Plaza Constitución,1,1062
+ROCA,ROCA-saturday,ROCA-saturday-3076,Plaza Constitución,1,3076
+ROCA,ROCA-saturday,ROCA-saturday-5378,Plaza Constitución,1,5378
+ROCA,ROCA-saturday,ROCA-saturday-1066,Plaza Constitución,1,1066
+ROCA,ROCA-saturday,ROCA-saturday-4072,Plaza Constitución,1,4072
+ROCA,ROCA-saturday,ROCA-saturday-2068,Plaza Constitución,1,2068
+ROCA,ROCA-saturday,ROCA-saturday-3080,Plaza Constitución,1,3080
+ROCA,ROCA-saturday,ROCA-saturday-5382,Plaza Constitución,1,5382
+ROCA,ROCA-saturday,ROCA-saturday-1070,Plaza Constitución,1,1070
+ROCA,ROCA-saturday,ROCA-saturday-4616,Ezeiza,1,4616
+ROCA,ROCA-saturday,ROCA-saturday-3084,Plaza Constitución,1,3084
+ROCA,ROCA-saturday,ROCA-saturday-1414,Bosques,1,1414
+ROCA,ROCA-saturday,ROCA-saturday-5386,Plaza Constitución,1,5386
+ROCA,ROCA-saturday,ROCA-saturday-1074,Plaza Constitución,1,1074
+ROCA,ROCA-saturday,ROCA-saturday-4080,Plaza Constitución,1,4080
+ROCA,ROCA-saturday,ROCA-saturday-2076,Plaza Constitución,1,2076
+ROCA,ROCA-saturday,ROCA-saturday-3088,Plaza Constitución,1,3088
+ROCA,ROCA-saturday,ROCA-saturday-5390,Plaza Constitución,1,5390
+ROCA,ROCA-saturday,ROCA-saturday-1078,Plaza Constitución,1,1078
+ROCA,ROCA-saturday,ROCA-saturday-704,La Plata,1,704
+ROCA,ROCA-saturday,ROCA-saturday-3092,Plaza Constitución,1,3092
+ROCA,ROCA-saturday,ROCA-saturday-5394,Plaza Constitución,1,5394
+ROCA,ROCA-saturday,ROCA-saturday-1082,Plaza Constitución,1,1082
+ROCA,ROCA-saturday,ROCA-saturday-4618,Ezeiza,1,4618
+ROCA,ROCA-saturday,ROCA-saturday-4088,Plaza Constitución,1,4088
+ROCA,ROCA-saturday,ROCA-saturday-2084,Plaza Constitución,1,2084
+ROCA,ROCA-saturday,ROCA-saturday-3096,Plaza Constitución,1,3096
+ROCA,ROCA-saturday,ROCA-saturday-1416,Bosques,1,1416
+ROCA,ROCA-saturday,ROCA-saturday-5398,Plaza Constitución,1,5398
+ROCA,ROCA-saturday,ROCA-saturday-1086,Plaza Constitución,1,1086
+ROCA,ROCA-saturday,ROCA-saturday-3100,Plaza Constitución,1,3100
+ROCA,ROCA-saturday,ROCA-saturday-5402,Plaza Constitución,1,5402
+ROCA,ROCA-saturday,ROCA-saturday-4514,Temperley,1,4514
+ROCA,ROCA-saturday,ROCA-saturday-1090,Plaza Constitución,1,1090
+ROCA,ROCA-saturday,ROCA-saturday-4096,Plaza Constitución,1,4096
+ROCA,ROCA-saturday,ROCA-saturday-2092,Plaza Constitución,1,2092
+ROCA,ROCA-saturday,ROCA-saturday-3104,Plaza Constitución,1,3104
+ROCA,ROCA-saturday,ROCA-saturday-5406,Plaza Constitución,1,5406
+ROCA,ROCA-saturday,ROCA-saturday-4620,Ezeiza,1,4620
+ROCA,ROCA-saturday,ROCA-saturday-1094,Plaza Constitución,1,1094
+ROCA,ROCA-saturday,ROCA-saturday-3108,Plaza Constitución,1,3108
+ROCA,ROCA-saturday,ROCA-saturday-1418,Bosques,1,1418
+ROCA,ROCA-saturday,ROCA-saturday-5410,Plaza Constitución,1,5410
+ROCA,ROCA-saturday,ROCA-saturday-4104,Plaza Constitución,1,4104
+ROCA,ROCA-saturday,ROCA-saturday-2100,Plaza Constitución,1,2100
+ROCA,ROCA-saturday,ROCA-saturday-804,Alejandro Korn,1,804
+ROCA,ROCA-saturday,ROCA-saturday-5414,Plaza Constitución,1,5414
+ROCA,ROCA-saturday,ROCA-saturday-1102,Plaza Constitución,1,1102
+ROCA,ROCA-saturday,ROCA-saturday-3912,Plaza Constitución,1,3912
+ROCA,ROCA-saturday,ROCA-saturday-706,La Plata,1,706
+ROCA,ROCA-saturday,ROCA-saturday-3116,Plaza Constitución,1,3116
+ROCA,ROCA-saturday,ROCA-saturday-4622,Ezeiza,1,4622
+ROCA,ROCA-saturday,ROCA-saturday-5418,Plaza Constitución,1,5418
+ROCA,ROCA-saturday,ROCA-saturday-504,Cañuelas,1,504
+ROCA,ROCA-saturday,ROCA-saturday-1106,Plaza Constitución,1,1106
+ROCA,ROCA-saturday,ROCA-saturday-4112,Plaza Constitución,1,4112
+ROCA,ROCA-saturday,ROCA-saturday-1420,Bosques,1,1420
+ROCA,ROCA-saturday,ROCA-saturday-2108,Plaza Constitución,1,2108
+ROCA,ROCA-saturday,ROCA-saturday-3120,Plaza Constitución,1,3120
+ROCA,ROCA-saturday,ROCA-saturday-5422,Plaza Constitución,1,5422
+ROCA,ROCA-saturday,ROCA-saturday-1110,Plaza Constitución,1,1110
+ROCA,ROCA-saturday,ROCA-saturday-3124,Plaza Constitución,1,3124
+ROCA,ROCA-saturday,ROCA-saturday-5426,Plaza Constitución,1,5426
+ROCA,ROCA-saturday,ROCA-saturday-4624,Ezeiza,1,4624
+ROCA,ROCA-saturday,ROCA-saturday-4120,Plaza Constitución,1,4120
+ROCA,ROCA-saturday,ROCA-saturday-2116,Plaza Constitución,1,2116
+ROCA,ROCA-saturday,ROCA-saturday-3128,Plaza Constitución,1,3128
+ROCA,ROCA-saturday,ROCA-saturday-5430,Plaza Constitución,1,5430
+ROCA,ROCA-saturday,ROCA-saturday-1118,Plaza Constitución,1,1118
+ROCA,ROCA-saturday,ROCA-saturday-3132,Plaza Constitución,1,3132
+ROCA,ROCA-saturday,ROCA-saturday-5434,Plaza Constitución,1,5434
+ROCA,ROCA-saturday,ROCA-saturday-1122,Plaza Constitución,1,1122
+ROCA,ROCA-saturday,ROCA-saturday-1422,Bosques,1,1422
+ROCA,ROCA-saturday,ROCA-saturday-4128,Plaza Constitución,1,4128
+ROCA,ROCA-saturday,ROCA-saturday-2124,Plaza Constitución,1,2124
+ROCA,ROCA-saturday,ROCA-saturday-3136,Plaza Constitución,1,3136
+ROCA,ROCA-saturday,ROCA-saturday-5438,Plaza Constitución,1,5438
+ROCA,ROCA-saturday,ROCA-saturday-1126,Plaza Constitución,1,1126
+ROCA,ROCA-saturday,ROCA-saturday-4626,Ezeiza,1,4626
+ROCA,ROCA-saturday,ROCA-saturday-708,La Plata,1,708
+ROCA,ROCA-saturday,ROCA-saturday-3140,Plaza Constitución,1,3140
+ROCA,ROCA-saturday,ROCA-saturday-5442,Plaza Constitución,1,5442
+ROCA,ROCA-saturday,ROCA-saturday-4518,Temperley,1,4518
+ROCA,ROCA-saturday,ROCA-saturday-1130,Plaza Constitución,1,1130
+ROCA,ROCA-saturday,ROCA-saturday-4136,Plaza Constitución,1,4136
+ROCA,ROCA-saturday,ROCA-saturday-3144,Plaza Constitución,1,3144
+ROCA,ROCA-saturday,ROCA-saturday-5446,Plaza Constitución,1,5446
+ROCA,ROCA-saturday,ROCA-saturday-1424,Bosques,1,1424
+ROCA,ROCA-saturday,ROCA-saturday-4132,Plaza Constitución,1,4132
+ROCA,ROCA-saturday,ROCA-saturday-5450,Plaza Constitución,1,5450
+ROCA,ROCA-saturday,ROCA-saturday-1146,Plaza Constitución,1,1146
+ROCA,ROCA-saturday,ROCA-saturday-4628,Ezeiza,1,4628
+ROCA,ROCA-saturday,ROCA-saturday-3948,Plaza Constitución,1,3948
+ROCA,ROCA-saturday,ROCA-saturday-4144,Plaza Constitución,1,4144
+ROCA,ROCA-saturday,ROCA-saturday-2140,Plaza Constitución,1,2140
+ROCA,ROCA-saturday,ROCA-saturday-3152,Plaza Constitución,1,3152
+ROCA,ROCA-saturday,ROCA-saturday-5454,Plaza Constitución,1,5454
+ROCA,ROCA-saturday,ROCA-saturday-1150,Plaza Constitución,1,1150
+ROCA,ROCA-saturday,ROCA-saturday-3156,Plaza Constitución,1,3156
+ROCA,ROCA-saturday,ROCA-saturday-5458,Plaza Constitución,1,5458
+ROCA,ROCA-saturday,ROCA-saturday-1154,Plaza Constitución,1,1154
+ROCA,ROCA-saturday,ROCA-saturday-1426,Bosques,1,1426
+ROCA,ROCA-saturday,ROCA-saturday-4152,Plaza Constitución,1,4152
+ROCA,ROCA-saturday,ROCA-saturday-2148,Plaza Constitución,1,2148
+ROCA,ROCA-saturday,ROCA-saturday-3160,Plaza Constitución,1,3160
+ROCA,ROCA-saturday,ROCA-saturday-5462,Plaza Constitución,1,5462
+ROCA,ROCA-saturday,ROCA-saturday-4630,Ezeiza,1,4630
+ROCA,ROCA-saturday,ROCA-saturday-806,Alejandro Korn,1,806
+ROCA,ROCA-saturday,ROCA-saturday-1158,Plaza Constitución,1,1158
+ROCA,ROCA-saturday,ROCA-saturday-710,La Plata,1,710
+ROCA,ROCA-saturday,ROCA-saturday-3164,Plaza Constitución,1,3164
+ROCA,ROCA-saturday,ROCA-saturday-5466,Plaza Constitución,1,5466
+ROCA,ROCA-saturday,ROCA-saturday-1162,Plaza Constitución,1,1162
+ROCA,ROCA-saturday,ROCA-saturday-4160,Plaza Constitución,1,4160
+ROCA,ROCA-saturday,ROCA-saturday-2156,Plaza Constitución,1,2156
+ROCA,ROCA-saturday,ROCA-saturday-3168,Plaza Constitución,1,3168
+ROCA,ROCA-saturday,ROCA-saturday-5470,Plaza Constitución,1,5470
+ROCA,ROCA-saturday,ROCA-saturday-1166,Plaza Constitución,1,1166
+ROCA,ROCA-saturday,ROCA-saturday-1428,Bosques,1,1428
+ROCA,ROCA-saturday,ROCA-saturday-3172,Plaza Constitución,1,3172
+ROCA,ROCA-saturday,ROCA-saturday-4632,Ezeiza,1,4632
+ROCA,ROCA-saturday,ROCA-saturday-5474,Plaza Constitución,1,5474
+ROCA,ROCA-saturday,ROCA-saturday-1174,Plaza Constitución,1,1174
+ROCA,ROCA-saturday,ROCA-saturday-4168,Plaza Constitución,1,4168
+ROCA,ROCA-saturday,ROCA-saturday-2164,Plaza Constitución,1,2164
+ROCA,ROCA-saturday,ROCA-saturday-3176,Plaza Constitución,1,3176
+ROCA,ROCA-saturday,ROCA-saturday-5478,Plaza Constitución,1,5478
+ROCA,ROCA-saturday,ROCA-saturday-1178,Plaza Constitución,1,1178
+ROCA,ROCA-saturday,ROCA-saturday-3180,Plaza Constitución,1,3180
+ROCA,ROCA-saturday,ROCA-saturday-5482,Plaza Constitución,1,5482
+ROCA,ROCA-saturday,ROCA-saturday-4522,Temperley,1,4522
+ROCA,ROCA-saturday,ROCA-saturday-1182,Plaza Constitución,1,1182
+ROCA,ROCA-saturday,ROCA-saturday-1430,Bosques,1,1430
+ROCA,ROCA-saturday,ROCA-saturday-4634,Ezeiza,1,4634
+ROCA,ROCA-saturday,ROCA-saturday-4176,Plaza Constitución,1,4176
+ROCA,ROCA-saturday,ROCA-saturday-2172,Plaza Constitución,1,2172
+ROCA,ROCA-saturday,ROCA-saturday-3184,Plaza Constitución,1,3184
+ROCA,ROCA-saturday,ROCA-saturday-5486,Plaza Constitución,1,5486
+ROCA,ROCA-saturday,ROCA-saturday-1186,Plaza Constitución,1,1186
+ROCA,ROCA-saturday,ROCA-saturday-712,La Plata,1,712
+ROCA,ROCA-saturday,ROCA-saturday-3188,Plaza Constitución,1,3188
+ROCA,ROCA-saturday,ROCA-saturday-5490,Plaza Constitución,1,5490
+ROCA,ROCA-saturday,ROCA-saturday-1190,Plaza Constitución,1,1190
+ROCA,ROCA-saturday,ROCA-saturday-4184,Plaza Constitución,1,4184
+ROCA,ROCA-saturday,ROCA-saturday-2180,Plaza Constitución,1,2180
+ROCA,ROCA-saturday,ROCA-saturday-3192,Plaza Constitución,1,3192
+ROCA,ROCA-saturday,ROCA-saturday-5494,Plaza Constitución,1,5494
+ROCA,ROCA-saturday,ROCA-saturday-1194,Plaza Constitución,1,1194
+ROCA,ROCA-saturday,ROCA-saturday-1432,Bosques,1,1432
+ROCA,ROCA-saturday,ROCA-saturday-4636,Ezeiza,1,4636
+ROCA,ROCA-saturday,ROCA-saturday-3196,Plaza Constitución,1,3196
+ROCA,ROCA-saturday,ROCA-saturday-5498,Plaza Constitución,1,5498
+ROCA,ROCA-saturday,ROCA-saturday-1198,Plaza Constitución,1,1198
+ROCA,ROCA-saturday,ROCA-saturday-4192,Plaza Constitución,1,4192
+ROCA,ROCA-saturday,ROCA-saturday-2188,Plaza Constitución,1,2188
+ROCA,ROCA-saturday,ROCA-saturday-3200,Plaza Constitución,1,3200
+ROCA,ROCA-saturday,ROCA-saturday-5502,Plaza Constitución,1,5502
+ROCA,ROCA-saturday,ROCA-saturday-1202,Plaza Constitución,1,1202
+ROCA,ROCA-saturday,ROCA-saturday-3204,Plaza Constitución,1,3204
+ROCA,ROCA-saturday,ROCA-saturday-5506,Plaza Constitución,1,5506
+ROCA,ROCA-saturday,ROCA-saturday-1206,Plaza Constitución,1,1206
+ROCA,ROCA-saturday,ROCA-saturday-1434,Bosques,1,1434
+ROCA,ROCA-saturday,ROCA-saturday-4638,Ezeiza,1,4638
+ROCA,ROCA-saturday,ROCA-saturday-4200,Plaza Constitución,1,4200
+ROCA,ROCA-saturday,ROCA-saturday-2196,Plaza Constitución,1,2196
+ROCA,ROCA-saturday,ROCA-saturday-3208,Plaza Constitución,1,3208
+ROCA,ROCA-saturday,ROCA-saturday-5510,Plaza Constitución,1,5510
+ROCA,ROCA-saturday,ROCA-saturday-1210,Plaza Constitución,1,1210
+ROCA,ROCA-saturday,ROCA-saturday-714,La Plata,1,714
+ROCA,ROCA-saturday,ROCA-saturday-3212,Plaza Constitución,1,3212
+ROCA,ROCA-saturday,ROCA-saturday-5514,Plaza Constitución,1,5514
+ROCA,ROCA-saturday,ROCA-saturday-1214,Plaza Constitución,1,1214
+ROCA,ROCA-saturday,ROCA-saturday-4208,Plaza Constitución,1,4208
+ROCA,ROCA-saturday,ROCA-saturday-2204,Plaza Constitución,1,2204
+ROCA,ROCA-saturday,ROCA-saturday-3216,Plaza Constitución,1,3216
+ROCA,ROCA-saturday,ROCA-saturday-4640,Ezeiza,1,4640
+ROCA,ROCA-saturday,ROCA-saturday-5518,Plaza Constitución,1,5518
+ROCA,ROCA-saturday,ROCA-saturday-1218,Plaza Constitución,1,1218
+ROCA,ROCA-saturday,ROCA-saturday-808,Alejandro Korn,1,808
+ROCA,ROCA-saturday,ROCA-saturday-1436,Bosques,1,1436
+ROCA,ROCA-saturday,ROCA-saturday-508,Cañuelas,1,508
+ROCA,ROCA-saturday,ROCA-saturday-3220,Plaza Constitución,1,3220
+ROCA,ROCA-saturday,ROCA-saturday-5522,Plaza Constitución,1,5522
+ROCA,ROCA-saturday,ROCA-saturday-1222,Plaza Constitución,1,1222
+ROCA,ROCA-saturday,ROCA-saturday-3224,Plaza Constitución,1,3224
+ROCA,ROCA-saturday,ROCA-saturday-5526,Plaza Constitución,1,5526
+ROCA,ROCA-saturday,ROCA-saturday-2212,Plaza Constitución,1,2212
+ROCA,ROCA-saturday,ROCA-saturday-4216,Plaza Constitución,1,4216
+ROCA,ROCA-saturday,ROCA-saturday-1226,Plaza Constitución,1,1226
+ROCA,ROCA-saturday,ROCA-saturday-4642,Ezeiza,1,4642
+ROCA,ROCA-saturday,ROCA-saturday-3228,Plaza Constitución,1,3228
+ROCA,ROCA-saturday,ROCA-saturday-5530,Plaza Constitución,1,5530
+ROCA,ROCA-saturday,ROCA-saturday-1438,Bosques,1,1438
+ROCA,ROCA-saturday,ROCA-saturday-1530,Temperley,1,1530
+ROCA,ROCA-saturday,ROCA-saturday-3232,Plaza Constitución,1,3232
+ROCA,ROCA-saturday,ROCA-saturday-5534,Plaza Constitución,1,5534
+ROCA,ROCA-saturday,ROCA-saturday-1534,Temperley,1,1534
+ROCA,ROCA-saturday,ROCA-saturday-4696,Temperley,1,4696
+ROCA,ROCA-saturday,ROCA-saturday-3240,Plaza Constitución,1,3240
+ROCA,ROCA-saturday,ROCA-saturday-5542,Plaza Constitución,1,5542
+ROCA,ROCA-sunday,ROCA-sunday-3001,Ezeiza,0,3001
+ROCA,ROCA-sunday,ROCA-sunday-5303,Alejandro Korn,0,5303
+ROCA,ROCA-sunday,ROCA-sunday-3005,Ezeiza,0,3005
+ROCA,ROCA-sunday,ROCA-sunday-4693,Cañuelas,0,4693
+ROCA,ROCA-sunday,ROCA-sunday-1017,Temperley,0,1017
+ROCA,ROCA-sunday,ROCA-sunday-5307,Alejandro Korn,0,5307
+ROCA,ROCA-sunday,ROCA-sunday-3009,Ezeiza,0,3009
+ROCA,ROCA-sunday,ROCA-sunday-1021,Temperley,0,1021
+ROCA,ROCA-sunday,ROCA-sunday-5311,Alejandro Korn,0,5311
+ROCA,ROCA-sunday,ROCA-sunday-2003,Bosques,0,2003
+ROCA,ROCA-sunday,ROCA-sunday-4607,Cañuelas,0,4607
+ROCA,ROCA-sunday,ROCA-sunday-4105,La Plata,0,4105
+ROCA,ROCA-sunday,ROCA-sunday-1025,Bosques,0,1025
+ROCA,ROCA-sunday,ROCA-sunday-3013,Ezeiza,0,3013
+ROCA,ROCA-sunday,ROCA-sunday-4695,Cañuelas,0,4695
+ROCA,ROCA-sunday,ROCA-sunday-801,Chascomús,0,801
+ROCA,ROCA-sunday,ROCA-sunday-2007,Bosques,0,2007
+ROCA,ROCA-sunday,ROCA-sunday-5315,Alejandro Korn,0,5315
+ROCA,ROCA-sunday,ROCA-sunday-1029,Bosques,0,1029
+ROCA,ROCA-sunday,ROCA-sunday-1407,Gutiérrez,0,1407
+ROCA,ROCA-sunday,ROCA-sunday-3017,Ezeiza,0,3017
+ROCA,ROCA-sunday,ROCA-sunday-4509,Haedo,0,4509
+ROCA,ROCA-sunday,ROCA-sunday-4109,La Plata,0,4109
+ROCA,ROCA-sunday,ROCA-sunday-4609,Cañuelas,0,4609
+ROCA,ROCA-sunday,ROCA-sunday-1033,Bosques,0,1033
+ROCA,ROCA-sunday,ROCA-sunday-5319,Alejandro Korn,0,5319
+ROCA,ROCA-sunday,ROCA-sunday-2011,Bosques,0,2011
+ROCA,ROCA-sunday,ROCA-sunday-3021,Ezeiza,0,3021
+ROCA,ROCA-sunday,ROCA-sunday-1037,Bosques,0,1037
+ROCA,ROCA-sunday,ROCA-sunday-1409,Gutiérrez,0,1409
+ROCA,ROCA-sunday,ROCA-sunday-5323,Alejandro Korn,0,5323
+ROCA,ROCA-sunday,ROCA-sunday-4113,La Plata,0,4113
+ROCA,ROCA-sunday,ROCA-sunday-4611,Cañuelas,0,4611
+ROCA,ROCA-sunday,ROCA-sunday-1041,Bosques,0,1041
+ROCA,ROCA-sunday,ROCA-sunday-3025,Ezeiza,0,3025
+ROCA,ROCA-sunday,ROCA-sunday-2015,Bosques,0,2015
+ROCA,ROCA-sunday,ROCA-sunday-5327,Alejandro Korn,0,5327
+ROCA,ROCA-sunday,ROCA-sunday-1045,Bosques,0,1045
+ROCA,ROCA-sunday,ROCA-sunday-1411,Gutiérrez,0,1411
+ROCA,ROCA-sunday,ROCA-sunday-3029,Ezeiza,0,3029
+ROCA,ROCA-sunday,ROCA-sunday-4613,Cañuelas,0,4613
+ROCA,ROCA-sunday,ROCA-sunday-4117,La Plata,0,4117
+ROCA,ROCA-sunday,ROCA-sunday-5331,Alejandro Korn,0,5331
+ROCA,ROCA-sunday,ROCA-sunday-1049,Bosques,0,1049
+ROCA,ROCA-sunday,ROCA-sunday-3033,Ezeiza,0,3033
+ROCA,ROCA-sunday,ROCA-sunday-2019,Bosques,0,2019
+ROCA,ROCA-sunday,ROCA-sunday-3435,Glew,0,3435
+ROCA,ROCA-sunday,ROCA-sunday-1053,Bosques,0,1053
+ROCA,ROCA-sunday,ROCA-sunday-1413,Gutiérrez,0,1413
+ROCA,ROCA-sunday,ROCA-sunday-4615,Cañuelas,0,4615
+ROCA,ROCA-sunday,ROCA-sunday-3037,Ezeiza,0,3037
+ROCA,ROCA-sunday,ROCA-sunday-4121,La Plata,0,4121
+ROCA,ROCA-sunday,ROCA-sunday-5339,Alejandro Korn,0,5339
+ROCA,ROCA-sunday,ROCA-sunday-1057,Bosques,0,1057
+ROCA,ROCA-sunday,ROCA-sunday-4513,Haedo,0,4513
+ROCA,ROCA-sunday,ROCA-sunday-3041,Ezeiza,0,3041
+ROCA,ROCA-sunday,ROCA-sunday-803,Chascomús,0,803
+ROCA,ROCA-sunday,ROCA-sunday-2023,Bosques,0,2023
+ROCA,ROCA-sunday,ROCA-sunday-3443,Glew,0,3443
+ROCA,ROCA-sunday,ROCA-sunday-1061,Bosques,0,1061
+ROCA,ROCA-sunday,ROCA-sunday-1415,Gutiérrez,0,1415
+ROCA,ROCA-sunday,ROCA-sunday-503,Monte,0,503
+ROCA,ROCA-sunday,ROCA-sunday-3045,Ezeiza,0,3045
+ROCA,ROCA-sunday,ROCA-sunday-4617,Cañuelas,0,4617
+ROCA,ROCA-sunday,ROCA-sunday-4125,La Plata,0,4125
+ROCA,ROCA-sunday,ROCA-sunday-5347,Alejandro Korn,0,5347
+ROCA,ROCA-sunday,ROCA-sunday-1065,Bosques,0,1065
+ROCA,ROCA-sunday,ROCA-sunday-3049,Ezeiza,0,3049
+ROCA,ROCA-sunday,ROCA-sunday-2027,Bosques,0,2027
+ROCA,ROCA-sunday,ROCA-sunday-3451,Glew,0,3451
+ROCA,ROCA-sunday,ROCA-sunday-1069,Bosques,0,1069
+ROCA,ROCA-sunday,ROCA-sunday-1417,Gutiérrez,0,1417
+ROCA,ROCA-sunday,ROCA-sunday-3053,Ezeiza,0,3053
+ROCA,ROCA-sunday,ROCA-sunday-4129,La Plata,0,4129
+ROCA,ROCA-sunday,ROCA-sunday-4619,Cañuelas,0,4619
+ROCA,ROCA-sunday,ROCA-sunday-5355,Alejandro Korn,0,5355
+ROCA,ROCA-sunday,ROCA-sunday-1073,Bosques,0,1073
+ROCA,ROCA-sunday,ROCA-sunday-3057,Ezeiza,0,3057
+ROCA,ROCA-sunday,ROCA-sunday-2031,Bosques,0,2031
+ROCA,ROCA-sunday,ROCA-sunday-3459,Glew,0,3459
+ROCA,ROCA-sunday,ROCA-sunday-1077,Bosques,0,1077
+ROCA,ROCA-sunday,ROCA-sunday-3061,Ezeiza,0,3061
+ROCA,ROCA-sunday,ROCA-sunday-1419,Gutiérrez,0,1419
+ROCA,ROCA-sunday,ROCA-sunday-4133,La Plata,0,4133
+ROCA,ROCA-sunday,ROCA-sunday-4621,Cañuelas,0,4621
+ROCA,ROCA-sunday,ROCA-sunday-5363,Alejandro Korn,0,5363
+ROCA,ROCA-sunday,ROCA-sunday-1081,Bosques,0,1081
+ROCA,ROCA-sunday,ROCA-sunday-3065,Ezeiza,0,3065
+ROCA,ROCA-sunday,ROCA-sunday-2035,Bosques,0,2035
+ROCA,ROCA-sunday,ROCA-sunday-3467,Glew,0,3467
+ROCA,ROCA-sunday,ROCA-sunday-1085,Bosques,0,1085
+ROCA,ROCA-sunday,ROCA-sunday-3069,Ezeiza,0,3069
+ROCA,ROCA-sunday,ROCA-sunday-4137,La Plata,0,4137
+ROCA,ROCA-sunday,ROCA-sunday-4517,Haedo,0,4517
+ROCA,ROCA-sunday,ROCA-sunday-4623,Cañuelas,0,4623
+ROCA,ROCA-sunday,ROCA-sunday-5371,Alejandro Korn,0,5371
+ROCA,ROCA-sunday,ROCA-sunday-1089,Bosques,0,1089
+ROCA,ROCA-sunday,ROCA-sunday-1421,Gutiérrez,0,1421
+ROCA,ROCA-sunday,ROCA-sunday-3073,Ezeiza,0,3073
+ROCA,ROCA-sunday,ROCA-sunday-2039,Bosques,0,2039
+ROCA,ROCA-sunday,ROCA-sunday-3475,Glew,0,3475
+ROCA,ROCA-sunday,ROCA-sunday-1093,Bosques,0,1093
+ROCA,ROCA-sunday,ROCA-sunday-3077,Ezeiza,0,3077
+ROCA,ROCA-sunday,ROCA-sunday-4141,La Plata,0,4141
+ROCA,ROCA-sunday,ROCA-sunday-805,Chascomús,0,805
+ROCA,ROCA-sunday,ROCA-sunday-5379,Alejandro Korn,0,5379
+ROCA,ROCA-sunday,ROCA-sunday-1097,Bosques,0,1097
+ROCA,ROCA-sunday,ROCA-sunday-4625,Cañuelas,0,4625
+ROCA,ROCA-sunday,ROCA-sunday-3081,Ezeiza,0,3081
+ROCA,ROCA-sunday,ROCA-sunday-1423,Gutiérrez,0,1423
+ROCA,ROCA-sunday,ROCA-sunday-2043,Bosques,0,2043
+ROCA,ROCA-sunday,ROCA-sunday-3483,Glew,0,3483
+ROCA,ROCA-sunday,ROCA-sunday-1101,Bosques,0,1101
+ROCA,ROCA-sunday,ROCA-sunday-3085,Ezeiza,0,3085
+ROCA,ROCA-sunday,ROCA-sunday-4145,La Plata,0,4145
+ROCA,ROCA-sunday,ROCA-sunday-5387,Alejandro Korn,0,5387
+ROCA,ROCA-sunday,ROCA-sunday-1105,Bosques,0,1105
+ROCA,ROCA-sunday,ROCA-sunday-4627,Cañuelas,0,4627
+ROCA,ROCA-sunday,ROCA-sunday-507,Monte,0,507
+ROCA,ROCA-sunday,ROCA-sunday-3089,Ezeiza,0,3089
+ROCA,ROCA-sunday,ROCA-sunday-2047,Bosques,0,2047
+ROCA,ROCA-sunday,ROCA-sunday-1425,Gutiérrez,0,1425
+ROCA,ROCA-sunday,ROCA-sunday-3491,Glew,0,3491
+ROCA,ROCA-sunday,ROCA-sunday-1109,Bosques,0,1109
+ROCA,ROCA-sunday,ROCA-sunday-3093,Ezeiza,0,3093
+ROCA,ROCA-sunday,ROCA-sunday-4149,La Plata,0,4149
+ROCA,ROCA-sunday,ROCA-sunday-5395,Alejandro Korn,0,5395
+ROCA,ROCA-sunday,ROCA-sunday-1113,Bosques,0,1113
+ROCA,ROCA-sunday,ROCA-sunday-4629,Cañuelas,0,4629
+ROCA,ROCA-sunday,ROCA-sunday-3097,Ezeiza,0,3097
+ROCA,ROCA-sunday,ROCA-sunday-2051,Bosques,0,2051
+ROCA,ROCA-sunday,ROCA-sunday-3499,Glew,0,3499
+ROCA,ROCA-sunday,ROCA-sunday-1427,Gutiérrez,0,1427
+ROCA,ROCA-sunday,ROCA-sunday-1117,Bosques,0,1117
+ROCA,ROCA-sunday,ROCA-sunday-3101,Ezeiza,0,3101
+ROCA,ROCA-sunday,ROCA-sunday-4521,Haedo,0,4521
+ROCA,ROCA-sunday,ROCA-sunday-4153,La Plata,0,4153
+ROCA,ROCA-sunday,ROCA-sunday-5403,Alejandro Korn,0,5403
+ROCA,ROCA-sunday,ROCA-sunday-1121,Bosques,0,1121
+ROCA,ROCA-sunday,ROCA-sunday-3105,Ezeiza,0,3105
+ROCA,ROCA-sunday,ROCA-sunday-4631,Cañuelas,0,4631
+ROCA,ROCA-sunday,ROCA-sunday-2055,Bosques,0,2055
+ROCA,ROCA-sunday,ROCA-sunday-3507,Glew,0,3507
+ROCA,ROCA-sunday,ROCA-sunday-1125,Bosques,0,1125
+ROCA,ROCA-sunday,ROCA-sunday-1429,Gutiérrez,0,1429
+ROCA,ROCA-sunday,ROCA-sunday-3109,Ezeiza,0,3109
+ROCA,ROCA-sunday,ROCA-sunday-4157,La Plata,0,4157
+ROCA,ROCA-sunday,ROCA-sunday-5411,Alejandro Korn,0,5411
+ROCA,ROCA-sunday,ROCA-sunday-1129,Bosques,0,1129
+ROCA,ROCA-sunday,ROCA-sunday-3113,Ezeiza,0,3113
+ROCA,ROCA-sunday,ROCA-sunday-2059,Bosques,0,2059
+ROCA,ROCA-sunday,ROCA-sunday-4633,Cañuelas,0,4633
+ROCA,ROCA-sunday,ROCA-sunday-3515,Glew,0,3515
+ROCA,ROCA-sunday,ROCA-sunday-1133,Bosques,0,1133
+ROCA,ROCA-sunday,ROCA-sunday-3117,Ezeiza,0,3117
+ROCA,ROCA-sunday,ROCA-sunday-1431,Gutiérrez,0,1431
+ROCA,ROCA-sunday,ROCA-sunday-4161,La Plata,0,4161
+ROCA,ROCA-sunday,ROCA-sunday-5419,Alejandro Korn,0,5419
+ROCA,ROCA-sunday,ROCA-sunday-1137,Bosques,0,1137
+ROCA,ROCA-sunday,ROCA-sunday-807,Chascomús,0,807
+ROCA,ROCA-sunday,ROCA-sunday-3121,Ezeiza,0,3121
+ROCA,ROCA-sunday,ROCA-sunday-2063,Bosques,0,2063
+ROCA,ROCA-sunday,ROCA-sunday-4635,Cañuelas,0,4635
+ROCA,ROCA-sunday,ROCA-sunday-3523,Glew,0,3523
+ROCA,ROCA-sunday,ROCA-sunday-1141,Bosques,0,1141
+ROCA,ROCA-sunday,ROCA-sunday-3125,Ezeiza,0,3125
+ROCA,ROCA-sunday,ROCA-sunday-4165,La Plata,0,4165
+ROCA,ROCA-sunday,ROCA-sunday-1433,Gutiérrez,0,1433
+ROCA,ROCA-sunday,ROCA-sunday-5427,Alejandro Korn,0,5427
+ROCA,ROCA-sunday,ROCA-sunday-1145,Bosques,0,1145
+ROCA,ROCA-sunday,ROCA-sunday-3129,Ezeiza,0,3129
+ROCA,ROCA-sunday,ROCA-sunday-2067,Bosques,0,2067
+ROCA,ROCA-sunday,ROCA-sunday-5431,Alejandro Korn,0,5431
+ROCA,ROCA-sunday,ROCA-sunday-4637,Cañuelas,0,4637
+ROCA,ROCA-sunday,ROCA-sunday-1149,Bosques,0,1149
+ROCA,ROCA-sunday,ROCA-sunday-3133,Ezeiza,0,3133
+ROCA,ROCA-sunday,ROCA-sunday-4169,La Plata,0,4169
+ROCA,ROCA-sunday,ROCA-sunday-5435,Alejandro Korn,0,5435
+ROCA,ROCA-sunday,ROCA-sunday-1153,Bosques,0,1153
+ROCA,ROCA-sunday,ROCA-sunday-1435,Gutiérrez,0,1435
+ROCA,ROCA-sunday,ROCA-sunday-3137,Ezeiza,0,3137
+ROCA,ROCA-sunday,ROCA-sunday-4171,Berazategui,0,4171
+ROCA,ROCA-sunday,ROCA-sunday-5439,Alejandro Korn,0,5439
+ROCA,ROCA-sunday,ROCA-sunday-1157,Bosques,0,1157
+ROCA,ROCA-sunday,ROCA-sunday-4639,Cañuelas,0,4639
+ROCA,ROCA-sunday,ROCA-sunday-3141,Ezeiza,0,3141
+ROCA,ROCA-sunday,ROCA-sunday-4173,La Plata,0,4173
+ROCA,ROCA-sunday,ROCA-sunday-1161,Bosques,0,1161
+ROCA,ROCA-sunday,ROCA-sunday-5443,Alejandro Korn,0,5443
+ROCA,ROCA-sunday,ROCA-sunday-1437,Gutiérrez,0,1437
+ROCA,ROCA-sunday,ROCA-sunday-3145,Ezeiza,0,3145
+ROCA,ROCA-sunday,ROCA-sunday-1165,Bosques,0,1165
+ROCA,ROCA-sunday,ROCA-sunday-4641,Cañuelas,0,4641
+ROCA,ROCA-sunday,ROCA-sunday-5447,Alejandro Korn,0,5447
+ROCA,ROCA-sunday,ROCA-sunday-3149,Ezeiza,0,3149
+ROCA,ROCA-sunday,ROCA-sunday-3553,Glew,0,3553
+ROCA,ROCA-sunday,ROCA-sunday-4643,Cañuelas,0,4643
+ROCA,ROCA-sunday,ROCA-sunday-1439,Gutiérrez,0,1439
+ROCA,ROCA-sunday,ROCA-sunday-3925,Llavallol,0,3925
+ROCA,ROCA-sunday,ROCA-sunday-3943,Llavallol,0,3943
+ROCA,ROCA-sunday,ROCA-sunday-3400,Plaza Constitución,1,3400
+ROCA,ROCA-sunday,ROCA-sunday-3002,Plaza Constitución,1,3002
+ROCA,ROCA-sunday,ROCA-sunday-5304,Plaza Constitución,1,5304
+ROCA,ROCA-sunday,ROCA-sunday-3906,Plaza Constitución,1,3906
+ROCA,ROCA-sunday,ROCA-sunday-4102,Plaza Constitución,1,4102
+ROCA,ROCA-sunday,ROCA-sunday-3006,Plaza Constitución,1,3006
+ROCA,ROCA-sunday,ROCA-sunday-5308,Plaza Constitución,1,5308
+ROCA,ROCA-sunday,ROCA-sunday-1010,Plaza Constitución,1,1010
+ROCA,ROCA-sunday,ROCA-sunday-4608,Ezeiza,1,4608
+ROCA,ROCA-sunday,ROCA-sunday-3010,Plaza Constitución,1,3010
+ROCA,ROCA-sunday,ROCA-sunday-4106,Plaza Constitución,1,4106
+ROCA,ROCA-sunday,ROCA-sunday-1014,Plaza Constitución,1,1014
+ROCA,ROCA-sunday,ROCA-sunday-5312,Plaza Constitución,1,5312
+ROCA,ROCA-sunday,ROCA-sunday-4104,Plaza Constitución,1,4104
+ROCA,ROCA-sunday,ROCA-sunday-3918,Plaza Constitución,1,3918
+ROCA,ROCA-sunday,ROCA-sunday-3014,Plaza Constitución,1,3014
+ROCA,ROCA-sunday,ROCA-sunday-4610,Ezeiza,1,4610
+ROCA,ROCA-sunday,ROCA-sunday-1022,Plaza Constitución,1,1022
+ROCA,ROCA-sunday,ROCA-sunday-5316,Plaza Constitución,1,5316
+ROCA,ROCA-sunday,ROCA-sunday-2008,Plaza Constitución,1,2008
+ROCA,ROCA-sunday,ROCA-sunday-1408,Bosques,1,1408
+ROCA,ROCA-sunday,ROCA-sunday-4110,Plaza Constitución,1,4110
+ROCA,ROCA-sunday,ROCA-sunday-1026,Plaza Constitución,1,1026
+ROCA,ROCA-sunday,ROCA-sunday-3018,Plaza Constitución,1,3018
+ROCA,ROCA-sunday,ROCA-sunday-5320,Plaza Constitución,1,5320
+ROCA,ROCA-sunday,ROCA-sunday-4612,Ezeiza,1,4612
+ROCA,ROCA-sunday,ROCA-sunday-1030,Plaza Constitución,1,1030
+ROCA,ROCA-sunday,ROCA-sunday-2012,Plaza Constitución,1,2012
+ROCA,ROCA-sunday,ROCA-sunday-3022,Plaza Constitución,1,3022
+ROCA,ROCA-sunday,ROCA-sunday-1410,Bosques,1,1410
+ROCA,ROCA-sunday,ROCA-sunday-802,Alejandro Korn,1,802
+ROCA,ROCA-sunday,ROCA-sunday-4114,Plaza Constitución,1,4114
+ROCA,ROCA-sunday,ROCA-sunday-5324,Plaza Constitución,1,5324
+ROCA,ROCA-sunday,ROCA-sunday-1034,Plaza Constitución,1,1034
+ROCA,ROCA-sunday,ROCA-sunday-4510,Temperley,1,4510
+ROCA,ROCA-sunday,ROCA-sunday-4614,Ezeiza,1,4614
+ROCA,ROCA-sunday,ROCA-sunday-3026,Plaza Constitución,1,3026
+ROCA,ROCA-sunday,ROCA-sunday-1038,Plaza Constitución,1,1038
+ROCA,ROCA-sunday,ROCA-sunday-5328,Plaza Constitución,1,5328
+ROCA,ROCA-sunday,ROCA-sunday-2016,Plaza Constitución,1,2016
+ROCA,ROCA-sunday,ROCA-sunday-1412,Bosques,1,1412
+ROCA,ROCA-sunday,ROCA-sunday-4118,Plaza Constitución,1,4118
+ROCA,ROCA-sunday,ROCA-sunday-3030,Plaza Constitución,1,3030
+ROCA,ROCA-sunday,ROCA-sunday-1042,Plaza Constitución,1,1042
+ROCA,ROCA-sunday,ROCA-sunday-5332,Plaza Constitución,1,5332
+ROCA,ROCA-sunday,ROCA-sunday-4616,Ezeiza,1,4616
+ROCA,ROCA-sunday,ROCA-sunday-3034,Plaza Constitución,1,3034
+ROCA,ROCA-sunday,ROCA-sunday-1046,Plaza Constitución,1,1046
+ROCA,ROCA-sunday,ROCA-sunday-5336,Plaza Constitución,1,5336
+ROCA,ROCA-sunday,ROCA-sunday-2020,Plaza Constitución,1,2020
+ROCA,ROCA-sunday,ROCA-sunday-1414,Bosques,1,1414
+ROCA,ROCA-sunday,ROCA-sunday-4122,Plaza Constitución,1,4122
+ROCA,ROCA-sunday,ROCA-sunday-3038,Plaza Constitución,1,3038
+ROCA,ROCA-sunday,ROCA-sunday-1050,Plaza Constitución,1,1050
+ROCA,ROCA-sunday,ROCA-sunday-5340,Plaza Constitución,1,5340
+ROCA,ROCA-sunday,ROCA-sunday-4618,Ezeiza,1,4618
+ROCA,ROCA-sunday,ROCA-sunday-3042,Plaza Constitución,1,3042
+ROCA,ROCA-sunday,ROCA-sunday-1054,Plaza Constitución,1,1054
+ROCA,ROCA-sunday,ROCA-sunday-2024,Plaza Constitución,1,2024
+ROCA,ROCA-sunday,ROCA-sunday-3444,Plaza Constitución,1,3444
+ROCA,ROCA-sunday,ROCA-sunday-4126,Plaza Constitución,1,4126
+ROCA,ROCA-sunday,ROCA-sunday-1416,Bosques,1,1416
+ROCA,ROCA-sunday,ROCA-sunday-3046,Plaza Constitución,1,3046
+ROCA,ROCA-sunday,ROCA-sunday-1058,Plaza Constitución,1,1058
+ROCA,ROCA-sunday,ROCA-sunday-5348,Plaza Constitución,1,5348
+ROCA,ROCA-sunday,ROCA-sunday-4620,Ezeiza,1,4620
+ROCA,ROCA-sunday,ROCA-sunday-3050,Plaza Constitución,1,3050
+ROCA,ROCA-sunday,ROCA-sunday-1062,Plaza Constitución,1,1062
+ROCA,ROCA-sunday,ROCA-sunday-4514,Temperley,1,4514
+ROCA,ROCA-sunday,ROCA-sunday-2028,Plaza Constitución,1,2028
+ROCA,ROCA-sunday,ROCA-sunday-3452,Plaza Constitución,1,3452
+ROCA,ROCA-sunday,ROCA-sunday-4130,Plaza Constitución,1,4130
+ROCA,ROCA-sunday,ROCA-sunday-1418,Bosques,1,1418
+ROCA,ROCA-sunday,ROCA-sunday-3054,Plaza Constitución,1,3054
+ROCA,ROCA-sunday,ROCA-sunday-1066,Plaza Constitución,1,1066
+ROCA,ROCA-sunday,ROCA-sunday-5356,Plaza Constitución,1,5356
+ROCA,ROCA-sunday,ROCA-sunday-804,Alejandro Korn,1,804
+ROCA,ROCA-sunday,ROCA-sunday-4622,Ezeiza,1,4622
+ROCA,ROCA-sunday,ROCA-sunday-3058,Plaza Constitución,1,3058
+ROCA,ROCA-sunday,ROCA-sunday-504,Cañuelas,1,504
+ROCA,ROCA-sunday,ROCA-sunday-1070,Plaza Constitución,1,1070
+ROCA,ROCA-sunday,ROCA-sunday-3460,Plaza Constitución,1,3460
+ROCA,ROCA-sunday,ROCA-sunday-4134,Plaza Constitución,1,4134
+ROCA,ROCA-sunday,ROCA-sunday-2032,Plaza Constitución,1,2032
+ROCA,ROCA-sunday,ROCA-sunday-3062,Plaza Constitución,1,3062
+ROCA,ROCA-sunday,ROCA-sunday-1074,Plaza Constitución,1,1074
+ROCA,ROCA-sunday,ROCA-sunday-1420,Bosques,1,1420
+ROCA,ROCA-sunday,ROCA-sunday-5364,Plaza Constitución,1,5364
+ROCA,ROCA-sunday,ROCA-sunday-4624,Ezeiza,1,4624
+ROCA,ROCA-sunday,ROCA-sunday-3066,Plaza Constitución,1,3066
+ROCA,ROCA-sunday,ROCA-sunday-1078,Plaza Constitución,1,1078
+ROCA,ROCA-sunday,ROCA-sunday-2036,Plaza Constitución,1,2036
+ROCA,ROCA-sunday,ROCA-sunday-3468,Plaza Constitución,1,3468
+ROCA,ROCA-sunday,ROCA-sunday-4138,Plaza Constitución,1,4138
+ROCA,ROCA-sunday,ROCA-sunday-3070,Plaza Constitución,1,3070
+ROCA,ROCA-sunday,ROCA-sunday-1082,Plaza Constitución,1,1082
+ROCA,ROCA-sunday,ROCA-sunday-5372,Plaza Constitución,1,5372
+ROCA,ROCA-sunday,ROCA-sunday-1422,Bosques,1,1422
+ROCA,ROCA-sunday,ROCA-sunday-3074,Plaza Constitución,1,3074
+ROCA,ROCA-sunday,ROCA-sunday-4626,Ezeiza,1,4626
+ROCA,ROCA-sunday,ROCA-sunday-1086,Plaza Constitución,1,1086
+ROCA,ROCA-sunday,ROCA-sunday-2040,Plaza Constitución,1,2040
+ROCA,ROCA-sunday,ROCA-sunday-3476,Plaza Constitución,1,3476
+ROCA,ROCA-sunday,ROCA-sunday-4142,Plaza Constitución,1,4142
+ROCA,ROCA-sunday,ROCA-sunday-3078,Plaza Constitución,1,3078
+ROCA,ROCA-sunday,ROCA-sunday-1090,Plaza Constitución,1,1090
+ROCA,ROCA-sunday,ROCA-sunday-5380,Plaza Constitución,1,5380
+ROCA,ROCA-sunday,ROCA-sunday-1424,Bosques,1,1424
+ROCA,ROCA-sunday,ROCA-sunday-3082,Plaza Constitución,1,3082
+ROCA,ROCA-sunday,ROCA-sunday-1094,Plaza Constitución,1,1094
+ROCA,ROCA-sunday,ROCA-sunday-4518,Temperley,1,4518
+ROCA,ROCA-sunday,ROCA-sunday-4628,Ezeiza,1,4628
+ROCA,ROCA-sunday,ROCA-sunday-2044,Plaza Constitución,1,2044
+ROCA,ROCA-sunday,ROCA-sunday-3484,Plaza Constitución,1,3484
+ROCA,ROCA-sunday,ROCA-sunday-4146,Plaza Constitución,1,4146
+ROCA,ROCA-sunday,ROCA-sunday-3086,Plaza Constitución,1,3086
+ROCA,ROCA-sunday,ROCA-sunday-1098,Plaza Constitución,1,1098
+ROCA,ROCA-sunday,ROCA-sunday-5388,Plaza Constitución,1,5388
+ROCA,ROCA-sunday,ROCA-sunday-3090,Plaza Constitución,1,3090
+ROCA,ROCA-sunday,ROCA-sunday-1102,Plaza Constitución,1,1102
+ROCA,ROCA-sunday,ROCA-sunday-1426,Bosques,1,1426
+ROCA,ROCA-sunday,ROCA-sunday-4630,Ezeiza,1,4630
+ROCA,ROCA-sunday,ROCA-sunday-806,Alejandro Korn,1,806
+ROCA,ROCA-sunday,ROCA-sunday-2048,Plaza Constitución,1,2048
+ROCA,ROCA-sunday,ROCA-sunday-3492,Plaza Constitución,1,3492
+ROCA,ROCA-sunday,ROCA-sunday-4150,Plaza Constitución,1,4150
+ROCA,ROCA-sunday,ROCA-sunday-3094,Plaza Constitución,1,3094
+ROCA,ROCA-sunday,ROCA-sunday-1106,Plaza Constitución,1,1106
+ROCA,ROCA-sunday,ROCA-sunday-5396,Plaza Constitución,1,5396
+ROCA,ROCA-sunday,ROCA-sunday-3098,Plaza Constitución,1,3098
+ROCA,ROCA-sunday,ROCA-sunday-1110,Plaza Constitución,1,1110
+ROCA,ROCA-sunday,ROCA-sunday-4632,Ezeiza,1,4632
+ROCA,ROCA-sunday,ROCA-sunday-1428,Bosques,1,1428
+ROCA,ROCA-sunday,ROCA-sunday-2052,Plaza Constitución,1,2052
+ROCA,ROCA-sunday,ROCA-sunday-3500,Plaza Constitución,1,3500
+ROCA,ROCA-sunday,ROCA-sunday-4154,Plaza Constitución,1,4154
+ROCA,ROCA-sunday,ROCA-sunday-3102,Plaza Constitución,1,3102
+ROCA,ROCA-sunday,ROCA-sunday-1114,Plaza Constitución,1,1114
+ROCA,ROCA-sunday,ROCA-sunday-508,Cañuelas,1,508
+ROCA,ROCA-sunday,ROCA-sunday-5404,Plaza Constitución,1,5404
+ROCA,ROCA-sunday,ROCA-sunday-3106,Plaza Constitución,1,3106
+ROCA,ROCA-sunday,ROCA-sunday-1118,Plaza Constitución,1,1118
+ROCA,ROCA-sunday,ROCA-sunday-2056,Plaza Constitución,1,2056
+ROCA,ROCA-sunday,ROCA-sunday-3508,Plaza Constitución,1,3508
+ROCA,ROCA-sunday,ROCA-sunday-4158,Plaza Constitución,1,4158
+ROCA,ROCA-sunday,ROCA-sunday-4634,Ezeiza,1,4634
+ROCA,ROCA-sunday,ROCA-sunday-1430,Bosques,1,1430
+ROCA,ROCA-sunday,ROCA-sunday-3110,Plaza Constitución,1,3110
+ROCA,ROCA-sunday,ROCA-sunday-1122,Plaza Constitución,1,1122
+ROCA,ROCA-sunday,ROCA-sunday-5412,Plaza Constitución,1,5412
+ROCA,ROCA-sunday,ROCA-sunday-4522,Temperley,1,4522
+ROCA,ROCA-sunday,ROCA-sunday-3114,Plaza Constitución,1,3114
+ROCA,ROCA-sunday,ROCA-sunday-1126,Plaza Constitución,1,1126
+ROCA,ROCA-sunday,ROCA-sunday-2060,Plaza Constitución,1,2060
+ROCA,ROCA-sunday,ROCA-sunday-3516,Plaza Constitución,1,3516
+ROCA,ROCA-sunday,ROCA-sunday-4162,Plaza Constitución,1,4162
+ROCA,ROCA-sunday,ROCA-sunday-4636,Ezeiza,1,4636
+ROCA,ROCA-sunday,ROCA-sunday-3118,Plaza Constitución,1,3118
+ROCA,ROCA-sunday,ROCA-sunday-1130,Plaza Constitución,1,1130
+ROCA,ROCA-sunday,ROCA-sunday-1432,Bosques,1,1432
+ROCA,ROCA-sunday,ROCA-sunday-5420,Plaza Constitución,1,5420
+ROCA,ROCA-sunday,ROCA-sunday-3122,Plaza Constitución,1,3122
+ROCA,ROCA-sunday,ROCA-sunday-1134,Plaza Constitución,1,1134
+ROCA,ROCA-sunday,ROCA-sunday-2064,Plaza Constitución,1,2064
+ROCA,ROCA-sunday,ROCA-sunday-3524,Plaza Constitución,1,3524
+ROCA,ROCA-sunday,ROCA-sunday-4166,Plaza Constitución,1,4166
+ROCA,ROCA-sunday,ROCA-sunday-4638,Ezeiza,1,4638
+ROCA,ROCA-sunday,ROCA-sunday-3126,Plaza Constitución,1,3126
+ROCA,ROCA-sunday,ROCA-sunday-1138,Plaza Constitución,1,1138
+ROCA,ROCA-sunday,ROCA-sunday-5428,Plaza Constitución,1,5428
+ROCA,ROCA-sunday,ROCA-sunday-1434,Bosques,1,1434
+ROCA,ROCA-sunday,ROCA-sunday-3130,Plaza Constitución,1,3130
+ROCA,ROCA-sunday,ROCA-sunday-1142,Plaza Constitución,1,1142
+ROCA,ROCA-sunday,ROCA-sunday-2068,Plaza Constitución,1,2068
+ROCA,ROCA-sunday,ROCA-sunday-3532,Plaza Constitución,1,3532
+ROCA,ROCA-sunday,ROCA-sunday-4170,Plaza Constitución,1,4170
+ROCA,ROCA-sunday,ROCA-sunday-4640,Ezeiza,1,4640
+ROCA,ROCA-sunday,ROCA-sunday-808,Alejandro Korn,1,808
+ROCA,ROCA-sunday,ROCA-sunday-3134,Plaza Constitución,1,3134
+ROCA,ROCA-sunday,ROCA-sunday-1146,Plaza Constitución,1,1146
+ROCA,ROCA-sunday,ROCA-sunday-5436,Plaza Constitución,1,5436
+ROCA,ROCA-sunday,ROCA-sunday-1436,Bosques,1,1436
+ROCA,ROCA-sunday,ROCA-sunday-3138,Plaza Constitución,1,3138
+ROCA,ROCA-sunday,ROCA-sunday-1150,Plaza Constitución,1,1150
+ROCA,ROCA-sunday,ROCA-sunday-4174,Plaza Constitución,1,4174
+ROCA,ROCA-sunday,ROCA-sunday-4642,Ezeiza,1,4642
+ROCA,ROCA-sunday,ROCA-sunday-3142,Plaza Constitución,1,3142
+ROCA,ROCA-sunday,ROCA-sunday-1154,Plaza Constitución,1,1154
+ROCA,ROCA-sunday,ROCA-sunday-5444,Plaza Constitución,1,5444
+ROCA,ROCA-sunday,ROCA-sunday-3148,Plaza Constitución,1,3148
+ROCA,ROCA-sunday,ROCA-sunday-1438,Bosques,1,1438
+ROCA,ROCA-sunday,ROCA-sunday-4694,Temperley,1,4694
+ROCA,ROCA-sunday,ROCA-sunday-1158,Plaza Constitución,1,1158
+ROCA,ROCA-sunday,ROCA-sunday-5448,Plaza Constitución,1,5448
+ROCA,ROCA-sunday,ROCA-sunday-4696,Temperley,1,4696
+ROCA,ROCA-sunday,ROCA-sunday-1562,Temperley,1,1562
+ROCA,ROCA-sunday,ROCA-sunday-5452,Plaza Constitución,1,5452
+ROCA,ROCA-sunday,ROCA-sunday-1568,Temperley,1,1568

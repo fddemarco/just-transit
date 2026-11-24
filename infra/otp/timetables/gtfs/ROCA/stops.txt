@@ -1,0 +1,90 @@
+stop_id,stop_name,stop_lat,stop_lon
+ROCA-constitucion,Plaza Constitución,-34.630171,-58.380583
+ROCA-kosteki,D. Santillán y M. Kosteki,-34.66139,-58.376832
+ROCA-sarandi,Sarandí,-34.678748,-58.344963
+ROCA-dominico,Villa Domínico,-34.691536,-58.32535
+ROCA-wilde,Wilde,-34.697589,-58.311194
+ROCA-don_bosco,Don Bosco,-34.703324,-58.296172
+ROCA-bernal,Bernal,-34.709261,-58.280569
+ROCA-quilmes,Quilmes,-34.724646,-58.260659
+ROCA-ezpeleta,Ezpeleta,-34.751851,-58.234186
+ROCA-berazategui,Berazategui,-34.764098,-58.208443
+ROCA-platanos,Plátanos,-34.782336,-58.17076
+ROCA-hudson,Hudson,-34.791119,-58.155269
+ROCA-pereyra,Pereyra,-34.83663,-58.09454
+ROCA-villa_elisa,Villa Elisa,-34.849586,-58.075185
+ROCA-city_bell,City Bell,-34.865724,-58.042049
+ROCA-gonnet,Gonnet,-34.879841,-58.010786
+ROCA-ringuelet,Ringuelet,-34.881388,-57.996062
+ROCA-tolosa,Tolosa,-34.890955,-57.968098
+ROCA-la_plata,La Plata,-34.903894,-57.950174
+ROCA-gerli,Gerli,-34.685729,-58.382637
+ROCA-lanus,Lanús,-34.707454,-58.390637
+ROCA-escalada,Remedios de Escalada,-34.727092,-58.393661
+ROCA-banfield,Banfield,-34.743611,-58.395425
+ROCA-lomas,Lomas de Zamora,-34.761032,-58.397313
+ROCA-temperley,Temperley,-34.775924,-58.396357
+ROCA-adrogue,Adrogué,-34.797848,-58.394274
+ROCA-burzaco,Burzaco,-34.825148,-58.391372
+ROCA-longchamps,Longchamps,-34.859588,-58.387199
+ROCA-glew,Glew,-34.88865,-58.383703
+ROCA-guernica,Guernica,-34.917915,-58.380561
+ROCA-korn,Alejandro Korn,-34.98041,-58.373814
+ROCA-turdera,Turdera,-34.795053,-58.407878
+ROCA-llavallol,Llavallol,-34.797071,-58.429155
+ROCA-guillon,Luis Guillón,-34.803218,-58.44855
+ROCA-monte_grande,Monte Grande,-34.814434,-58.469699
+ROCA-jaguel,El Jagüel,-34.833227,-58.496165
+ROCA-ezeiza,Ezeiza,-34.854084,-58.522815
+ROCA-union_ferroviaria,Unión Ferroviaria,-34.870119,-58.543264
+ROCA-tristan_suarez,Tristán Suárez,-34.889203,-58.567738
+ROCA-spegazzini,Carlos Spegazzini,-34.909907,-58.594265
+ROCA-maximo_paz,Máximo Paz,-34.936288,-58.620545
+ROCA-casares,Vicente Casares,-34.962181,-58.647847
+ROCA-petion,Alejandro Petión,-34.977539,-58.674357
+ROCA-kloosterman,Kloosterman,-34.986356,-58.689583
+ROCA-levene,Ricardo Levene,-35.021618,-58.723774
+ROCA-canuelas,Cañuelas,-35.059225,-58.754177
+ROCA-marmol,José Mármol,-34.791958,-58.380941
+ROCA-calzada,Rafael Calzada,-34.796673,-58.359172
+ROCA-claypole,Claypole,-34.80118,-58.338237
+ROCA-ardigo,Dante Ardigó,-34.808388,-58.30483
+ROCA-varela,Florencio Varela,-34.811123,-58.274268
+ROCA-zeballos,Zeballos,-34.810638,-58.259417
+ROCA-bosques,Bosques,-34.819599,-58.23008
+ROCA-santa_sofia,Santa Sofía,-34.825028,-58.213265
+ROCA-gutierrez,Gutiérrez,-34.833207,-58.188026
+ROCA-sourigues,Sourigues,-34.806581,-58.212739
+ROCA-ranelagh,Ranelagh,-34.789372,-58.203193
+ROCA-villa_espana,Villa España,-34.77445,-58.19493
+ROCA-hospital_ezeiza,Hospital Ezeiza,-34.864598,-58.536151
+ROCA-cuenca_alta,Hospital Cuenca Alta Néstor Kirchner,-35.026962,-58.729682
+ROCA-hospital_espanol,Hospital Español,-34.786075,-58.408256
+ROCA-santa_catalina,Santa Catalina,-34.780334,-58.437401
+ROCA-juan_xxiii,Juan XXIII,-34.771394,-58.444114
+ROCA-km34,Km 34,-34.743332,-58.46513
+ROCA-turner,P. P. Turner,-34.732978,-58.475226
+ROCA-de_elia,De Elía,-34.709832,-58.506143
+ROCA-tablada,Tablada,-34.693021,-58.528132
+ROCA-san_justo,San Justo,-34.673851,-58.555837
+ROCA-brian,Ing. S. Brian,-34.658154,-58.572987
+ROCA-haedo,Haedo,-34.644975,-58.59176
+ROCA-avenida_7,Avenida 7,-34.931504,-57.928013
+ROCA-circunvalacion,Circunvalación,-34.935914,-57.93286
+ROCA-meridiano_v,Meridiano V,-34.940517,-57.937882
+ROCA-san_juan_de_dios,Hospital San Juan de Dios,-34.948234,-57.946637
+ROCA-arquitectura,Arquitectura,-34.904941,-57.943142
+ROCA-informatica,Informática,-34.903364,-57.935732
+ROCA-medicina,Medicina,-34.909051,-57.927845
+ROCA-periodismo,Periodismo,-34.912205,-57.924265
+ROCA-diagonal_73,Diagonal 73,-34.920327,-57.919044
+ROCA-policlinico,Policlínico,-34.925305,-57.921304
+ROCA-la_noria,La Noria,-35.165138,-58.788185
+ROCA-abbott,Abbott,-35.28142,-58.802939
+ROCA-monte,Monte,-35.436653,-58.817666
+ROCA-domselaar,Domselaar,-35.070175,-58.290625
+ROCA-brandsen,Coronel Brandsen,-35.167737,-58.232015
+ROCA-jeppener,Jeppener,-35.277668,-58.19826
+ROCA-altamirano,Altamirano,-35.36117,-58.151208
+ROCA-gandara,Gándara,-35.449787,-58.093731
+ROCA-chascomus,Chascomús,-35.579084,-57.982387

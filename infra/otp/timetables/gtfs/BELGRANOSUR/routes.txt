@@ -1,0 +1,2 @@
+route_id,agency_id,route_short_name,route_long_name,route_type
+BELGRANOSUR,TRENES_ARGENTINOS,Belgrano Sur,Línea Belgrano Sur,2

@@ -1,0 +1,38 @@
+stop_id,stop_name,stop_lat,stop_lon
+SARMIENTO-once,Once,-34.60865,-58.408867
+SARMIENTO-caballito,Caballito,-34.619244,-58.443652
+SARMIENTO-flores,Flores,-34.62785,-58.466177
+SARMIENTO-floresta,Floresta,-34.632376,-58.480891
+SARMIENTO-villa_luro,Villa Luro,-34.636249,-58.502131
+SARMIENTO-liniers,Liniers,-34.638873,-58.526341
+SARMIENTO-ciudadela,Ciudadela,-34.639923,-58.541123
+SARMIENTO-ramos_mejia,Ramos Mejía,-34.640454,-58.564376
+SARMIENTO-haedo,Haedo,-34.644533,-58.591853
+SARMIENTO-moron,Morón,-34.648223,-58.619813
+SARMIENTO-castelar,Castelar,-34.652156,-58.642526
+SARMIENTO-ituzaingo,Ituzaingó,-34.659651,-58.666387
+SARMIENTO-padua,S. A. de Padua,-34.665426,-58.697997
+SARMIENTO-merlo,Merlo,-34.664469,-58.727685
+SARMIENTO-paso_del_rey,Paso del Rey,-34.658267,-58.761941
+SARMIENTO-moreno,Moreno,-34.650444,-58.789598
+SARMIENTO-km34_5,"Km 34,5",-34.680174,-58.760241
+SARMIENTO-ferrari,A. Ferrari,-34.706078,-58.779433
+SARMIENTO-acosta,Mariano Acosta,-34.724325,-58.792954
+SARMIENTO-marcos_paz,Marcos Paz,-34.783056,-58.836545
+SARMIENTO-zamudio,Zamudio,-34.857899,-58.892195
+SARMIENTO-hornos,Hornos,-34.892303,-58.917861
+SARMIENTO-las_heras,Las Heras,-34.92794,-58.94443
+SARMIENTO-la_reja,La Reja,-34.639717,-58.828458
+SARMIENTO-alvarez,Fco. Álvarez,-34.632205,-58.855319
+SARMIENTO-marin,Ing. P. Marín,-34.622734,-58.893542
+SARMIENTO-malvinas,Las Malvinas,-34.616072,-58.922084
+SARMIENTO-rodriguez,Gral. Rodríguez,-34.608871,-58.952925
+SARMIENTO-fraternidad,La Fraternidad,-34.5984,-58.997844
+SARMIENTO-lezica,Lezica y Torrezuri,-34.584605,-59.056785
+SARMIENTO-univ_lujan,Univ. de Luján,-34.577424,-59.087407
+SARMIENTO-lujan,Luján,-34.577687,-59.105092
+SARMIENTO-jauregui,Jáuregui,-34.600627,-59.173488
+SARMIENTO-olivera,Olivera,-34.627927,-59.255398
+SARMIENTO-gowland,Gowland,-34.64782,-59.352839
+SARMIENTO-mercedes,Mercedes,-34.657494,-59.433666
+SARMIENTO-ricardo_cal,Maquinista Ricardo Cal,-34.744699,-58.808096

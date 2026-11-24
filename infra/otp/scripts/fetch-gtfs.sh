@@ -12,6 +12,6 @@ curl -fL --retry 3 -o "$DATA/trenes-gtfs.zip" \
   "${TRENES_GTFS_URL:-https://cdn.buenosaires.gob.ar/datosabiertos/datasets/trenes-gtfs/trenes-gtfs.zip}"
 # Replays an expired timetable on current dates (no-op for a current feed). Legs from it are flagged approximate.
 python3 -I "$(dirname "$0")/roll-gtfs-calendar.py" "$DATA/trenes-gtfs.zip"
-# Lines with no GTFS at all (Belgrano Norte, Urquiza): committed GTFS parsed from operator PDFs, see timetables/.
-python3 -I "$OTP_DIR/timetables/pack.py" "$DATA/timetables-gtfs.zip"
+# Lines parsed from current operator PDFs (committed GTFS, see timetables/). Also removes the 2020 TRE routes they replace.
+python3 -I "$OTP_DIR/timetables/pack.py" "$DATA/timetables-gtfs.zip" TRE="$DATA/trenes-gtfs.zip"
 for f in "$DATA"/*-gtfs.zip; do unzip -tq "$f" >/dev/null && echo "ok  $(basename "$f") $(du -h "$f" | cut -f1)"; done

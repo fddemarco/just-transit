@@ -14,18 +14,32 @@ version that wrote them. When upgrading, also replace `packages/core/test/otp-<v
 Local setup: `cp .env.example .env` and fill in the API Transporte credentials. Requires Docker.
 
 ## Operator timetables (`timetables/`)
-Belgrano Norte (Ferrovías) and Urquiza (Metrovías) have no GTFS anywhere, so their GTFS is parsed from the operators'
-timetable PDFs and **committed** under `timetables/gtfs/<LINE>/`. The build only packs it (`pack.py` → `timetables-gtfs.zip`,
-feedId `TT`), so CI doesn't depend on the operator sites (Metrovías returns 403 to scripts) or on poppler.
+Commuter trains have no current open GTFS, so it is parsed from the operators' timetable PDFs: Belgrano Norte
+(Ferrovías), Urquiza (Metrovías), and the Trenes Argentinos lines Roca, Sarmiento, Mitre, San Martín, Belgrano Sur and
+Tren de la Costa. The GTFS is
+**committed** under `timetables/gtfs/<LINE>/`. The build only packs it (`pack.py` → `timetables-gtfs.zip`, feedId `TT`),
+so CI doesn't depend on the operator sites (Metrovías returns 403 to scripts) or on poppler. `pack.py` also removes the 2020
+TRE routes listed under `replaces`, so a branch is never served twice. Only Mitre's Retiro–J. L. Suárez / Bmé. Mitre
+still comes from TRE, and it stays labeled approximate. Its timetable page refuses scripted access (403), so download
+that PDF in a browser, add it as a `MITRE` source, and add TRE routes 7 and 9 to `replaces`.
+Suspended services are removed, not replaced: Cañuelas–Lobos (Roca), Tomás Jofré–Mercedes (Belgrano Sur). Services
+limited for works are parsed as printed: Merlo–Las Heras (Sarmiento), Victoria–Los Cardales (Mitre).
 
 When an operator publishes a new timetable:
-1. Download the PDF in a browser (links in `timetables/lines.json` → `source`).
-2. Run `python3 -I infra/otp/timetables/pdf2gtfs.py <LINE> <file.pdf>` (needs `pdftotext` from poppler-utils).
-3. Update `source.pdf`, `source.title` and `source.valid_from`, plus the page map if the page layout changed.
+1. Download every PDF of the line in a browser (`sources` in `timetables/lines.json`). Trains are merged across a line's
+   PDFs by train number, so all of them are needed.
+2. Run `python3 -I infra/otp/timetables/pdf2gtfs.py <LINE> <source>=<file.pdf> ...`. A line with a single source takes
+   just the file. Needs `pdftotext` from poppler-utils.
+3. Update the sources' `pdf`, `title` and `valid_from`, plus the page map and patterns if a layout changed.
 4. Review the `gtfs/<LINE>/` diff and commit.
 
-The parser is strict: column/row counts must match the stop list, and every trip must run forward in time, so a layout
-change or a typo fails the run. Typos in the source PDF go in `corrections` in `lines.json`. A correction only applies
+A page holds one or more tables, and each has a `pattern`: its stations in column order. Several day types stacked on
+one page are split into `bands` by a heading phrase, e.g. "Trenes a Merlo". Pattern entries starting with `-` are
+columns that aren't stops, such as a connection to Retiro. Day types: weekday, saturday, sunday, monday_saturday,
+weekend, daily. Patterns leave out columns
+that never have times, such as stations closed for works. The parser is strict: column/row counts must match the
+patterns, every trip must run forward in time, and a train printed in several tables or PDFs must have the same times
+at the stops they share. So a layout change or a typo fails the run. Typos in the source PDF go in `corrections` in `lines.json`. A correction only applies
 while the cell still holds the wrong value, and one that no longer matches fails the run. Stops and their order come
 from the OSM route relations in `osm_relation`.
 Not modeled: holiday exceptions. Sunday service also runs on holidays, and per-trip footnotes such as Urquiza's
@@ -49,8 +63,13 @@ Repo setup: secrets `APITRANSPORTE_CLIENT_ID` and `APITRANSPORTE_CLIENT_SECRET`,
 - [x] Street build measured: 42 s, ~2 GB peak, 82 MB. Graph builds moved to GitHub Actions.
 - [x] Belgrano Norte and Urquiza: GTFS built from the operator PDFs (`timetables/`). Checked end to end in OTP: planned trips
       match the PDFs.
-- [ ] Replace the rolled 2020 Trenes Argentinos lines with `timetables/` lines parsed from the argentina.gob.ar PDFs, one
-      line at a time (Roca first). Each one also needs its stops removed from the TRE feed.
+- [x] Roca core branches (La Plata, Glew/Korn, Ezeiza/Cañuelas, Bosques/Gutiérrez) parsed from the 26/10/2026 PDFs, and
+      their 2020 TRE routes removed. Checked end to end in OTP.
+- [x] All Roca, Sarmiento, Mitre (except J. L. Suárez / Bmé. Mitre), San Martín, Belgrano Sur and Tren de la Costa
+      services parsed from the current PDFs. Checked end to end in OTP: one planned trip per line. Trains-only graph: ~1 GB
+      serving.
+- [ ] Mitre Retiro–J. L. Suárez / Bmé. Mitre PDF (page blocked for scripts; download it by hand).
+- [ ] Holidays: Sunday service stands in, and per-trip footnotes / "días no laborables" pages are ignored.
 - [ ] Measure the transit build and serving RAM with real GTFS, then choose the serving host. Trains only: ~1 GB serving.
 - [ ] Check that `itineraryFilterDebugProfile: LIMIT_TO_SEARCH_WINDOW` works with `after` paging, and that multiple
       access modes (`[WALK, BICYCLE_PARKING]`) return both kinds of itineraries.

@@ -1,0 +1,27 @@
+stop_id,stop_name,stop_lat,stop_lon
+BELGRANOSUR-saenz,Dr. A. Sáenz,-34.649084,-58.415839
+BELGRANOSUR-soldati,Villa Soldati,-34.662201,-58.440897
+BELGRANOSUR-illia,Pte. Illia,-34.666138,-58.450222
+BELGRANOSUR-lugano,Lugano,-34.67713,-58.47697
+BELGRANOSUR-madero,Villa Madero,-34.684098,-58.492537
+BELGRANOSUR-fournier,M. del Fournier,-34.690178,-58.50763
+BELGRANOSUR-tapiales,Tapiales,-34.702529,-58.511537
+BELGRANOSUR-castello,Ing. Castello / Km 12,-34.710542,-58.506352
+BELGRANOSUR-querandi,Querandí,-34.722369,-58.530728
+BELGRANOSUR-laferrere,Laferrere,-34.750653,-58.58425
+BELGRANOSUR-eva_duarte,M. Eva Duarte,-34.75648,-58.602045
+BELGRANOSUR-independencia,Independencia,-34.760798,-58.617341
+BELGRANOSUR-catan,González Catán,-34.771464,-58.646546
+BELGRANOSUR-bonzi,Aldo Bonzi,-34.710655,-58.514139
+BELGRANOSUR-mendeville,María S. de Mendeville,-34.712446,-58.523873
+BELGRANOSUR-ingenieros,José Ingenieros,-34.710762,-58.537256
+BELGRANOSUR-villegas,J. Villegas,-34.708965,-58.551939
+BELGRANOSUR-casanova,Isidro Casanova,-34.704464,-58.58799
+BELGRANOSUR-castillo,Rafael Castillo,-34.699697,-58.626194
+BELGRANOSUR-merlo_gomez,Merlo Gómez,-34.697171,-58.646266
+BELGRANOSUR-libertad,Libertad,-34.692177,-58.686188
+BELGRANOSUR-marinos,Marinos del C. Gral. Belgrano,-34.708681,-58.730706
+BELGRANOSUR-junio,20 de Junio,-34.780255,-58.737837
+BELGRANOSUR-marcos_paz,Marcos Paz - Braian Toledo,-34.786173,-58.829358
+BELGRANOSUR-villars,Villars,-34.828778,-58.938007
+BELGRANOSUR-lozano,Lozano,-34.851289,-59.05394

@@ -1,0 +1,23 @@
+stop_id,stop_name,stop_lat,stop_lon
+SANMARTIN-retiro,Retiro,-34.58813,-58.375689
+SANMARTIN-palermo,Palermo,-34.579661,-58.427415
+SANMARTIN-villa_del_parque,Villa del Parque,-34.60137,-58.493532
+SANMARTIN-devoto,Devoto,-34.602652,-58.512431
+SANMARTIN-saenz_pena,Sáenz Peña,-34.603153,-58.527463
+SANMARTIN-santos_lugares,Santos Lugares,-34.603674,-58.540752
+SANMARTIN-caseros,Caseros,-34.604586,-58.564492
+SANMARTIN-palomar,El Palomar,-34.604926,-58.595655
+SANMARTIN-hurlingham,Hurlingham,-34.591152,-58.632235
+SANMARTIN-morris,W. C. Morris,-34.578465,-58.65658
+SANMARTIN-bella_vista,Bella Vista,-34.563835,-58.684592
+SANMARTIN-muniz,Muñiz,-34.551366,-58.703315
+SANMARTIN-san_miguel,San Miguel,-34.543107,-58.715057
+SANMARTIN-jose_c_paz,José C. Paz,-34.519344,-58.74943
+SANMARTIN-sol_y_verde,Sol y Verde,-34.50399,-58.797603
+SANMARTIN-derqui,Pte. Derqui,-34.490954,-58.838446
+SANMARTIN-astolfi,Villa Astolfi,-34.478682,-58.876834
+SANMARTIN-pilar,Pilar,-34.468743,-58.907906
+SANMARTIN-manzanares,Manzanares,-34.452246,-59.006755
+SANMARTIN-cabred,Dr. Cabred,-34.487824,-59.075658
+SANMARTIN-villa_crespo,Villa Crespo,-34.593281,-58.448104
+SANMARTIN-paternal,La Paternal,-34.597012,-58.467215

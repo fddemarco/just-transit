@@ -1,0 +1,37 @@
+stop_id,stop_name,stop_lat,stop_lon
+MITRE-retiro,Retiro,-34.589976,-58.376129
+MITRE-torre,L. de la Torre,-34.56253,-58.436712
+MITRE-belgrano_c,Belgrano C,-34.558802,-58.448945
+MITRE-nunez,Núñez,-34.548291,-58.462852
+MITRE-rivadavia,Rivadavia,-34.53652,-58.468033
+MITRE-vicente_lopez,Vicente López,-34.524723,-58.472806
+MITRE-olivos,Olivos,-34.507714,-58.480664
+MITRE-lucila,La Lucila,-34.497598,-58.488447
+MITRE-martinez,Martínez,-34.488535,-58.49658
+MITRE-acassuso,Acassuso,-34.480069,-58.503839
+MITRE-san_isidro,San Isidro,-34.472207,-58.513383
+MITRE-beccar,Béccar,-34.460804,-58.526544
+MITRE-victoria,Victoria,-34.456153,-58.541128
+MITRE-virreyes,Virreyes,-34.450683,-58.5507
+MITRE-san_fernando,San Fernando,-34.444338,-58.558741
+MITRE-carupa,Carupá,-34.437536,-58.56744
+MITRE-tigre,Tigre,-34.423567,-58.581729
+MITRE-schweitzer,Schweitzer,-34.472099,-58.574451
+MITRE-talar,El Talar,-34.462792,-58.646004
+MITRE-camelo,López Camelo,-34.446896,-58.67739
+MITRE-garin,Garín,-34.421623,-58.736541
+MITRE-savio,Maq. Savio,-34.40675,-58.77232
+MITRE-matheu,Matheu,-34.382861,-58.82965
+MITRE-zelaya,Zelaya,-34.370351,-58.868311
+MITRE-cardales,Los Cardales,-34.330977,-58.987203
+MITRE-villa_ballester,Villa Ballester,-34.550158,-58.557078
+MITRE-bancalari,Bancalari,-34.479665,-58.60293
+MITRE-pacheco,Pacheco,-34.455833,-58.620117
+MITRE-benavidez,Benavídez,-34.409171,-58.684761
+MITRE-maschwitz,Maschwitz,-34.383022,-58.73627
+MITRE-escobar,Escobar,-34.349424,-58.795357
+MITRE-rio_lujan,Río Luján,-34.277857,-58.890332
+MITRE-otamendi,Otamendi,-34.222207,-58.896552
+MITRE-campana,Campana,-34.156582,-58.961003
+MITRE-km83,Km. 83,-34.160221,-58.977169
+MITRE-zarate,Zárate,-34.097905,-59.037829
