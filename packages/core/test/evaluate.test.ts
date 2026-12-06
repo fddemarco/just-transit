@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_PREFS, type Prefs } from "../src/prefs/schema.ts";
 import { normalizePlan } from "../src/plan/normalize.ts";
 import { evaluatePlan } from "../src/plan/evaluate.ts";
-import { describeReason } from "../src/plan/rules.ts";
+import { describeReason, transferWalksM } from "../src/plan/rules.ts";
 import { connection, itin, ride, walk, walkVia } from "./helpers.ts";
 
 const clone = () => structuredClone(DEFAULT_PREFS) as Prefs;
@@ -114,6 +114,14 @@ describe("trips with intermediate stops", () => {
     const ev = evaluatePlan([...viaPlan.itineraries, ...direct], clone());
     expect(ev.groups.map((g) => g.key)).toContain("AR:152>STOP>AR:152");
     expect(ev.groups.map((g) => g.key)).toContain("AR:152");
+  });
+
+  it("doesn't count the walk to and from a stop as a transfer walk", () => {
+    const p = clone();
+    p.walk.maxPerTransferMeters = 200;
+    const ev = evaluatePlan(viaPlan.itineraries, p);
+    expect(ev.hidden).toHaveLength(0);
+    expect(transferWalksM(viaPlan.itineraries[0]!)).toEqual([]);
   });
 
   it("ranks and groups them like any other trip", () => {

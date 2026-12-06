@@ -99,7 +99,8 @@ const roundUp = (v: number, step: number) => Math.ceil(v / step) * step;
 /**
  * Walking distance of each transfer: the walk legs between two consecutive rides, summed (OTP can
  * split one walk into several legs). Walks before the first ride and after the last are not
- * transfers. Bike legs in between don't count as walking.
+ * transfers, and neither are walks to and from an intermediate stop the user asked to visit.
+ * Bike legs in between don't count as walking.
  */
 export function transferWalksM(it: Itinerary): number[] {
   const out: number[] = [];
@@ -112,6 +113,12 @@ export function transferWalksM(it: Itinerary): number[] {
       pending = 0;
     } else if (l.mode === "WALK") {
       pending += l.distanceM;
+    }
+    // Reaching a stop the user asked to visit ends that part of the trip: the walk there and the
+    // walk back to the next ride are part of the visit, not a transfer.
+    if (l.to.via) {
+      seenRide = false;
+      pending = 0;
     }
   }
   return out;
