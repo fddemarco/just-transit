@@ -164,6 +164,7 @@
 			Fares are an estimate (prices as of {c.fare.asOf}); bus lines are priced as national lines.
 			{#if safetyGrid}
 				Safety: {safetyGrid.meta.source} ({safetyGrid.meta.license}).
+				{#if safetyGrid.meta.coarse}Blended with {safetyGrid.meta.coarse}.{/if}
 				{#if safetyStale}<strong class="text-warn-fg">These crime figures are old: load a recent year to trust them.</strong>{/if}
 			{/if}
 			Stability is a model{c.stability.guessedHeadways ? ' (some headways are typical values, not from the timetable)' : ''}, not measured.

@@ -25,6 +25,8 @@ export interface SafetyGrid {
     lon0: number;
     /** True for synthetic demo data. */
     demo?: boolean;
+    /** Coarse per-barrio source blended in, if any (described for the UI). */
+    coarse?: string;
   };
   /**
    * "row,col" → [crime by day (07–19 h), crime by night, road injuries], each relative to the
