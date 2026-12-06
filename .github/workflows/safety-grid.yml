@@ -1,40 +1,71 @@
-# Rebuilds the street-safety grid (apps/web/static/safety/caba-grid.json) from the City's latest
-# "Delitos" open data (Mapa del Delito, CC BY 2.5 AR) and opens a pull request with the new file.
+# Rebuilds the street-safety grid from the City's latest "Delitos" open data (Mapa del Delito, CC BY 2.5 AR) and
+# publishes it as the asset caba-grid.json of the `safety-grid` release. The app's /api/safety-grid serves that asset
+# (falling back to the copy bundled in apps/web/static/safety/).
+# Rule: workflows never modify the repository (no commits, pushes or PRs); they only publish release assets.
+# Runs only when a release is published, and only rebuilds when the published grid is more than 180 days old or
+# missing (or a manual run forces it). A manual run is a dry run: it builds the grid but never publishes it.
 # Separate from otp-graph.yml on purpose: different data, different schedule.
 # Optional: infra/safety/barrios.csv (coarse per-barrio scores) is blended in when present; set the
 # repo variable SAFETY_BARRIO_SCORES to its --score flags, e.g. "--score Seguridad:safer".
 name: safety-grid
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
-  schedule:
-    - cron: "0 8 1 * *" # monthly, 1st at 05:00 ART: the dataset is updated about once a year
-  push:
-    branches: [main]
-    paths:
-      - infra/safety/**
-      - .github/workflows/safety-grid.yml
+    inputs:
+      force:
+        description: Rebuild even if the grid is less than 180 days old
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: write # upload the release asset only; this workflow never pushes to the repository
 
-concurrency:
-  group: safety-grid
-  cancel-in-progress: false
+# Same scheme as otp-graph.yml, with separate group names, so the two workflows never wait on or cancel each other
+# (they also publish to different releases). A newer run cancels an older run's build (its result would be superseded
+# anyway). Publishing is a separate job in its own group that is never cancelled, so the asset is never left
+# half-replaced; a newer run's publish waits for it. publish-asset.sh also swaps the asset only after a complete upload.
 
 jobs:
-  build:
+  # Is a rebuild due? Data releases (otp-graph-*, data-mirror, safety-grid) are not app releases: skip them.
+  check:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (!startsWith(github.event.release.tag_name, 'otp-graph-') &&
+       github.event.release.tag_name != 'data-mirror' && github.event.release.tag_name != 'safety-grid')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    outputs:
+      rebuild: ${{ steps.age.outputs.rebuild }}
     env:
       GH_TOKEN: ${{ github.token }}
+      FORCE: ${{ inputs.force || false }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - id: age
+        run: |
+          age="$(infra/ci/asset-age.sh safety-grid caba-grid.json)"
+          if [ "$FORCE" = true ]; then rebuild=true; why="forced"
+          elif ! [[ "$age" =~ ^[0-9]+$ ]]; then rebuild=true; why="no published grid"
+          elif [ "$age" -gt 180 ]; then rebuild=true; why="grid is $age days old (> 180)"
+          else rebuild=false; why="grid is $age days old (<= 180): nothing to do"; fi
+          echo "$why"; echo "::notice::safety-grid: $why"
+          echo "rebuild=$rebuild" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: needs.check.outputs.rebuild == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: safety-grid-build-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
 
       # Yearly CSVs are tens of MB; keep them between runs and skip unchanged ones (see fetch_delitos.py).
       - name: Restore download cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: infra/safety/data
           key: safety-downloads-${{ github.run_id }}
@@ -49,7 +80,7 @@ jobs:
 
       - name: Save download cache
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: infra/safety/data
           key: safety-downloads-${{ github.run_id }}
@@ -65,19 +96,37 @@ jobs:
           fi
           mapfile -t files < files.txt
           python3 -I infra/safety/build_grid.py --delitos "${files[@]}" --years "${{ steps.fetch.outputs.years }}" \
-            "${barrios[@]}" --out apps/web/static/safety/caba-grid.json
+            "${barrios[@]}" --out "$RUNNER_TEMP/caba-grid.json"
 
-      - name: Open a pull request if the grid changed
+      - name: Hand the grid to the publish job
+        if: github.event_name == 'release'
+        uses: actions/upload-artifact@v7
+        with:
+          name: safety-grid
+          retention-days: 1
+          path: ${{ runner.temp }}/caba-grid.json
+
+  publish:
+    needs: build
+    if: github.event_name == 'release' # durable: only a release publishes; manual runs are dry runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: safety-grid-publish
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: safety-grid
+          path: out
+
+      - name: Publish the grid as a release asset
         run: |
-          if git diff --quiet -- apps/web/static/safety/caba-grid.json; then echo "grid unchanged"; exit 0; fi
-          branch="data/safety-grid-${{ steps.fetch.outputs.years }}"
-          branch="${branch//–/-}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$branch"
-          git add apps/web/static/safety/caba-grid.json
-          git commit -m "data: safety grid from Delitos ${{ steps.fetch.outputs.years }}"
-          git push -f origin "$branch"
-          gh pr view "$branch" >/dev/null 2>&1 || gh pr create --head "$branch" --base main \
-            --title "Update safety grid (Delitos ${{ steps.fetch.outputs.years }})" \
-            --body "Rebuilt by .github/workflows/safety-grid.yml from the City's Delitos open data (CC BY 2.5 AR)."
+          gh release view safety-grid >/dev/null 2>&1 || gh release create safety-grid --prerelease \
+            --title "Street-safety grid" \
+            --notes "caba-grid.json: street-safety grid built from the City of Buenos Aires Delitos open data (Buenos Aires Data, GCBA, CC BY 2.5 AR). Rebuilt by .github/workflows/safety-grid.yml; the asset is replaced in place."
+          infra/otp/scripts/publish-asset.sh safety-grid out/caba-grid.json

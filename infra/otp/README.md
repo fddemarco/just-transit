@@ -63,15 +63,21 @@ Not modeled: holiday exceptions. Sunday service also runs on holidays, and per-t
 "# feriados no corre" are ignored.
 
 ## CI build (GitHub Actions)
-`.github/workflows/otp-graph.yml` rebuilds the whole graph (fresh OSM + GTFS) on a weekly cron, on manual dispatch, and on pushes
-that touch the OTP config. It publishes `graph.obj.zst` to the release `otp-graph-<version>`, which has a public URL, never
-expires, and is free on a public repo. Workflow artifacts would expire and need a token to download. Bumping the version in `OTP_IMAGE`
-creates a new release automatically, so a server never loads a graph written by another version.
+`.github/workflows/otp-graph.yml` rebuilds the whole graph (fresh OSM + GTFS) only when an app release is published, and
+only if the graph published for the pinned OTP version is missing or older than 180 days (`MAX_AGE_DAYS`). Pushes and
+pull requests never build. A manual run (with `force` to skip the age check) is a dry run: it builds and checks but
+publishes nothing. Only a release publishes `graph.obj.zst` to the release `otp-graph-<version>` (public URL, never
+expires, free on a public repo) and refreshes the `data-mirror` assets. Bumping `OTP_IMAGE` makes the next release build,
+since no graph exists yet for the new version, and a server never loads a graph written by another version.
+
+A newer run cancels an older run's `build` job; the `publish` job runs in its own concurrency group that is never
+cancelled by a newer run, and `scripts/publish-asset.sh` uploads to `<name>.partial` and swaps it in only when complete,
+so a cancelled run never leaves a half-uploaded `graph.obj.zst`.
 
 Downloads go through `download()` in `scripts/_common.sh`: a HEAD request checks byte-range support and ETag /
 Last-Modified; an unchanged file is reused from `data/cache` (kept between runs by `actions/cache`); otherwise aria2c
 fetches it in 8 parallel chunks (curl in one stream if the server has no ranges), resuming after a cut-off and falling
-back to this repo's `data-mirror` release (the inputs as last downloaded, refreshed by every build) and then Mobility
+back to this repo's `data-mirror` release (the inputs as last downloaded, refreshed by every release build) and then Mobility
 Database's copies if the City CDN keeps failing. OSM falls back to openstreetmap.fr, then to the mirrored AMBA clip. The City CDN supports byte ranges: the 200 MB bus feed takes ~80 s.
 
 Repo setup (all optional): secrets `APITRANSPORTE_CLIENT_ID` and `APITRANSPORTE_CLIENT_SECRET` (without them the build uses the open-data fallback), and the variables `TRENES_GTFS_URL`, `COLECTIVOS_GTFS_URL`, `SUBTES_GTFS_URL` (override the open-data feeds).

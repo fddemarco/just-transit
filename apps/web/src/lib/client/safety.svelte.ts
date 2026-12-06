@@ -2,7 +2,7 @@ import { browser } from '$app/env';
 import type { SafetyGrid } from '@just-transit/core';
 
 /**
- * The street-safety grid (static/safety/caba-grid.json, built by infra/safety/build_grid.py).
+ * The street-safety grid (published by .github/workflows/safety-grid.yml as a release asset; /api/safety-grid falls back to the copy in static/safety/).
  * Loaded once, on first use; null until loaded or if missing (then "safer" is not offered).
  */
 class SafetyState {
@@ -12,7 +12,7 @@ class SafetyState {
 	load() {
 		if (!browser || this.status !== 'idle') return;
 		this.status = 'loading';
-		fetch('/safety/caba-grid.json')
+		fetch('/api/safety-grid')
 			.then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
 			.then((g: SafetyGrid) => {
 				this.grid = g;
