@@ -32,11 +32,11 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Yearly CSVs are tens of MB; keep them between runs and skip unchanged ones (see fetch_delitos.py).
       - name: Restore download cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: infra/safety/data
           key: safety-downloads-${{ github.run_id }}
@@ -51,7 +51,7 @@ jobs:
 
       - name: Save download cache
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: infra/safety/data
           key: safety-downloads-${{ github.run_id }}

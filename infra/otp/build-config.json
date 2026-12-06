@@ -1,6 +1,6 @@
 {
   "transitServiceStart": "-P3D",
-  "transitServiceEnd": "P30D",
+  "transitServiceEnd": "P200D",
   "osmDefaults": { "timeZone": "America/Argentina/Buenos_Aires", "osmTagMapping": "default" },
   "staticBikeParkAndRide": true,
   "transitModelTimeZone": "America/Argentina/Buenos_Aires",
