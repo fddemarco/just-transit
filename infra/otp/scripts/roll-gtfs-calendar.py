@@ -21,7 +21,10 @@ import sys
 import tempfile
 import zipfile
 
-MIN_AHEAD_DAYS = 45  # > OTP's +30 d window, with slack for a weekly rebuild
+# The graph is rebuilt only when it is > 180 days old (.github/workflows/otp-graph.yml MAX_AGE_DAYS), so a rolled
+# feed must run that long, and build-config.json's transitServiceEnd must reach as far (P200D).
+COVER_DAYS = 200
+MIN_AHEAD_DAYS = COVER_DAYS  # a feed already running this far ahead is left untouched
 LEAD_DAYS = 7  # shifted service starts at least this long before today
 FMT = "%Y%m%d"
 
@@ -93,23 +96,43 @@ def main(path: str) -> None:
             print(f"calendar ok: {os.path.basename(path)} runs {first} … {last}")
             return
         span = (last - first).days
-        if span < LEAD_DAYS + MIN_AHEAD_DAYS:
+        if span < 7:
             sys.exit(f"{path}: calendar spans only {span} days, too short to roll forward")
-        weeks = math.ceil(((today - dt.timedelta(days=LEAD_DAYS)) - first).days / 7)
-        # Largest whole-week shift that still starts on/before today - LEAD_DAYS.
-        if first + dt.timedelta(weeks=weeks) > today - dt.timedelta(days=LEAD_DAYS):
-            weeks -= 1
+        if last >= today:  # still running, just not far enough ahead: keep its dates and only repeat it
+            weeks = 0
+        else:
+            weeks = math.ceil(((today - dt.timedelta(days=LEAD_DAYS)) - first).days / 7)
+            # Largest whole-week shift that still starts on/before today - LEAD_DAYS.
+            if first + dt.timedelta(weeks=weeks) > today - dt.timedelta(days=LEAD_DAYS):
+                weeks -= 1
         delta = dt.timedelta(weeks=weeks)
         shift = lambda s: (parse(s) + delta).strftime(FMT) if s.strip() else s  # noqa: E731
 
+        # The old timetable usually spans only weeks or months: repeat it until it covers today + COVER_DAYS.
+        # calendar.txt services that ran until the feed's end are extended (a weekly pattern repeats as is);
+        # calendar_dates.txt entries are tiled in blocks of whole weeks.
+        target = today + dt.timedelta(days=COVER_DAYS)
+        period = dt.timedelta(weeks=math.ceil((span + 1) / 7))
         replaced = {}
         if cal:
             for r in cal:
+                ended_with_feed = parse(r["end_date"]) == last
                 r["start_date"], r["end_date"] = shift(r["start_date"]), shift(r["end_date"])
+                if ended_with_feed and parse(r["end_date"]) < target:
+                    r["end_date"] = target.strftime(FMT)
             replaced["calendar.txt"] = write_csv(cal_fields, cal)
         if cd:
             for r in cd:
                 r["date"] = shift(r["date"])
+            base, seen = list(cd), {(r["service_id"], r["date"]) for r in cd}
+            k = 1
+            while first + delta + period * k <= target:
+                for r in base:
+                    d = parse(r["date"]) + period * k
+                    if d <= target and (r["service_id"], d.strftime(FMT)) not in seen:
+                        seen.add((r["service_id"], d.strftime(FMT)))
+                        cd.append({**r, "date": d.strftime(FMT)})
+                k += 1
             replaced["calendar_dates.txt"] = write_csv(cd_fields, cd)
         if not fi:  # OTP reads the version only from feed_info.txt
             fi_fields = ["feed_publisher_name", "feed_publisher_url", "feed_lang", "feed_version"]
@@ -134,7 +157,7 @@ def main(path: str) -> None:
     os.replace(tmp, path)
     print(
         f"calendar rolled: {os.path.basename(path)} {first} … {last} → "
-        f"{first + delta} … {last + delta} (+{weeks} weeks; times are approximate)"
+        f"{first + delta} … {last + delta} (+{weeks} weeks), repeated to {target}; times are approximate"
     )
 
 
