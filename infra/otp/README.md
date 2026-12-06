@@ -68,6 +68,11 @@ that touch the OTP config. It publishes `graph.obj.zst` to the release `otp-grap
 expires, and is free on a public repo. Workflow artifacts would expire and need a token to download. Bumping the version in `OTP_IMAGE`
 creates a new release automatically, so a server never loads a graph written by another version.
 
+Downloads go through `download()` in `scripts/_common.sh`: a HEAD request checks byte-range support and ETag /
+Last-Modified; an unchanged file is reused from `data/cache` (kept between runs by `actions/cache`); otherwise aria2c
+fetches it in 8 parallel chunks (curl in one stream if the server has no ranges), resuming after a cut-off and falling
+back to Mobility Database's copies of the City feeds if the City CDN keeps failing.
+
 Repo setup (all optional): secrets `APITRANSPORTE_CLIENT_ID` and `APITRANSPORTE_CLIENT_SECRET` (without them the build uses the open-data fallback), and the variables `TRENES_GTFS_URL`, `COLECTIVOS_GTFS_URL`, `SUBTES_GTFS_URL` (override the open-data feeds).
 
 ## Open items for the data spike

@@ -5,8 +5,8 @@
 source "$(dirname "$0")/_common.sh"
 AMBA_BBOX="${AMBA_BBOX:--59.3,-35.2,-57.8,-34.1}" # left,bottom,right,top
 pbf="$DATA/argentina-latest.osm.pbf"
-curl -fL --retry 3 $([ -f "$pbf" ] && echo -z "$pbf") -o "$pbf" \
-  https://download.geofabrik.de/south-america/argentina-latest.osm.pbf
+# Geofabrik updates daily, so this is a fresh download each week: kept out of the CI-cached $CACHE.
+CACHE="$DATA/osm-cache" download "$pbf" https://download.geofabrik.de/south-america/argentina-latest.osm.pbf
 docker run --rm -v "$DATA:/data" debian:bookworm-slim sh -c "
   apt-get update -qq && apt-get install -y -qq osmium-tool >/dev/null &&
   osmium extract --overwrite --strategy complete_ways --bbox $AMBA_BBOX \

@@ -40,6 +40,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Parallel, resumable chunked downloads for the big GTFS / OSM files (see download() in scripts/_common.sh).
+      - name: Install aria2
+        run: command -v aria2c || (sudo apt-get update -qq && sudo apt-get install -y -qq aria2)
+
+      # Downloaded open-data feeds, reused while the server reports the same ETag / Last-Modified. A new key per run
+      # saves the latest copy (even when a later step fails); restore-keys picks up the previous one.
+      - name: Restore download cache
+        uses: actions/cache/restore@v4
+        with:
+          path: infra/otp/data/cache
+          key: otp-downloads-${{ github.run_id }}
+          restore-keys: otp-downloads-
+
       - name: Test timetable tooling
         run: python3 -m unittest discover -s infra/otp/timetables
 
@@ -49,6 +62,13 @@ jobs:
 
       - name: Build transit graph
         run: infra/otp/scripts/build-transit.sh
+
+      - name: Save download cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: infra/otp/data/cache
+          key: otp-downloads-${{ github.run_id }}
 
       - name: Publish graph
         run: |

@@ -16,3 +16,59 @@ otp() { # the image entrypoint appends /var/opentripplanner/ itself
     -v "$OTP_DIR/build-config.json:/var/opentripplanner/build-config.json:ro" \
     "$@"
 }
+
+# download <out> <url> [<mirror url> ...]
+# Big public downloads (the City CDN cut a 200 MB feed at ~95%) are made resumable and cached:
+# - A HEAD request reads ETag / Last-Modified. If they match the copy in $CACHE (kept between CI runs by actions/cache),
+#   nothing is downloaded.
+# - If the server accepts byte ranges and aria2c is installed, the file is fetched in 8 parallel chunks; otherwise curl
+#   fetches it in one stream. Either way a cut-off transfer resumes from where it stopped instead of restarting.
+# - Mirrors are tried in order when a URL keeps failing; with every source down, an older cached copy is used.
+CACHE="${DOWNLOAD_CACHE:-$DATA/cache}"
+NET=(--connect-timeout 30 --speed-limit 10000 --speed-time 60)
+download() {
+  local out="$1" url key cached headers validator ranges attempt tries ok stale=""; shift
+  mkdir -p "$CACHE"
+  for url in "$@"; do
+    key="$(printf '%s' "$url" | sha256sum | cut -c1-12)-$(basename "${url%%\?*}")"
+    cached="$CACHE/$key"
+    [ -z "$stale" ] && [ -s "$cached" ] && stale="$cached"
+    headers="$(curl -fsSIL "${NET[@]}" "$url" 2>/dev/null | tr -d '\r' || true)"
+    validator="$(printf '%s\n' "$headers" | grep -iE '^(etag|last-modified|content-length):' | tr 'A-Z' 'a-z' | sort | tr '\n' ' ' || true)"
+    ranges=no; printf '%s\n' "$headers" | grep -qi '^accept-ranges: *bytes' && ranges=yes
+    echo "↓ $(basename "$out") ← $url (byte ranges: $ranges)"
+    if [ -s "$cached" ] && [ -n "$validator" ] && [ "$validator" = "$(cat "$cached.validator" 2>/dev/null)" ]; then
+      echo "  unchanged since the cached copy: not downloading"
+      cp "$cached" "$out"; return 0
+    fi
+    # Without byte ranges every retry starts over, so move on to a mirror sooner.
+    tries=6; [ "$ranges" = yes ] || tries=2
+    for attempt in $(seq "$tries"); do
+      ok=0
+      if [ "$ranges" = yes ] && command -v aria2c >/dev/null; then
+        # -c resumes each chunk from aria2c's .aria2 control file after a cut-off.
+        aria2c -q -c -x 8 -s 8 -k 8M --max-tries=3 --retry-wait=5 --connect-timeout=30 --timeout=60 \
+          --lowest-speed-limit=10K --file-allocation=none -d "$CACHE" -o "$key.part" "$url" && ok=1
+      elif [ "$ranges" = yes ]; then
+        curl -fL --no-progress-meter "${NET[@]}" -C - -o "$cached.part" "$url" && ok=1
+      else
+        rm -f "$cached.part" # no resume possible: start over
+        curl -fL --no-progress-meter "${NET[@]}" -o "$cached.part" "$url" && ok=1
+      fi
+      if [ "$ok" = 1 ]; then
+        mv "$cached.part" "$cached"; rm -f "$cached.part.aria2"
+        printf '%s' "$validator" >"$cached.validator"
+        cp "$cached" "$out"; echo "  done ($(du -h "$out" | cut -f1), attempt $attempt)"
+        return 0
+      fi
+      echo "::warning::download of $url failed (attempt $attempt/$tries), $([ "$ranges" = yes ] && echo resuming || echo restarting)"
+      sleep $((attempt * 10))
+    done
+  done
+  if [ -n "$stale" ]; then
+    echo "::warning::all sources failed: using the cached copy of $(basename "$out")"
+    cp "$stale" "$out"; return 0
+  fi
+  echo "::error::could not download $(basename "$out")"
+  return 1
+}
