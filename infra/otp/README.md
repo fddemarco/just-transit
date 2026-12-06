@@ -71,8 +71,8 @@ creates a new release automatically, so a server never loads a graph written by 
 Downloads go through `download()` in `scripts/_common.sh`: a HEAD request checks byte-range support and ETag /
 Last-Modified; an unchanged file is reused from `data/cache` (kept between runs by `actions/cache`); otherwise aria2c
 fetches it in 8 parallel chunks (curl in one stream if the server has no ranges), resuming after a cut-off and falling
-back to this repo's `gtfs-mirror` release (the feeds as last downloaded, refreshed by every build) and then Mobility
-Database's copies if the City CDN keeps failing. The City CDN supports byte ranges: the 200 MB bus feed takes ~80 s.
+back to this repo's `data-mirror` release (the inputs as last downloaded, refreshed by every build) and then Mobility
+Database's copies if the City CDN keeps failing. OSM falls back to openstreetmap.fr, then to the mirrored AMBA clip. The City CDN supports byte ranges: the 200 MB bus feed takes ~80 s.
 
 Repo setup (all optional): secrets `APITRANSPORTE_CLIENT_ID` and `APITRANSPORTE_CLIENT_SECRET` (without them the build uses the open-data fallback), and the variables `TRENES_GTFS_URL`, `COLECTIVOS_GTFS_URL`, `SUBTES_GTFS_URL` (override the open-data feeds).
 

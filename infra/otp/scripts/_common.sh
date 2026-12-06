@@ -25,6 +25,10 @@ otp() { # the image entrypoint appends /var/opentripplanner/ itself
 #   fetches it in one stream. Either way a cut-off transfer resumes from where it stopped instead of restarting.
 # - Mirrors are tried in order when a URL keeps failing; with every source down, an older cached copy is used.
 CACHE="${DOWNLOAD_CACHE:-$DATA/cache}"
+# This repo's `data-mirror` release: open-data inputs as last downloaded by CI (.github/workflows/otp-graph.yml uploads
+# $DATA/mirror/*). Durable, unlike actions/cache, which evicts entries unused for 7 days.
+REPO="${GITHUB_REPOSITORY:-$(git -C "$OTP_DIR" remote get-url origin 2>/dev/null | sed -E 's#(git@github.com:|https://github.com/)##; s#\.git$##')}"
+MIRROR="https://github.com/$REPO/releases/download/data-mirror"
 NET=(--connect-timeout 30 --speed-limit 10000 --speed-time 60)
 download() {
   local out="$1" url key cached headers validator ranges attempt tries ok stale=""; shift
@@ -35,14 +39,15 @@ download() {
     [ -z "$stale" ] && [ -s "$cached" ] && stale="$cached"
     headers="$(curl -fsSIL "${NET[@]}" "$url" 2>/dev/null | tr -d '\r' || true)"
     validator="$(printf '%s\n' "$headers" | grep -iE '^(etag|last-modified|content-length):' | tr 'A-Z' 'a-z' | sort | tr '\n' ' ' || true)"
-    ranges=no; printf '%s\n' "$headers" | grep -qi '^accept-ranges: *bytes' && ranges=yes
+    ranges=no; [ -z "$headers" ] && ranges=unknown # HEAD failed: server down or refusing, so back off longer
+    printf '%s\n' "$headers" | grep -qi '^accept-ranges: *bytes' && ranges=yes
     echo "↓ $(basename "$out") ← $url (byte ranges: $ranges)"
     if [ -s "$cached" ] && [ -n "$validator" ] && [ "$validator" = "$(cat "$cached.validator" 2>/dev/null)" ]; then
       echo "  unchanged since the cached copy: not downloading"
       cp "$cached" "$out"; return 0
     fi
     # Without byte ranges every retry starts over, so move on to a mirror sooner.
-    tries=6; [ "$ranges" = yes ] || tries=2
+    case "$ranges" in yes) tries=6 ;; unknown) tries=4 ;; *) tries=2 ;; esac
     for attempt in $(seq "$tries"); do
       ok=0
       if [ "$ranges" = yes ] && [[ "$url" == http* ]] && command -v aria2c >/dev/null; then
@@ -62,7 +67,7 @@ download() {
         return 0
       fi
       echo "::warning::download of $url failed (attempt $attempt/$tries), $([ "$ranges" = yes ] && echo resuming || echo restarting)"
-      sleep $((attempt * 10))
+      sleep $((attempt * 15))
     done
   done
   if [ -n "$stale" ]; then

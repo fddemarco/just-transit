@@ -70,15 +70,16 @@ jobs:
           path: infra/otp/data/cache
           key: otp-downloads-${{ github.run_id }}
 
-      # Durable mirror of the open-data feeds as downloaded (before calendar rolling), so a later build still has them
-      # if the City CDN is down and the actions cache has expired. Only API-free sources are mirrored (CC BY 2.5 AR).
-      - name: Update GTFS mirror release
-        if: always() && hashFiles('infra/otp/data/mirror/*.zip') != ''
+      # Durable mirror of the open-data inputs as downloaded (GTFS before calendar rolling, plus the AMBA OSM clip), so a
+      # later build still has them if a source is down and the actions cache has expired. API Transporte feeds are
+      # never mirrored. GTFS: CC BY 2.5 AR (GCBA); OSM: ODbL (© OpenStreetMap contributors).
+      - name: Update data mirror release
+        if: always() && hashFiles('infra/otp/data/mirror/*') != ''
         run: |
-          gh release view gtfs-mirror >/dev/null 2>&1 || gh release create gtfs-mirror --prerelease \
-            --title "GTFS mirror (open data)" \
-            --notes "Copies of the City of Buenos Aires open-data GTFS (Buenos Aires Data, GCBA, CC BY 2.5 AR) as last downloaded by the graph build. Fallback for infra/otp/scripts/fetch-gtfs.sh when the City CDN fails."
-          gh release upload gtfs-mirror infra/otp/data/mirror/*.zip --clobber
+          gh release view data-mirror >/dev/null 2>&1 || gh release create data-mirror --prerelease \
+            --title "Data mirror (open data)" \
+            --notes "Open-data inputs as last downloaded by the graph build, used as a fallback by infra/otp/scripts when a source fails. GTFS: City of Buenos Aires (Buenos Aires Data, GCBA), CC BY 2.5 AR. amba.osm.pbf: © OpenStreetMap contributors, ODbL."
+          gh release upload data-mirror infra/otp/data/mirror/* --clobber
 
       - name: Publish graph
         run: |

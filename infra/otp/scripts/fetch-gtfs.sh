@@ -39,12 +39,8 @@ fetch() {
   python3 -I "$ROLL" "$out" # no-op if the open-data copy happens to be current
 }
 
-# Mirrors, tried in order if the City CDN keeps failing:
-# 1. This repo's `gtfs-mirror` release: the last open-data feeds a CI build downloaded (durable; actions/cache evicts
-#    entries unused for 7 days). Refreshed by the workflow after every successful download.
-# 2. Mobility Database's archived copies of the same City feeds (mdb-1220, mdb-6).
-REPO="${GITHUB_REPOSITORY:-$(git -C "$OTP_DIR" remote get-url origin | sed -E 's#(git@github.com:|https://github.com/)##; s#\.git$##')}"
-MIRROR="https://github.com/$REPO/releases/download/gtfs-mirror"
+# Mirrors, tried in order if the City CDN keeps failing: this repo's data-mirror release ($MIRROR, see _common.sh),
+# then Mobility Database's archived copies of the same City feeds (mdb-1220, mdb-6).
 MDB=https://files.mobilitydatabase.org
 fetch colectivos-gtfs.zip colectivos/feed-gtfs \
   "${COLECTIVOS_GTFS_URL:-$OPEN/transporte-y-obras-publicas/colectivos-gtfs/colectivos-gtfs.zip}" \
