@@ -1,17 +1,52 @@
 #!/usr/bin/env bash
-# Transit schedules. Run before every daily transit build.
+# Transit schedules. Run before every transit build.
+#
+# Buses and subte come from API Transporte (current feeds, needs free-but-gated credentials). Without credentials, or
+# when the API fails, each falls back to the City's open-data copy on BA Data (no sign-up, CC BY 2.5 AR): the same
+# publisher's GTFS, but older (buses: Sep–Dec 2019). Fallback feeds are rolled onto current dates, and the app shows
+# their legs as approximate (it reads the "+rolled-" marker roll-gtfs-calendar.py writes into feed_info).
+# TRANSIT_SOURCE=open skips the API even when credentials are set.
 source "$(dirname "$0")/_common.sh"
-: "${APITRANSPORTE_CLIENT_ID:?set it in infra/otp/.env}" "${APITRANSPORTE_CLIENT_SECRET:?set it in infra/otp/.env}"
-auth="client_id=${APITRANSPORTE_CLIENT_ID}&client_secret=${APITRANSPORTE_CLIENT_SECRET}"
-base=https://apitransporte.buenosaires.gob.ar
-curl -fL --retry 3 -o "$DATA/colectivos-gtfs.zip" "$base/colectivos/feed-gtfs?$auth"
-curl -fL --retry 3 -o "$DATA/subtes-gtfs.zip" "$base/subtes/feed-gtfs?$auth"
+API=https://apitransporte.buenosaires.gob.ar
+OPEN=https://cdn.buenosaires.gob.ar/datosabiertos/datasets
+ROLL="$(dirname "$0")/roll-gtfs-calendar.py"
+use_api=0
+if [ "${TRANSIT_SOURCE:-auto}" = open ]; then
+  echo "TRANSIT_SOURCE=open: using the City's open-data feeds"
+elif [ -n "${APITRANSPORTE_CLIENT_ID:-}" ] && [ -n "${APITRANSPORTE_CLIENT_SECRET:-}" ]; then
+  use_api=1
+else
+  echo "no API Transporte credentials: using the City's open-data feeds (older timetables, flagged approximate)"
+fi
+
+# fetch <out.zip> <API path> <open-data URL>
+fetch() {
+  local out="$DATA/$1"
+  if [ "$use_api" = 1 ]; then
+    # Credentials go in a curl config on stdin, so they never show up in the process list or in an error message.
+    if printf 'url = "%s?client_id=%s&client_secret=%s"\n' "$API/$2" \
+      "$APITRANSPORTE_CLIENT_ID" "$APITRANSPORTE_CLIENT_SECRET" |
+      curl -fsSL --retry 3 -o "$out" -K - && unzip -tq "$out" >/dev/null 2>&1; then
+      echo "api $1"
+      return
+    fi
+    echo "::warning::API Transporte $2 failed: falling back to open data for $1"
+  fi
+  curl -fL --retry 3 -o "$out" "$3"
+  echo "open $1 ← $3"
+  python3 -I "$ROLL" "$out" # no-op if the open-data copy happens to be current
+}
+
+fetch colectivos-gtfs.zip colectivos/feed-gtfs \
+  "${COLECTIVOS_GTFS_URL:-$OPEN/transporte-y-obras-publicas/colectivos-gtfs/colectivos-gtfs.zip}"
+fetch subtes-gtfs.zip subtes/feed-gtfs \
+  "${SUBTES_GTFS_URL:-$OPEN/sbase/subte-gtfs/subte-gtfs-zip.zip}"
 # Trains: no current public feed exists (checked 2026-11). The default is the City's open-data copy of the
 # Trenes Argentinos feed: a Feb–Apr 2020 timetable without Urquiza / Belgrano Norte. Override with TRENES_GTFS_URL.
 curl -fL --retry 3 -o "$DATA/trenes-gtfs.zip" \
-  "${TRENES_GTFS_URL:-https://cdn.buenosaires.gob.ar/datosabiertos/datasets/trenes-gtfs/trenes-gtfs.zip}"
+  "${TRENES_GTFS_URL:-$OPEN/trenes-gtfs/trenes-gtfs.zip}"
 # Replays an expired timetable on current dates (no-op for a current feed). Legs from it are flagged approximate.
-python3 -I "$(dirname "$0")/roll-gtfs-calendar.py" "$DATA/trenes-gtfs.zip"
+python3 -I "$ROLL" "$DATA/trenes-gtfs.zip"
 # Lines parsed from current operator PDFs (committed GTFS, see timetables/). Also removes the 2020 TRE routes they replace.
 python3 -I "$OTP_DIR/timetables/pack.py" "$DATA/timetables-gtfs.zip" TRE="$DATA/trenes-gtfs.zip"
 for f in "$DATA"/*-gtfs.zip; do unzip -tq "$f" >/dev/null && echo "ok  $(basename "$f") $(du -h "$f" | cut -f1)"; done

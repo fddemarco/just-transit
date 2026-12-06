@@ -90,6 +90,11 @@ export const PLAN_QUERY = /* GraphQL */ `
         }
       }
     }
+    # Which feeds are served from an older timetable rolled onto current dates (see approximateFeedsOf).
+    feeds {
+      feedId
+      version
+    }
   }
 
   fragment PlaceFields on Place {

@@ -4,8 +4,9 @@
 The only public AMBA train feed (City open data) is a Feb–Apr 2020 timetable. OTP only imports service inside
 build-config.json's transitServiceStart/End window (-3 d … +30 d), so as published it contributes no trips at all.
 Shifting by whole weeks keeps every weekday pattern (Mon–Fri vs weekend service) intact: the result is the 2020
-timetable replayed on current dates. Times are therefore approximate; the UI says so for these legs (see
-APPROXIMATE_TIME_FEEDS in packages/core/src/plan/normalize.ts).
+timetable replayed on current dates. Times are therefore approximate. feed_info.txt's feed_version gets a "+rolled-<N>w"
+suffix (feed_info.txt is created if the feed has none); OTP serves it as Feed.version, and the app flags legs from such
+feeds as approximate (see approximateFeeds in packages/core/src/plan/normalize.ts).
 
 A feed that already covers today + MIN_AHEAD_DAYS is left untouched, so swapping in a current feed needs no change here.
 Usage: roll-gtfs-calendar.py <feed.zip>   (stdlib only; run with python3 -I)
@@ -78,21 +79,26 @@ def main(path: str) -> None:
             for r in cd:
                 r["date"] = shift(r["date"])
             replaced["calendar_dates.txt"] = write_csv(cd_fields, cd)
-        if fi:
-            for r in fi:
-                for k in ("feed_start_date", "feed_end_date"):
-                    if r.get(k):
-                        r[k] = shift(r[k])
-                r["feed_version"] = f"{r.get('feed_version') or ''}+rolled-{weeks}w".lstrip("+")
-            if "feed_version" not in fi_fields:
-                fi_fields = [*fi_fields, "feed_version"]
-            replaced["feed_info.txt"] = write_csv(fi_fields, fi)
+        if not fi:  # OTP reads the version only from feed_info.txt
+            fi_fields = ["feed_publisher_name", "feed_publisher_url", "feed_lang", "feed_version"]
+            fi = [{"feed_publisher_name": "Buenos Aires Data", "feed_publisher_url": "https://data.buenosaires.gob.ar",
+                   "feed_lang": "es", "feed_version": ""}]
+        for r in fi:
+            for k in ("feed_start_date", "feed_end_date"):
+                if r.get(k):
+                    r[k] = shift(r[k])
+            r["feed_version"] = f"{r.get('feed_version') or ''}+rolled-{weeks}w"
+        if "feed_version" not in fi_fields:
+            fi_fields = [*fi_fields, "feed_version"]
+        replaced["feed_info.txt"] = write_csv(fi_fields, fi)
 
         fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)), suffix=".zip")
         os.close(fd)
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as out:
             for info in z.infolist():
-                out.writestr(info.filename, replaced.get(info.filename) or z.read(info.filename))
+                out.writestr(info.filename, replaced.pop(info.filename, None) or z.read(info.filename))
+            for name, data in replaced.items():  # files the feed didn't have (feed_info.txt)
+                out.writestr(name, data)
     os.replace(tmp, path)
     print(
         f"calendar rolled: {os.path.basename(path)} {first} … {last} → "

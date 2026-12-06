@@ -114,7 +114,12 @@
 			style: STYLE,
 			center: [-58.437, -34.6075],
 			zoom: 11.3,
-			attributionControl: { compact: true }
+			attributionControl: {
+				compact: true,
+				// CC BY 2.5 AR: the bus, subte and train GTFS come from the City (API Transporte or its BA Data copies).
+				customAttribution:
+					'Transit data © <a href="https://data.buenosaires.gob.ar" target="_blank" rel="noopener">GCBA · Buenos Aires Data</a> (CC BY 2.5 AR)'
+			}
 		});
 		m.addControl(new NavigationControl({ showCompass: false }), 'top-right');
 		const hover = new Popup({ closeButton: false, closeOnClick: false, offset: 8 });

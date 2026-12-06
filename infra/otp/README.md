@@ -7,11 +7,28 @@ version that wrote them. When upgrading, also replace `packages/core/test/otp-<v
 |---|---|---|
 | OSM: Geofabrik Argentina → AMBA bbox clip | `scripts/fetch-osm.sh` | osmium runs in a throwaway Debian container |
 | Street graph: OSM → `streetGraph.obj` | `scripts/build-street.sh` | ~1 min, ~2 GB RAM, ~80 MB |
-| Transit graph: + GTFS → `graph.obj` | `scripts/build-transit.sh` | needs the API Transporte credentials |
+| Transit graph: + GTFS → `graph.obj` | `scripts/build-transit.sh` | API Transporte credentials optional (see below) |
 | Fetch the CI-built `graph.obj` | `scripts/download-graph.sh` | on the serving host |
 | Serve `graph.obj` | `scripts/serve.sh` (`--load --serve`) | `:8080/otp/gtfs/v1`; only this step mounts `router-config.json` |
 
-Local setup: `cp .env.example .env` and fill in the API Transporte credentials. Requires Docker.
+Local setup: `cp .env.example .env` and, if you have them, fill in the API Transporte credentials. Requires Docker.
+
+## Without API Transporte (open-data fallback)
+API Transporte needs registration. Without credentials (or when the API fails, or with `TRANSIT_SOURCE=open`),
+`fetch-gtfs.sh` uses the City's own open-data copies on BA Data instead: no sign-up, CC BY 2.5 AR (credit
+"Buenos Aires Data" / GCBA). Like the train feed, they are older timetables, rolled onto current dates by
+`roll-gtfs-calendar.py`, which marks `feed_info.feed_version` with `+rolled-<N>w`. The plan query reads the
+served feeds' versions, so the app flags those legs as approximate times with no config.
+
+| Feed | API Transporte | Fallback (BA Data) | Override |
+|---|---|---|---|
+| Buses (`COL`) | `colectivos/feed-gtfs`, current | `colectivos-gtfs.zip`, Sep–Dec 2019 timetable | `COLECTIVOS_GTFS_URL` |
+| Subte (`SUB`) | `subtes/feed-gtfs`, current | `subte-gtfs-zip.zip`, 2024 snapshot | `SUBTES_GTFS_URL` |
+| Ecobici (GBFS) | `ecobici/gbfs/...`, live | none: `serve.sh` drops the updater, so no bike share | |
+
+Rejected as fallbacks: the national `recorridos-de-servicios-de-colectivos-amba` dataset (route lines as KML only,
+no stops or schedules), Moovit and Google Maps (terms forbid reuse; paid APIs), and Mobility Database / Transitland
+(mirrors of the same City feeds). Old bus timetables mean some lines may have changed route or number since 2019.
 
 ## Operator timetables (`timetables/`)
 Commuter trains have no current open GTFS, so it is parsed from the operators' timetable PDFs: Belgrano Norte
@@ -51,7 +68,7 @@ that touch the OTP config. It publishes `graph.obj.zst` to the release `otp-grap
 expires, and is free on a public repo. Workflow artifacts would expire and need a token to download. Bumping the version in `OTP_IMAGE`
 creates a new release automatically, so a server never loads a graph written by another version.
 
-Repo setup: secrets `APITRANSPORTE_CLIENT_ID` and `APITRANSPORTE_CLIENT_SECRET`, plus the optional variable `TRENES_GTFS_URL` (it overrides the rolled 2020 train feed).
+Repo setup (all optional): secrets `APITRANSPORTE_CLIENT_ID` and `APITRANSPORTE_CLIENT_SECRET` (without them the build uses the open-data fallback), and the variables `TRENES_GTFS_URL`, `COLECTIVOS_GTFS_URL`, `SUBTES_GTFS_URL` (override the open-data feeds).
 
 ## Open items for the data spike
 - [x] BBBike `BuenosAires` stops at -58.85/-34.85 (it misses La Plata, Pilar, Luján…), so we switched to a Geofabrik clip of -59.3,-35.2,-57.8,-34.1.

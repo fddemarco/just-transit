@@ -1,7 +1,8 @@
 # Builds the OTP graph from scratch (OSM + GTFS) and publishes it as a GitHub Release asset
 # (public URL, no expiry, free on public repos): release otp-graph-<version from infra/otp/OTP_IMAGE>, asset graph.obj.zst.
 # The serving host pulls it with infra/otp/scripts/download-graph.sh.
-# Required repo secrets: APITRANSPORTE_CLIENT_ID, APITRANSPORTE_CLIENT_SECRET. Optional repo variable: TRENES_GTFS_URL (overrides the rolled 2020 train feed).
+# Optional repo secrets: APITRANSPORTE_CLIENT_ID, APITRANSPORTE_CLIENT_SECRET (without them: the City's open-data GTFS).
+# Optional repo variables: TRENES_GTFS_URL, COLECTIVOS_GTFS_URL, SUBTES_GTFS_URL (override the open-data feeds).
 name: otp-graph
 
 on:
@@ -34,6 +35,8 @@ jobs:
       APITRANSPORTE_CLIENT_ID: ${{ secrets.APITRANSPORTE_CLIENT_ID }}
       APITRANSPORTE_CLIENT_SECRET: ${{ secrets.APITRANSPORTE_CLIENT_SECRET }}
       TRENES_GTFS_URL: ${{ vars.TRENES_GTFS_URL }}
+      COLECTIVOS_GTFS_URL: ${{ vars.COLECTIVOS_GTFS_URL }}
+      SUBTES_GTFS_URL: ${{ vars.SUBTES_GTFS_URL }}
     steps:
       - uses: actions/checkout@v4
 

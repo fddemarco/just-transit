@@ -1,5 +1,5 @@
 import type { TransitModeKey } from "../prefs/schema.ts";
-import type { Itinerary, Leg, OtpLeg, OtpPlace, OtpPlanConnection, Place } from "./types.ts";
+import type { Itinerary, Leg, OtpFeed, OtpLeg, OtpPlace, OtpPlanConnection, Place } from "./types.ts";
 
 const MODE_KEY: Record<string, TransitModeKey> = {
   BUS: "bus",
@@ -10,11 +10,26 @@ const MODE_KEY: Record<string, TransitModeKey> = {
 };
 
 /**
- * GTFS feed ids (build-config.json `feedId`) whose timetables are replayed from an old feed rather than current.
- * TRE: the only public AMBA train feed is a 2020 timetable, rolled onto current dates by
- * infra/otp/scripts/roll-gtfs-calendar.py. Remove it here once a current train feed is wired in.
+ * infra/otp/scripts/roll-gtfs-calendar.py appends this to feed_info's feed_version when it replays an expired
+ * timetable on current dates; OTP serves it as Feed.version. Route and stops are real, times are not.
  */
-export const APPROXIMATE_TIME_FEEDS: ReadonlySet<string> = new Set(["TRE"]);
+export const ROLLED_FEED_MARKER = "+rolled-";
+
+/**
+ * Used when the router didn't report its feeds (fixture data, older responses). TRE: the only public AMBA train
+ * feed is a 2020 timetable, so it is always rolled.
+ */
+export const DEFAULT_APPROXIMATE_FEEDS: ReadonlySet<string> = new Set(["TRE"]);
+
+/**
+ * GTFS feed ids (build-config.json `feedId`) whose timetables are replayed from an old feed rather than current:
+ * always TRE today, plus COL / SUB when the graph was built from the City's open-data fallback instead of
+ * API Transporte (infra/otp/scripts/fetch-gtfs.sh).
+ */
+export function approximateFeedsOf(feeds: ReadonlyArray<OtpFeed | null> | null | undefined): ReadonlySet<string> {
+  if (!feeds) return DEFAULT_APPROXIMATE_FEEDS;
+  return new Set(feeds.flatMap((f) => (f?.version?.includes(ROLLED_FEED_MARKER) ? [f.feedId] : [])));
+}
 
 export function feedIdOf(gtfsId: string): string {
   return gtfsId.split(":", 1)[0]!;
@@ -44,7 +59,7 @@ function place(p: OtpPlace): Place {
   };
 }
 
-function leg(l: OtpLeg): Leg {
+function leg(l: OtpLeg, approximateFeeds: ReadonlySet<string>): Leg {
   return {
     mode: l.mode,
     transit: l.transitLeg,
@@ -64,7 +79,7 @@ function leg(l: OtpLeg): Leg {
     start: l.start.estimated?.time ?? l.start.scheduledTime,
     end: l.end.estimated?.time ?? l.end.scheduledTime,
     scheduled: !l.start.estimated,
-    approximateTimes: !!l.route && APPROXIMATE_TIME_FEEDS.has(feedIdOf(l.route.gtfsId)),
+    approximateTimes: !!l.route && approximateFeeds.has(feedIdOf(l.route.gtfsId)),
     durationS: l.duration,
     distanceM: l.distance,
     geometry: l.legGeometry?.points ?? null,
@@ -77,12 +92,17 @@ export interface NormalizedPlan {
   nextCursor: string | null;
   hasNextPage: boolean;
   routingErrors: Array<{ code: string; description: string }>;
+  /** Feed ids whose legs have approximate times (see approximateFeedsOf). */
+  approximateFeeds: string[];
 }
 
-export function normalizePlan(pc: OtpPlanConnection): NormalizedPlan {
+export function normalizePlan(
+  pc: OtpPlanConnection,
+  approximateFeeds: ReadonlySet<string> = DEFAULT_APPROXIMATE_FEEDS,
+): NormalizedPlan {
   const itineraries = (pc.edges ?? []).flatMap((e) => {
     if (!e) return [];
-    const legs = e.node.legs.filter((l): l is OtpLeg => !!l).map(leg);
+    const legs = e.node.legs.filter((l): l is OtpLeg => !!l).map((l) => leg(l, approximateFeeds));
     const sum = (pred: (l: Leg) => boolean) =>
       Math.round(legs.filter(pred).reduce((acc, l) => acc + l.distanceM, 0));
     const id = hash(
@@ -112,5 +132,6 @@ export function normalizePlan(pc: OtpPlanConnection): NormalizedPlan {
     nextCursor: pc.pageInfo.endCursor,
     hasNextPage: pc.pageInfo.hasNextPage,
     routingErrors: pc.routingErrors,
+    approximateFeeds: [...approximateFeeds].sort(),
   };
 }
