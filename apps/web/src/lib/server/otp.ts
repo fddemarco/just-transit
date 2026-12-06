@@ -2,10 +2,12 @@ import { OTP_URL } from '$app/env/private';
 import {
 	PLAN_QUERY,
 	ROUTES_QUERY,
+	approximateFeedsOf,
 	normalizePlan,
 	toLineOptions,
 	type LineOption,
 	type NormalizedPlan,
+	type OtpFeed,
 	type OtpPlanConnection,
 	type OtpRoute
 } from '@just-transit/core';
@@ -43,12 +45,14 @@ export async function plan(
 	variables: Record<string, unknown>
 ): Promise<NormalizedPlan & { source: Source }> {
 	const { source, url } = config();
-	const pc =
-		source === 'fixture'
-			? fixturePlan(variables)
-			: (await gql<{ planConnection: OtpPlanConnection }>(url, PLAN_QUERY, variables))
-					.planConnection;
-	return { ...normalizePlan(pc), source };
+	if (source === 'fixture') return { ...normalizePlan(fixturePlan(variables)), source };
+	const data = await gql<{ planConnection: OtpPlanConnection; feeds: OtpFeed[] | null }>(
+		url,
+		PLAN_QUERY,
+		variables
+	);
+	// A graph built without API Transporte serves older open-data timetables; the feeds say which.
+	return { ...normalizePlan(data.planConnection, approximateFeedsOf(data.feeds)), source };
 }
 
 /** Lines change at most daily (graph rebuild); keep them per instance for an hour. */

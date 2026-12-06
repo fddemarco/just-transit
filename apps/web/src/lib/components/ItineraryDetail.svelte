@@ -24,7 +24,7 @@
 		return out;
 	});
 	const APPROX_HINT =
-		'No current public timetable exists for this line: times come from an older official timetable and can be off. The route and stops are real.';
+		'No current timetable is available for this line: times come from an older official timetable and can be off. The route and stops are real.';
 </script>
 
 <div class="space-y-3">
