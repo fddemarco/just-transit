@@ -12,6 +12,7 @@ export const PLAN_QUERY = /* GraphQL */ `
     $modes: PlanModesInput
     $preferences: PlanPreferencesInput
     $itineraryFilter: PlanItineraryFilterInput
+    $via: [PlanViaLocationInput!]
   ) {
     planConnection(
       origin: $origin
@@ -22,6 +23,7 @@ export const PLAN_QUERY = /* GraphQL */ `
       modes: $modes
       preferences: $preferences
       itineraryFilter: $itineraryFilter
+      via: $via
     ) {
       searchDateTime
       routingErrors {
@@ -94,6 +96,7 @@ export const PLAN_QUERY = /* GraphQL */ `
     name
     lat
     lon
+    viaLocationType
     stop {
       gtfsId
       code

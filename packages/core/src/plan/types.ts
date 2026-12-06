@@ -11,6 +11,8 @@ export interface OtpPlace {
   name: string | null;
   lat: number;
   lon: number;
+  /** Set when this place is one of the requested via locations (OTP 2.9+). */
+  viaLocationType?: "VISIT" | "PASS_THROUGH" | null;
   stop: { gtfsId: string; code: string | null } | null;
   vehicleRentalStation: { name: string } | null;
 }
@@ -62,6 +64,8 @@ export interface Place {
   lat: number;
   lon: number;
   stopId: string | null;
+  /** True when this place is one of the stops the user asked to go through. */
+  via: boolean;
 }
 
 export interface Leg {
@@ -107,9 +111,23 @@ export interface Itinerary {
   otpNotices: Array<{ tag: string; text: string }>;
 }
 
+/** Most intermediate stops a trip can have. Each one adds a routing pass in OTP, so keep it small. */
+export const MAX_VIA_STOPS = 5;
+
+/** A place the trip must physically visit, in order, between origin and destination. */
+export interface ViaStop {
+  lat: number;
+  lon: number;
+  label?: string;
+  /** Minimum time to stay there before continuing. 0 or missing: just pass by. */
+  stayMinutes?: number;
+}
+
 export interface PlanQuery {
   from: { lat: number; lon: number; label?: string };
   to: { lat: number; lon: number; label?: string };
+  /** 0 to MAX_VIA_STOPS stops to visit on the way, in order. */
+  via?: ViaStop[];
   /** ISO datetime with offset. */
   dateTime: { type: "depart" | "arrive"; at: string };
   /** Cursor from a previous response, for "load more". */

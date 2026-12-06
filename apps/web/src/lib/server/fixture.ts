@@ -56,6 +56,13 @@ export function fixturePlan(v: Record<string, any>): OtpPlanConnection {
   const page = v.after ? Number(String(v.after).replace("fx-page-", "")) || 0 : 0;
   const o = v.origin.location.coordinate;
   const d = v.destination.location.coordinate;
+  // Intermediate stops: each segment between consecutive points is routed with the same template.
+  const vias: Array<{ coordinate: Coord; stayS: number }> = (v.via ?? []).map((x: any) => ({
+    coordinate: x.visit.coordinate,
+    stayS: Number(/^PT(\d+)M$/.exec(x.visit.minimumWaitTime ?? "")?.[1] ?? 0) * 60,
+  }));
+  const chain: Coord[] = [o, ...vias.map((x) => x.coordinate), d];
+  const stays = vias.map((x) => x.stayS);
   const excluded = new Set<string>(
     (v.preferences?.transit?.filters ?? []).flatMap((f: any) =>
       (f.exclude ?? []).flatMap((s: any) => s.routes ?? []),
@@ -87,8 +94,8 @@ export function fixturePlan(v: Record<string, any>): OtpPlanConnection {
     // Two departures per template inside the 30-minute page window → "similar options".
     for (let k = 0; k < 2; k++) {
       const offsetMin = (ti * 3 + k * t.everyMin) % 30;
-      const it = build(t, new Date(windowStart.getTime() + offsetMin * 60_000), o, d, walkSpeed);
-      const transfers = Math.max(0, t.steps.filter((s) => "ride" in s).length - 1);
+      const it = build(t, new Date(windowStart.getTime() + offsetMin * 60_000), chain, stays, walkSpeed);
+      const transfers = Math.max(0, it.legs.filter((l) => l!.transitLeg).length - 1);
       const walkS = it.legs.filter((l) => l!.mode === "WALK").reduce((a, l) => a + l!.duration, 0);
       it.generalizedCost = Math.round(
         it.duration + walkS * (walkReluctance - 1) + transfers * transferCost + t.extra,
@@ -109,13 +116,47 @@ export function fixturePlan(v: Record<string, any>): OtpPlanConnection {
   };
 }
 
+type Coord = { latitude: number; longitude: number };
+
 function build(
   t: Template,
   start: Date,
-  o: { latitude: number; longitude: number },
-  d: { latitude: number; longitude: number },
+  chain: Coord[],
+  stays: number[],
   walkSpeed: number,
 ): OtpItinerary {
+  let clock = start.getTime();
+  const legs: OtpLeg[] = [];
+  for (let k = 0; k + 1 < chain.length; k++) {
+    if (k > 0) clock += stays[k - 1]! * 1000; // time spent at the intermediate stop
+    const seg = segment(t, clock, chain[k]!, chain[k + 1]!, walkSpeed, k === 0, k + 2 === chain.length);
+    // The walk into / out of an intermediate stop ends / starts at it.
+    if (k > 0) seg[0]!.from = { ...seg[0]!.from, name: `Stop ${k}`, viaLocationType: "VISIT" };
+    if (k + 2 < chain.length) seg.at(-1)!.to = { ...seg.at(-1)!.to, name: `Stop ${k + 1}`, viaLocationType: "VISIT" };
+    legs.push(...seg);
+    clock = new Date(seg.at(-1)!.end.scheduledTime).getTime();
+  }
+  return {
+    start: legs[0]!.start.scheduledTime,
+    end: legs.at(-1)!.end.scheduledTime,
+    duration: Math.round((clock - start.getTime()) / 1000),
+    generalizedCost: 0,
+    numberOfTransfers: Math.max(0, legs.filter((l) => l.transitLeg).length - 1),
+    waitingTime: 0,
+    systemNotices: [],
+    legs,
+  };
+}
+
+function segment(
+  t: Template,
+  startMs: number,
+  o: Coord,
+  d: Coord,
+  walkSpeed: number,
+  first: boolean,
+  last: boolean,
+): OtpLeg[] {
   const n = t.steps.length;
   // Waypoints along the straight line with a slight bend per template, so routes don't overlap on the map.
   const bend = (t.steps.length % 3) * 0.004 - 0.004;
@@ -125,8 +166,8 @@ function build(
     const lon = o.longitude + (d.longitude - o.longitude) * f - Math.sin(Math.PI * f) * bend;
     return [lat, lon];
   };
-  let clock = start.getTime();
-  const legs: OtpLeg[] = t.steps.map((s, i) => {
+  let clock = startMs;
+  return t.steps.map((s, i) => {
     const [aLat, aLon] = pt(i);
     const [bLat, bLon] = pt(i + 1);
     const isWalk = "walk" in s;
@@ -139,10 +180,12 @@ function build(
       name,
       lat,
       lon,
+      viaLocationType: null,
       stop: stop ? { gtfsId: `FX:stop-${name}`, code: null } : null,
       vehicleRentalStation: null,
     });
-    const stopName = (j: number) => (j === 0 ? "Origin" : j === n ? "Destination" : `Stop ${j}`);
+    const stopName = (j: number) =>
+      j === 0 && first ? "Origin" : j === n && last ? "Destination" : `Stop ${String.fromCharCode(65 + j)}`;
     return {
       mode: isWalk ? "WALK" : route!.mode,
       transitLeg: !isWalk,
@@ -158,14 +201,4 @@ function build(
       legGeometry: { points: polyline.encode([[aLat, aLon], [bLat, bLon]]) },
     };
   });
-  return {
-    start: legs[0]!.start.scheduledTime,
-    end: legs.at(-1)!.end.scheduledTime,
-    duration: Math.round((clock - start.getTime()) / 1000),
-    generalizedCost: 0,
-    numberOfTransfers: Math.max(0, legs.filter((l) => l.transitLeg).length - 1),
-    waitingTime: 0,
-    systemNotices: [],
-    legs,
-  };
 }

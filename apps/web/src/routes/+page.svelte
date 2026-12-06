@@ -7,6 +7,7 @@
 		evaluatePlan,
 		markUnavailable,
 		routerKey,
+		MAX_VIA_STOPS,
 		type Applied,
 		type AppliedWhere,
 		type Itinerary,
@@ -30,13 +31,29 @@
 		routingErrors: Array<{ code: string; description: string }>;
 	}
 
-	// The trip lives in the URL (?from=lat,lon,name&to=…&when=…&time=…), so it survives a trip
+	// The trip lives in the URL (?from=lat,lon,name&via=lat,lon,stay,name…&to=…&when=…&time=…), so it survives a trip
 	// to Preferences and back, reloads, and can be shared or bookmarked.
 	const encodePlace = (p: PlaceValue) => `${p.lat.toFixed(6)},${p.lon.toFixed(6)},${p.label}`;
 	function decodePlace(v: string | null): PlaceValue | null {
 		const m = v?.match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),(.*)$/s);
 		return m ? { lat: Number(m[1]), lon: Number(m[2]), label: m[3] || 'Point on the map' } : null;
 	}
+	/** An intermediate stop row in the form. Empty rows (place === null) are ignored when searching. */
+	interface StopRow {
+		place: PlaceValue | null;
+		/** Minutes to stay there; 0 = just pass by. */
+		stay: number;
+	}
+	const encodeStop = (s: StopRow & { place: PlaceValue }) =>
+		`${s.place.lat.toFixed(6)},${s.place.lon.toFixed(6)},${s.stay},${s.place.label}`;
+	function decodeStop(v: string): StopRow | null {
+		const m = v.match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),(\d+),(.*)$/s);
+		return m
+			? { place: { lat: Number(m[1]), lon: Number(m[2]), label: m[4] || 'Point on the map' }, stay: Number(m[3]) }
+			: null;
+	}
+	const STAY_OPTIONS = [0, 5, 10, 15, 30, 60, 120];
+
 	// Read the real browser URL: for history entries created by shallow routing, SvelteKit's
 	// page.url reports the pre-shallow URL when navigating back to them.
 	const sp = new URLSearchParams(location.search);
@@ -44,6 +61,10 @@
 
 	let from = $state<PlaceValue | null>(decodePlace(sp.get('from')));
 	let to = $state<PlaceValue | null>(decodePlace(sp.get('to')));
+	let stops = $state<StopRow[]>(
+		sp.getAll('via').flatMap((v) => decodeStop(v) ?? []).slice(0, MAX_VIA_STOPS)
+	);
+	const filledStops = $derived(stops.filter((s): s is StopRow & { place: PlaceValue } => !!s.place));
 	let whenType = $state<'now' | 'depart' | 'arrive'>(
 		initialWhen === 'depart' ? 'depart' : initialWhen === 'arrive' ? 'arrive' : 'now'
 	);
@@ -52,6 +73,7 @@
 	$effect(() => {
 		const q = new URLSearchParams();
 		if (from) q.set('from', encodePlace(from));
+		for (const s of filledStops) q.append('via', encodeStop(s));
 		if (to) q.set('to', encodePlace(to));
 		if (whenType !== 'now') {
 			q.set('when', whenType);
@@ -76,7 +98,7 @@
 	const rKey = $derived(routerKey(prefs, clock.now));
 	const queryKey = $derived(
 		from && to
-			? JSON.stringify({ from, to, whenType, whenLocal: whenType === 'now' ? null : whenLocal })
+			? JSON.stringify({ from, to, stops: filledStops, whenType, whenLocal: whenType === 'now' ? null : whenLocal })
 			: null
 	);
 
@@ -85,6 +107,14 @@
 		return {
 			from: from!,
 			to: to!,
+			...(filledStops.length
+				? {
+						via: filledStops.map((s) => ({
+							...s.place,
+							...(s.stay ? { stayMinutes: s.stay } : {})
+						}))
+					}
+				: {}),
 			dateTime: { type: whenType === 'arrive' ? ('arrive' as const) : ('depart' as const), at },
 			...(after ? { after } : {})
 		};
@@ -182,11 +212,27 @@
 
 	function swap() {
 		[from, to] = [to, from];
+		stops = stops.toReversed();
 	}
 
+	function addStop() {
+		if (stops.length < MAX_VIA_STOPS) stops.push({ place: null, stay: 0 });
+	}
+
+	function moveStop(i: number, by: -1 | 1) {
+		const j = i + by;
+		if (j < 0 || j >= stops.length) return;
+		[stops[i], stops[j]] = [stops[j]!, stops[i]!];
+	}
+
+	// Map clicks fill the origin, then the destination, then any empty stop row.
 	function pickOnMap(p: PlaceValue) {
 		if (!from) from = p;
 		else if (!to) to = p;
+		else {
+			const empty = stops.find((s) => !s.place);
+			if (empty) empty.place = p;
+		}
 	}
 </script>
 
@@ -218,7 +264,33 @@
 	<div class="order-2 min-h-0 overflow-y-auto border-line bg-bg md:order-1 md:border-r">
 		<form class="space-y-3 border-b border-line bg-surface p-4" onsubmit={(e) => (e.preventDefault(), queryKey && search())}>
 			<PlaceInput label="From" bind:value={from} allowMyLocation />
-			<div class="flex justify-end">
+			{#each stops as stop, i (stop)}
+				<div class="rounded-md border-l-2 border-via pl-2" data-testid="stop-row">
+					<PlaceInput label={`Stop ${i + 1}`} bind:value={stop.place} />
+					<div class="mt-1 flex items-center gap-1 text-xs text-muted">
+						<label class="flex items-center gap-1">
+							Stay
+							<select bind:value={stop.stay} class="rounded border border-line bg-surface px-1 py-0.5 text-fg" aria-label={`Time at stop ${i + 1}`}>
+								{#each STAY_OPTIONS as m (m)}
+									<option value={m}>{m === 0 ? 'just pass by' : m < 60 ? `${m} min` : `${m / 60} h`}</option>
+								{/each}
+							</select>
+						</label>
+						<span class="ml-auto"></span>
+						<button type="button" class="rounded px-1.5 hover:bg-surface-2 disabled:opacity-30" disabled={i === 0} onclick={() => moveStop(i, -1)} aria-label={`Move stop ${i + 1} up`}>↑</button>
+						<button type="button" class="rounded px-1.5 hover:bg-surface-2 disabled:opacity-30" disabled={i === stops.length - 1} onclick={() => moveStop(i, 1)} aria-label={`Move stop ${i + 1} down`}>↓</button>
+						<button type="button" class="rounded px-1.5 hover:bg-surface-2" onclick={() => stops.splice(i, 1)} aria-label={`Remove stop ${i + 1}`}>✕</button>
+					</div>
+				</div>
+			{/each}
+			<div class="flex justify-between">
+				<button
+					type="button"
+					onclick={addStop}
+					disabled={stops.length >= MAX_VIA_STOPS}
+					class="-my-2 rounded px-2 text-xs text-accent hover:bg-surface-2 disabled:text-muted disabled:opacity-50"
+					title={stops.length >= MAX_VIA_STOPS ? `Up to ${MAX_VIA_STOPS} stops` : 'Visit a place on the way'}
+				>+ Add stop</button>
 				<button type="button" onclick={swap} class="-my-2 rounded px-2 text-xs text-muted hover:bg-surface-2" aria-label="Swap origin and destination">⇅ swap</button>
 			</div>
 			<PlaceInput label="To" bind:value={to} />
@@ -237,6 +309,8 @@
 			</div>
 			{#if !from || !to}
 				<p class="text-xs text-muted">Type an address or click the map to choose the {from ? 'destination' : 'origin'}.</p>
+			{:else if stops.some((s) => !s.place)}
+				<p class="text-xs text-muted">Type an address or click the map to choose the stop. Empty stops are skipped.</p>
 			{/if}
 		</form>
 
@@ -298,7 +372,7 @@
 							{/if}
 							{#if selected?.id === g.best.id || g.similar.some((s) => s.id === selected?.id)}
 								<div class="rounded-lg border border-line bg-surface p-3">
-									<ItineraryDetail it={selected!} onunavailable={unavailableToday} />
+									<ItineraryDetail it={selected!} stops={filledStops} onunavailable={unavailableToday} />
 								</div>
 							{/if}
 						</li>
@@ -334,7 +408,7 @@
 									</ul>
 									{#if selected?.id === h.itinerary.id}
 										<div class="rounded-lg border border-line bg-surface p-3">
-											<ItineraryDetail it={selected!} onunavailable={unavailableToday} />
+											<ItineraryDetail it={selected!} stops={filledStops} onunavailable={unavailableToday} />
 										</div>
 									{/if}
 								</li>
@@ -373,7 +447,7 @@
 	</div>
 
 	<div class="relative order-1 min-h-0 md:order-2">
-		<MapView {from} {to} itinerary={selected} onpick={pickOnMap} />
+		<MapView {from} {to} stops={filledStops.map((s) => s.place)} itinerary={selected} onpick={pickOnMap} />
 	</div>
 </main>
 

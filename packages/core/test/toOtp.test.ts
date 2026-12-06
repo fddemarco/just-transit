@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PREFS, type Prefs } from "../src/prefs/schema.ts";
 import { markUnavailable } from "../src/prefs/unavailable.ts";
-import { routerKey, toOtp } from "../src/plan/toOtp.ts";
+import { routerKey, toOtp, toOtpVia } from "../src/plan/toOtp.ts";
+import { MAX_VIA_STOPS } from "../src/plan/types.ts";
 
 const now = new Date("2026-11-24T12:00:00-03:00");
 const q = {
@@ -67,5 +68,33 @@ describe("toOtp", () => {
     expect(routerKey(a, now)).toBe(routerKey(b, now));
     b.walk.reluctance = 4;
     expect(routerKey(a, now)).not.toBe(routerKey(b, now));
+  });
+
+  it("sends no via when the trip has no intermediate stops", () => {
+    expect(toOtp(clone(), q, now).variables).not.toHaveProperty("via");
+    expect(toOtp(clone(), { ...q, via: [] }, now).variables).not.toHaveProperty("via");
+  });
+
+  it("maps intermediate stops to ordered coordinate visits with an optional stay", () => {
+    const via = [
+      { lat: -34.59, lon: -58.4, label: "Pharmacy", stayMinutes: 10 },
+      { lat: -34.57, lon: -58.42 },
+    ];
+    expect(toOtp(clone(), { ...q, via }, now).variables.via).toEqual([
+      {
+        visit: {
+          label: "Pharmacy",
+          coordinate: { latitude: -34.59, longitude: -58.4 },
+          minimumWaitTime: "PT10M",
+        },
+      },
+      { visit: { coordinate: { latitude: -34.57, longitude: -58.42 } } },
+    ]);
+  });
+
+  it("rejects more than MAX_VIA_STOPS stops", () => {
+    const stop = { lat: -34.59, lon: -58.4 };
+    expect(() => toOtpVia(Array(MAX_VIA_STOPS).fill(stop))).not.toThrow();
+    expect(() => toOtpVia(Array(MAX_VIA_STOPS + 1).fill(stop))).toThrow(RangeError);
   });
 });

@@ -2,7 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 
 const PLACES = {
 	Obelisco: { label: 'Obelisco', detail: 'CABA', lat: -34.6037, lon: -58.3816, source: 'test' },
-	Palermo: { label: 'Plaza Italia', detail: 'Palermo, CABA', lat: -34.5814, lon: -58.4209, source: 'test' }
+	Palermo: { label: 'Plaza Italia', detail: 'Palermo, CABA', lat: -34.5814, lon: -58.4209, source: 'test' },
+	Congreso: { label: 'Congreso', detail: 'Balvanera, CABA', lat: -34.6098, lon: -58.3925, source: 'test' },
+	Recoleta: { label: 'Cementerio de la Recoleta', detail: 'Recoleta, CABA', lat: -34.5875, lon: -58.3934, source: 'test' }
 };
 
 async function setup(page: Page) {
@@ -93,4 +95,51 @@ test('train legs from the stale timetable are marked approximate', async ({ page
 	await expect(option).toContainText(/~\d{2}:\d{2}/);
 	await option.click();
 	await expect(page.getByText('approximate times').first()).toBeVisible();
+});
+
+test('add intermediate stops: they are visited in order, survive a reload, and can be removed', async ({ page }) => {
+	await setup(page);
+	await searchTrip(page);
+	const before = await page.getByRole('heading', { name: /\d+ options?$/ }).innerText();
+
+	const sent: unknown[] = [];
+	page.on('request', (r) => r.url().endsWith('/api/plan') && sent.push(r.postDataJSON().query.via));
+
+	await page.getByRole('button', { name: '+ Add stop' }).click();
+	// An empty stop row doesn't block or change the search.
+	await expect(page.getByText(/Empty stops are skipped/)).toBeVisible();
+	await page.getByRole('textbox', { name: 'Stop 1', exact: true }).fill('Congreso');
+	await page.getByRole('button', { name: /Congreso/ }).click();
+	await page.getByLabel('Time at stop 1').selectOption('15');
+
+	await page.getByRole('button', { name: '+ Add stop' }).click();
+	await page.getByRole('textbox', { name: 'Stop 2', exact: true }).fill('Recoleta');
+	await page.getByRole('button', { name: /Recoleta/ }).click();
+
+	await expect.poll(() => sent.at(-1)).toEqual([
+		{ lat: -34.6098, lon: -58.3925, label: 'Congreso', stayMinutes: 15 },
+		{ lat: -34.5875, lon: -58.3934, label: 'Cementerio de la Recoleta' }
+	]);
+	await expect(page.getByText('📍 2 stops').first()).toBeVisible();
+	const visits = page.getByTestId('stop-visit');
+	await expect(visits).toHaveCount(2);
+	await expect(visits.nth(0)).toContainText('Congreso');
+	await expect(visits.nth(0)).toContainText('stay 15 min');
+	await expect(visits.nth(1)).toContainText('Cementerio de la Recoleta');
+
+	// Reordering swaps the visit order.
+	await page.getByRole('button', { name: 'Move stop 2 up' }).click();
+	await expect(visits.nth(0)).toContainText('Cementerio de la Recoleta');
+
+	// The stops live in the URL.
+	await page.reload();
+	await expect(page.getByRole('textbox', { name: 'Stop 1', exact: true })).toHaveValue('Cementerio de la Recoleta');
+	await expect(page.getByRole('textbox', { name: 'Stop 2', exact: true })).toHaveValue('Congreso');
+	await expect(page.getByLabel('Time at stop 2')).toHaveValue('15');
+
+	await page.getByRole('button', { name: 'Remove stop 1' }).click();
+	await page.getByRole('button', { name: 'Remove stop 1' }).click();
+	await expect(page.getByTestId('stop-row')).toHaveCount(0);
+	await expect(page.getByRole('heading', { name: /\d+ options?$/ })).toHaveText(before);
+	await expect(page.getByTestId('stop-visit')).toHaveCount(0);
 });

@@ -16,16 +16,19 @@
 	import type { Itinerary } from '@just-transit/core';
 	import type { PlaceValue } from './PlaceInput.svelte';
 
-	/** MapLibre + OpenFreeMap tiles (free, no API key). Draws the selected itinerary and endpoints. */
+	/** MapLibre + OpenFreeMap tiles (free, no API key). Draws the selected itinerary, endpoints and intermediate stops. */
 
 	let {
 		from,
 		to,
+		stops = [],
 		itinerary,
 		onpick
 	}: {
 		from: PlaceValue | null;
 		to: PlaceValue | null;
+		/** Intermediate stops, in order: drawn as numbered markers. */
+		stops?: PlaceValue[];
 		itinerary: Itinerary | null;
 		onpick: (p: PlaceValue) => void;
 	} = $props();
@@ -92,6 +95,16 @@
 			markers.push(new Marker({ color }).setLngLat([p.lon, p.lat]).addTo(m));
 			pts.push([p.lon, p.lat]);
 		}
+		stops.forEach((p, i) => {
+			const el = document.createElement('div');
+			el.className =
+				'grid size-6 place-items-center rounded-full border-2 border-white bg-via text-xs font-bold text-via-fg shadow';
+			el.textContent = String(i + 1);
+			el.title = `Stop ${i + 1}: ${p.label}`;
+			el.setAttribute('data-testid', 'stop-marker');
+			markers.push(new Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(m));
+			pts.push([p.lon, p.lat]);
+		});
 		const features = (itinerary?.legs ?? []).flatMap((l) => {
 			if (!l.geometry) return [];
 			const coords = polyline.decode(l.geometry).map(([lat, lon]) => [lon, lat] as [number, number]);

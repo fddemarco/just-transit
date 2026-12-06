@@ -2,13 +2,22 @@ import type { OtpItinerary, OtpLeg, OtpPlanConnection } from "../src/plan/types.
 
 /** Builders for OTP-shaped responses. Synthetic until the data spike records real fixtures. */
 
-const place = (name: string, stop?: string) => ({
+const place = (name: string, stop?: string, via = false) => ({
   name,
   lat: -34.6,
   lon: -58.4,
+  viaLocationType: via ? ("VISIT" as const) : null,
   stop: stop ? { gtfsId: stop, code: null } : null,
   vehicleRentalStation: null,
 });
+
+/** A walk to (`to`) or from (`from`) one of the requested intermediate stops. */
+export function walkVia(meters: number, side: "to" | "from", name = "Pharmacy"): OtpLeg {
+  const l = walk(meters);
+  if (side === "to") l.to = place(name, undefined, true);
+  else l.from = place(name, undefined, true);
+  return l;
+}
 
 export function walk(meters: number, at = "2026-11-24T08:00:00-03:00"): OtpLeg {
   return {

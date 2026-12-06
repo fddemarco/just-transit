@@ -4,7 +4,25 @@
 	import LinePill from './LinePill.svelte';
 
 	/** Step by step, with a one-click "Not running today" for each line. */
-	let { it, onunavailable }: { it: Ranked; onunavailable: (line: LineRef) => void } = $props();
+	let {
+		it,
+		stops = [],
+		onunavailable
+	}: {
+		it: Ranked;
+		/** The trip's intermediate stops, in order, to label the legs that reach them. */
+		stops?: Array<{ place: { label: string }; stay: number }>;
+		onunavailable: (line: LineRef) => void;
+	} = $props();
+	/** For each leg that ends at an intermediate stop, its 0-based stop number. */
+	const stopAfter = $derived.by(() => {
+		const out = new Map<number, number>();
+		let n = 0;
+		it.legs.forEach((l, i) => {
+			if (l.to.via && i < it.legs.length - 1) out.set(i, n++);
+		});
+		return out;
+	});
 	const APPROX_HINT =
 		'No current public timetable exists for this line: times come from an older official timetable and can be off. The route and stops are real.';
 </script>
@@ -50,6 +68,18 @@
 					{/if}
 				</div>
 			</li>
+			{#if stopAfter.has(i)}
+				{@const n = stopAfter.get(i)!}
+				{@const stop = stops[n]}
+				<li class="flex gap-3" data-testid="stop-visit">
+					<span class="w-11 shrink-0 pt-0.5 text-xs text-muted tabular-nums">{hhmm(l.end)}</span>
+					<div class="flex min-w-0 flex-1 items-center gap-2">
+						<span class="grid size-5 shrink-0 place-items-center rounded-full bg-via text-[11px] font-bold text-via-fg">{n + 1}</span>
+						<span class="font-medium">{stop?.place.label ?? l.to.name ?? `Stop ${n + 1}`}</span>
+						{#if stop?.stay}<span class="text-xs text-muted">· stay {minutes(stop.stay * 60)}</span>{/if}
+					</div>
+				</li>
+			{/if}
 		{/each}
 		<li class="flex gap-3">
 			<span class="w-11 shrink-0 text-xs text-muted tabular-nums">{hhmm(it.end)}</span>
