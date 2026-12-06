@@ -1,0 +1,47 @@
+import { expect, test } from '@playwright/test';
+
+const TRIP = '/?from=-34.6037,-58.3816,Obelisco&to=-34.5814,-58.4209,Plaza%20Italia';
+
+test.beforeEach(async ({ page }) => {
+	// Tiles are external; an empty style keeps the map offline and deterministic.
+	await page.route('https://tiles.openfreemap.org/**', (r) =>
+		r.fulfill({ json: { version: 8, sources: {}, layers: [] } })
+	);
+	await page.goto('/');
+	await page.evaluate(() => localStorage.clear());
+	await page.goto(TRIP);
+	await expect(page.getByRole('heading', { name: /\d+ options?$/ })).toBeVisible();
+});
+
+test('compare the top routes side by side, add and remove one', async ({ page }) => {
+	const tab = page.getByRole('tab', { name: /Compare/ });
+	await expect(tab).toHaveText('Compare (3)');
+	await tab.click();
+	const table = page.getByRole('region', { name: 'Route comparison' });
+	await expect(table.getByRole('rowheader', { name: 'Total time' })).toBeVisible();
+	await expect(table.getByRole('columnheader')).toHaveCount(4);
+
+	await table.getByRole('button', { name: 'Remove route #3 from comparison' }).click();
+	await expect(tab).toHaveText('Compare (2)');
+
+	// Back in the list, tick the 4th option: it joins the comparison.
+	await page.getByRole('tab', { name: 'List' }).click();
+	await page.getByRole('checkbox', { name: 'Compare' }).nth(3).check();
+	await expect(tab).toHaveText('Compare (3)');
+	await tab.click();
+	await expect(table.getByRole('button', { name: 'Remove route #4 from comparison' })).toBeVisible();
+
+	// Picking a column selects that route (its detail opens below).
+	await table.getByRole('button', { name: '#2', exact: true }).click();
+	await expect(table.getByRole('button', { name: '#2', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('map layers can be toggled and the choice is remembered', async ({ page }) => {
+	const layers = page.getByRole('group', { name: 'Map layers' });
+	await expect(layers.getByRole('checkbox', { name: /Walking/ })).toBeChecked();
+	await expect(layers.getByRole('checkbox', { name: /Other routes/ })).toBeChecked();
+	await layers.getByRole('checkbox', { name: /Walking/ }).uncheck();
+	await expect(page.getByRole('button', { name: /Layers/ })).toContainText('1 hidden');
+	await page.reload();
+	await expect(page.getByRole('group', { name: 'Map layers' }).getByRole('checkbox', { name: /Walking/ })).not.toBeChecked();
+});
