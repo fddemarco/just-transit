@@ -39,17 +39,18 @@ jobs:
       rebuild: ${{ steps.age.outputs.rebuild }}
     env:
       GH_TOKEN: ${{ github.token }}
+      FORCE: ${{ inputs.force || false }}
     steps:
+      - uses: actions/checkout@v7
       - id: age
         run: |
-          updated="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/safety-grid" \
-            --jq '.assets[] | select(.name == "caba-grid.json") | .updated_at' 2>/dev/null || true)"
-          age_days=$(( ( $(date +%s) - $(date -d "${updated:-1970-01-01}" +%s) ) / 86400 ))
-          if [ -z "$updated" ] || [ "$age_days" -gt 180 ] || [ "${{ inputs.force }}" = "true" ]; then
-            echo "rebuild=true" >> "$GITHUB_OUTPUT"; echo "published grid: ${updated:-none} (${age_days} days): rebuilding"
-          else
-            echo "rebuild=false" >> "$GITHUB_OUTPUT"; echo "published grid: $updated (${age_days} days): up to date"
-          fi
+          age="$(infra/ci/asset-age.sh safety-grid caba-grid.json)"
+          if [ "$FORCE" = true ]; then rebuild=true; why="forced"
+          elif ! [[ "$age" =~ ^[0-9]+$ ]]; then rebuild=true; why="no published grid"
+          elif [ "$age" -gt 180 ]; then rebuild=true; why="grid is $age days old (> 180)"
+          else rebuild=false; why="grid is $age days old (<= 180): nothing to do"; fi
+          echo "$why"; echo "::notice::safety-grid: $why"
+          echo "rebuild=$rebuild" >> "$GITHUB_OUTPUT"
 
   build:
     needs: check
