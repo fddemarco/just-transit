@@ -16,3 +16,5 @@ pnpm check           # types
 pnpm dev             # http://localhost:5173 (OTP_URL=fixture → demo data)
 pnpm test:e2e
 ```
+
+CI workflows never modify the repository: they publish release assets only, and only on published releases. See [CLAUDE.md](CLAUDE.md).
