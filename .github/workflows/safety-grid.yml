@@ -1,38 +1,67 @@
 # Rebuilds the street-safety grid (apps/web/static/safety/caba-grid.json) from the City's latest
-# "Delitos" open data (Mapa del Delito, CC BY 2.5 AR) and opens a pull request with the new file.
+# "Delitos" open data (Mapa del Delito, CC BY 2.5 AR) and commits it to main when it changed. The app serves that
+# file as-is, so the next deploy picks it up. (This repo doesn't let Actions open pull requests.)
+# Runs only when a release is published, and only rebuilds when the committed grid is more than 180 days old (or a
+# manual run asks to force it). A manual run is a dry run: it builds the grid but never commits it.
 # Separate from otp-graph.yml on purpose: different data, different schedule.
 # Optional: infra/safety/barrios.csv (coarse per-barrio scores) is blended in when present; set the
 # repo variable SAFETY_BARRIO_SCORES to its --score flags, e.g. "--score Seguridad:safer".
 name: safety-grid
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
-  schedule:
-    - cron: "0 8 1 * *" # monthly, 1st at 05:00 ART: the dataset is updated about once a year
-  push:
-    branches: [main]
-    paths:
-      - infra/safety/**
-      - .github/workflows/safety-grid.yml
+    inputs:
+      force:
+        description: Rebuild even if the grid is less than 180 days old
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: write # commit the rebuilt grid
 
-# A newer run cancels an older one. Safe to cut anywhere: the only output is a force-pushed data branch plus a PR that
-# the next run creates if it is missing.
+# A newer run cancels an older one. Safe to cut anywhere: the only output is one commit of one file, pushed at the end.
 concurrency:
   group: safety-grid
   cancel-in-progress: true
 
 jobs:
+  # Is a rebuild due? Data releases (otp-graph-*, data-mirror) are not app releases: skip them.
+  check:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (!startsWith(github.event.release.tag_name, 'otp-graph-') && github.event.release.tag_name != 'data-mirror')
+    runs-on: ubuntu-latest
+    outputs:
+      rebuild: ${{ steps.age.outputs.rebuild }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - id: age
+        run: |
+          last="$(git log -1 --format=%ct -- apps/web/static/safety/caba-grid.json || true)"
+          age_days=$(( ( $(date +%s) - ${last:-0} ) / 86400 ))
+          if [ -z "$last" ] || [ "$age_days" -gt 180 ] || [ "${{ inputs.force }}" = "true" ]; then
+            echo "rebuild=true" >> "$GITHUB_OUTPUT"; echo "grid is ${age_days} days old: rebuilding"
+          else
+            echo "rebuild=false" >> "$GITHUB_OUTPUT"; echo "grid is ${age_days} days old: up to date"
+          fi
+
   build:
+    needs: check
+    if: needs.check.outputs.rebuild == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      # main, not the release tag: the grid is committed on top of main.
       - uses: actions/checkout@v7
+        with:
+          ref: main
 
       # Yearly CSVs are tens of MB; keep them between runs and skip unchanged ones (see fetch_delitos.py).
       - name: Restore download cache
@@ -69,17 +98,18 @@ jobs:
           python3 -I infra/safety/build_grid.py --delitos "${files[@]}" --years "${{ steps.fetch.outputs.years }}" \
             "${barrios[@]}" --out apps/web/static/safety/caba-grid.json
 
-      - name: Open a pull request if the grid changed
+      # Only this data file is committed; a push by the workflow's token doesn't start other workflows.
+      - name: Commit the grid to main if it changed
+        if: github.event_name == 'release'
         run: |
           if git diff --quiet -- apps/web/static/safety/caba-grid.json; then echo "grid unchanged"; exit 0; fi
-          branch="data/safety-grid-${{ steps.fetch.outputs.years }}"
-          branch="${branch//–/-}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$branch"
           git add apps/web/static/safety/caba-grid.json
           git commit -m "data: safety grid from Delitos ${{ steps.fetch.outputs.years }}"
-          git push -f origin "$branch"
-          gh pr view "$branch" >/dev/null 2>&1 || gh pr create --head "$branch" --base main \
-            --title "Update safety grid (Delitos ${{ steps.fetch.outputs.years }})" \
-            --body "Rebuilt by .github/workflows/safety-grid.yml from the City's Delitos open data (CC BY 2.5 AR)."
+          # main may have moved while this ran: replay this one-file commit on top and retry.
+          for i in 1 2 3; do
+            git pull --rebase -q origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
