@@ -29,7 +29,8 @@ jobs:
     runs-on: ubuntu-latest # public repos: 4 vCPU, 16 GB RAM
     timeout-minutes: 60
     concurrency:
-      group: otp-graph-build
+      # Per branch: a test run on a feature branch must not cancel main's build (and vice versa).
+      group: otp-graph-build-${{ github.ref }}
       cancel-in-progress: true
     env:
       GH_TOKEN: ${{ github.token }}
