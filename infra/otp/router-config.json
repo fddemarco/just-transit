@@ -1,6 +1,6 @@
 {
   "server": {
-    "apiProcessingTimeout": "10s"
+    "apiProcessingTimeout": "30s"
   },
   "routingDefaults": {
     "numItineraries": 12

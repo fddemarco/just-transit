@@ -7,3 +7,6 @@ repo=opentripplanner/opentripplanner
 docker pull -q "$repo:$version" >/dev/null
 digest="$(docker inspect "$repo:$version" --format '{{index .RepoDigests 0}}')"
 echo "$repo:$version@${digest#*@}" | tee "$(dirname "$0")/../OTP_IMAGE"
+# compose.yaml serves the same image.
+sed -i.bak -E "s#image: $repo:[^ ]+#image: $repo:$version@${digest#*@}#" "$(dirname "$0")/../../../compose.yaml"
+rm -f "$(dirname "$0")/../../../compose.yaml.bak"

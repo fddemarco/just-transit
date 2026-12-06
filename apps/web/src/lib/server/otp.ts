@@ -23,21 +23,38 @@ function config(): { source: Source; url: string } {
 	return { source: 'otp', url: OTP_URL.replace(/\/$/, '') };
 }
 
-async function gql<T>(url: string, query: string, variables: Record<string, unknown>): Promise<T> {
+/**
+ * `optional` names top-level fields whose errors are tolerated (the field's value is then partly or wholly null).
+ * OTP 2.10 throws on `feeds { version }` for a feed without feed_info.txt (the operator timetables, the subte
+ * feed); that must not fail the whole plan, since `version` only flags approximate times.
+ */
+async function gql<T>(
+	url: string,
+	query: string,
+	variables: Record<string, unknown>,
+	optional: readonly string[] = []
+): Promise<T> {
 	let res: Response;
 	try {
 		res = await fetch(`${url}/otp/gtfs/v1`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json', 'accept-language': 'en' },
 			body: JSON.stringify({ query, variables }),
-			signal: AbortSignal.timeout(15_000)
+			// Trips with stops take OTP 15–20 s on this network (4 vCPU); its own limit is 30 s (router-config.json).
+			signal: AbortSignal.timeout(35_000)
 		});
 	} catch (e) {
 		throw new OtpUnavailableError(`Could not reach the trip planner (${(e as Error).message}).`);
 	}
 	if (!res.ok) throw new OtpUnavailableError(`The trip planner responded ${res.status}.`);
-	const body = (await res.json()) as { data?: T; errors?: Array<{ message: string }> };
-	if (body.errors?.length) throw new Error(body.errors.map((e) => e.message).join('; '));
+	const body = (await res.json()) as {
+		data?: T;
+		errors?: Array<{ message: string; path?: Array<string | number> }>;
+	};
+	const fatal = (body.errors ?? []).filter((e) => !optional.includes(String(e.path?.[0])));
+	if (fatal.length || !body.data) {
+		throw new Error((fatal.length ? fatal : body.errors ?? []).map((e) => e.message).join('; ') || 'No data');
+	}
 	return body.data as T;
 }
 
@@ -49,7 +66,8 @@ export async function plan(
 	const data = await gql<{ planConnection: OtpPlanConnection; feeds: OtpFeed[] | null }>(
 		url,
 		PLAN_QUERY,
-		variables
+		variables,
+		['feeds']
 	);
 	// A graph built without API Transporte serves older open-data timetables; the feeds say which.
 	return { ...normalizePlan(data.planConnection, approximateFeedsOf(data.feeds)), source };

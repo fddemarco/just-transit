@@ -1,0 +1,19 @@
+# Local OTP routing service. First fetch the CI-built graph:  infra/otp/scripts/download-graph.sh
+# then:  docker compose up -d otp   (GraphQL at http://localhost:8080/otp/gtfs/v1, ready in 1–2 min)
+# and run the web app on the host:  OTP_URL=http://localhost:8080 pnpm dev   (see docs/DEPLOY.md)
+services:
+  otp:
+    # Must match infra/otp/OTP_IMAGE (scripts/pin-otp.sh rewrites both): a graph only loads in the version that wrote it.
+    image: opentripplanner/opentripplanner:2.10.0@sha256:8d54e5c589186707ee365417f2202dc878c451fa3001b8edff07019531100933
+    command: ["--load", "--serve"]
+    ports: ["8080:8080"]
+    environment:
+      # ~3.3 GB resident with a 3 GB heap on the full AMBA graph. Keep ~1 GB above the heap for the JVM.
+      JAVA_TOOL_OPTIONS: -Xmx${OTP_HEAP:-4g}
+      APITRANSPORTE_CLIENT_ID: ${APITRANSPORTE_CLIENT_ID:-}
+      APITRANSPORTE_CLIENT_SECRET: ${APITRANSPORTE_CLIENT_SECRET:-}
+    volumes:
+      - ./infra/otp/data/graph.obj:/var/opentripplanner/graph.obj:ro
+      # Written by download-graph.sh from router-config.json (without Ecobici when there are no credentials).
+      - ./infra/otp/data/router-config.serve.json:/var/opentripplanner/router-config.json:ro
+    restart: unless-stopped

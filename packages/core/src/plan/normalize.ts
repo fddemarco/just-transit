@@ -105,6 +105,26 @@ export interface NormalizedPlan {
   approximateFeeds: string[];
 }
 
+/**
+ * OTP counts every change of vehicle as a transfer, including getting off at an intermediate stop the user asked to
+ * visit and boarding again afterwards. That is part of the trip, not a transfer: a trip with one stop and one ride on
+ * each side has 0 transfers, so "max 0 transfers" still allows it.
+ */
+export function transfersOf(otpTransfers: number, legs: readonly Leg[]): number {
+  let stopsBetweenRides = 0;
+  let seenRide = false;
+  let atStop = false;
+  for (const l of legs) {
+    if (l.transit) {
+      if (seenRide && atStop) stopsBetweenRides++;
+      seenRide = true;
+      atStop = false;
+    }
+    if (seenRide && l.to.via) atStop = true;
+  }
+  return Math.max(0, otpTransfers - stopsBetweenRides);
+}
+
 export function normalizePlan(
   pc: OtpPlanConnection,
   approximateFeeds: ReadonlySet<string> = DEFAULT_APPROXIMATE_FEEDS,
@@ -126,7 +146,7 @@ export function normalizePlan(
         durationS: e.node.duration,
         walkDistanceM: sum((l) => l.mode === "WALK"),
         bikeDistanceM: sum((l) => l.mode === "BICYCLE"),
-        transfers: e.node.numberOfTransfers,
+        transfers: transfersOf(e.node.numberOfTransfers, legs),
         waitingS: e.node.waitingTime ?? 0,
         generalizedCost: e.node.generalizedCost ?? e.node.duration,
         legs,
