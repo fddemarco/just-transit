@@ -5,38 +5,107 @@
 		Marker,
 		NavigationControl,
 		LngLatBounds,
+		Popup,
 		setWorkerUrl,
-		type GeoJSONSource
+		type GeoJSONSource,
+		type FilterSpecification
 	} from 'maplibre-gl';
 	// MapLibre locates its worker with a runtime-computed URL that bundlers can't follow; let Vite
 	// bundle the worker as its own module and hand MapLibre the resulting URL (dev and production).
 	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import polyline from '@mapbox/polyline';
-	import type { Itinerary } from '@just-transit/core';
+	import type { Itinerary, Leg } from '@just-transit/core';
 	import type { PlaceValue } from './PlaceInput.svelte';
+	import { LEG_KINDS, layersState, legKind, type LayerId } from '#lib/client/layers.svelte.ts';
+	import MapLayers from './MapLayers.svelte';
 
-	/** MapLibre + OpenFreeMap tiles (free, no API key). Draws the selected itinerary, endpoints and intermediate stops. */
+	/**
+	 * MapLibre + OpenFreeMap tiles (free, no API key). Draws the selected itinerary in full color,
+	 * the alternatives dimmed underneath (click one to select it), the stops where you board or
+	 * get off, the endpoints and the trip's intermediate stops (numbered). Every kind of line can be hidden from the Layers panel.
+	 */
 
 	let {
 		from,
 		to,
-		stops = [],
+		viaStops = [],
 		itinerary,
-		onpick
+		alternatives = [],
+		onpick,
+		onselect
 	}: {
 		from: PlaceValue | null;
 		to: PlaceValue | null;
 		/** Intermediate stops, in order: drawn as numbered markers. */
-		stops?: PlaceValue[];
+		viaStops?: PlaceValue[];
 		itinerary: Itinerary | null;
+		/** Other routes to draw dimmed (the selected one is skipped if present). */
+		alternatives?: Itinerary[];
 		onpick: (p: PlaceValue) => void;
+		onselect?: (id: string) => void;
 	} = $props();
 
 	const STYLE = 'https://tiles.openfreemap.org/styles/positron';
+	const WALK = '#5b5d57';
+	const BIKE = '#0b6e5f';
+	const EMPTY = { type: 'FeatureCollection' as const, features: [] };
 	let el: HTMLDivElement;
 	let map = $state<MlMap | null>(null);
 	let markers: Marker[] = [];
+
+	const decode = (l: Leg) =>
+		l.geometry ? polyline.decode(l.geometry).map(([lat, lon]) => [lon, lat] as [number, number]) : null;
+	const legColor = (l: Leg) => l.route?.color ?? (l.mode === 'BICYCLE' ? BIKE : WALK);
+
+	function lineFeatures(it: Itinerary) {
+		return it.legs.flatMap((l) => {
+			const coords = decode(l);
+			if (!coords) return [];
+			return [
+				{
+					type: 'Feature' as const,
+					properties: { id: it.id, transit: l.transit, kind: legKind(l), color: legColor(l) },
+					geometry: { type: 'LineString' as const, coordinates: coords }
+				}
+			];
+		});
+	}
+
+	function stopFeatures(it: Itinerary) {
+		const seen = new Set<string>();
+		return it.legs
+			.filter((l) => l.transit)
+			.flatMap((l) =>
+				[l.from, l.to].map((p) => ({ p, l }))
+			)
+			.filter(({ p }) => {
+				const k = `${p.lat},${p.lon}`;
+				return seen.has(k) ? false : (seen.add(k), true);
+			})
+			.map(({ p, l }) => ({
+				type: 'Feature' as const,
+				properties: {
+					name: p.name,
+					line: l.route?.shortName ?? '',
+					color: legColor(l),
+					kind: legKind(l)
+				},
+				geometry: { type: 'Point' as const, coordinates: [p.lon, p.lat] }
+			}));
+	}
+
+	const others = $derived(alternatives.filter((a) => a.id !== itinerary?.id));
+	/** Layer toggles only list what is actually on the map right now. */
+	const present = $derived.by(() => {
+		const kinds = new Set<LayerId>();
+		for (const it of [...(itinerary ? [itinerary] : []), ...others])
+			for (const l of it.legs) kinds.add(legKind(l));
+		const ids: LayerId[] = LEG_KINDS.filter((k) => kinds.has(k));
+		if (itinerary?.legs.some((l) => l.transit)) ids.push('stops');
+		if (others.length) ids.push('alternatives');
+		return ids;
+	});
 
 	onMount(() => {
 		setWorkerUrl(workerUrl);
@@ -48,15 +117,40 @@
 			attributionControl: { compact: true }
 		});
 		m.addControl(new NavigationControl({ showCompass: false }), 'top-right');
-		m.on('click', (e) =>
+		const hover = new Popup({ closeButton: false, closeOnClick: false, offset: 8 });
+		m.on('click', (e) => {
+			// Clicking a dimmed alternative selects it instead of placing a point.
+			const hit = m.getLayer('alt-hit') ? m.queryRenderedFeatures(e.point, { layers: ['alt-hit'] })[0] : undefined;
+			if (hit && onselect) return onselect(String(hit.properties.id));
 			onpick({
 				label: `${e.lngLat.lat.toFixed(5)}, ${e.lngLat.lng.toFixed(5)}`,
 				lat: e.lngLat.lat,
 				lon: e.lngLat.lng
-			})
-		);
+			});
+		});
 		m.on('load', () => {
-			m.addSource('route', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+			m.addSource('alts', { type: 'geojson', data: EMPTY });
+			m.addSource('route', { type: 'geojson', data: EMPTY });
+			m.addSource('stops', { type: 'geojson', data: EMPTY });
+			m.addLayer({
+				id: 'alt-line',
+				type: 'line',
+				source: 'alts',
+				paint: {
+					'line-color': ['get', 'color'],
+					'line-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.75, 0.3],
+					'line-width': ['case', ['get', 'transit'], 4, 2],
+					'line-dasharray': ['case', ['get', 'transit'], ['literal', [1, 0]], ['literal', [1, 1.5]]]
+				},
+				layout: { 'line-cap': 'round', 'line-join': 'round' }
+			});
+			// Wide invisible line: makes the thin dimmed routes easy to hover and click.
+			m.addLayer({
+				id: 'alt-hit',
+				type: 'line',
+				source: 'alts',
+				paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 14 }
+			});
 			m.addLayer({
 				id: 'route-casing',
 				type: 'line',
@@ -76,11 +170,52 @@
 				},
 				layout: { 'line-cap': 'round', 'line-join': 'round' }
 			});
+			m.addLayer({
+				id: 'stops',
+				type: 'circle',
+				source: 'stops',
+				paint: {
+					'circle-radius': 5,
+					'circle-color': '#ffffff',
+					'circle-stroke-color': ['get', 'color'],
+					'circle-stroke-width': 3
+				}
+			});
+
+			let hoverId: string | number | undefined;
+			const clearHover = () => {
+				if (hoverId !== undefined) m.setFeatureState({ source: 'alts', id: hoverId }, { hover: false });
+				hoverId = undefined;
+			};
+			m.on('mousemove', 'alt-hit', (e) => {
+				const f = e.features?.[0];
+				if (!f) return;
+				m.getCanvas().style.cursor = 'pointer';
+				clearHover();
+				hoverId = f.id;
+				if (hoverId !== undefined) m.setFeatureState({ source: 'alts', id: hoverId }, { hover: true });
+			});
+			m.on('mouseleave', 'alt-hit', () => {
+				m.getCanvas().style.cursor = '';
+				clearHover();
+			});
+			m.on('mouseenter', 'stops', (e) => {
+				const f = e.features?.[0];
+				if (!f) return;
+				const p = f.properties;
+				hover
+					.setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number])
+					.setText(p.line ? `${p.name} · ${p.line}` : p.name)
+					.addTo(m);
+			});
+			m.on('mouseleave', 'stops', () => hover.remove());
 			map = m;
 		});
 		return () => m.remove();
 	});
 
+	// Data: the selected route, its stops and the dimmed alternatives. Refit only when the selected
+	// route or the endpoints change, never when a layer is toggled.
 	$effect(() => {
 		if (!map) return;
 		const m = map;
@@ -95,7 +230,7 @@
 			markers.push(new Marker({ color }).setLngLat([p.lon, p.lat]).addTo(m));
 			pts.push([p.lon, p.lat]);
 		}
-		stops.forEach((p, i) => {
+		viaStops.forEach((p, i) => {
 			const el = document.createElement('div');
 			el.className =
 				'grid size-6 place-items-center rounded-full border-2 border-white bg-via text-xs font-bold text-via-fg shadow';
@@ -105,32 +240,50 @@
 			markers.push(new Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(m));
 			pts.push([p.lon, p.lat]);
 		});
-		const features = (itinerary?.legs ?? []).flatMap((l) => {
-			if (!l.geometry) return [];
-			const coords = polyline.decode(l.geometry).map(([lat, lon]) => [lon, lat] as [number, number]);
-			pts.push(...coords);
-			return [
-				{
-					type: 'Feature' as const,
-					properties: {
-						transit: l.transit,
-						color: l.route?.color ?? (l.mode === 'BICYCLE' ? '#0b6e5f' : '#5b5d57')
-					},
-					geometry: { type: 'LineString' as const, coordinates: coords }
-				}
-			];
-		});
-		(m.getSource('route') as GeoJSONSource | undefined)?.setData({
+		const features = itinerary ? lineFeatures(itinerary) : [];
+		for (const f of features) pts.push(...f.geometry.coordinates);
+		(m.getSource('route') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features });
+		(m.getSource('stops') as GeoJSONSource | undefined)?.setData({
 			type: 'FeatureCollection',
-			features
+			features: itinerary ? stopFeatures(itinerary) : []
 		});
 		if (pts.length >= 2) {
 			const b = pts.reduce((bb, p) => bb.extend(p), new LngLatBounds(pts[0], pts[0]));
-			m.fitBounds(b, { padding: 60, maxZoom: 15, duration: 400 });
+			// Keep the route clear of the Layers panel in the top-left corner.
+			const left = el.clientWidth > 640 ? 230 : 60;
+			m.fitBounds(b, { padding: { top: 60, bottom: 60, right: 60, left }, maxZoom: 15, duration: 400 });
 		} else if (pts.length === 1) {
 			m.easeTo({ center: pts[0], zoom: 14 });
 		}
 	});
+
+	$effect(() => {
+		if (!map) return;
+		const features = others.flatMap(lineFeatures).map((f, i) => ({ ...f, id: i }));
+		(map.getSource('alts') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features });
+	});
+
+	// Layer visibility: filters by leg kind, plus whole-layer toggles for stops and alternatives.
+	$effect(() => {
+		if (!map) return;
+		const m = map;
+		const kinds = LEG_KINDS.filter((k) => layersState.visible(k));
+		const byKind: FilterSpecification = ['in', ['get', 'kind'], ['literal', kinds]];
+		m.setFilter('route-line', byKind);
+		m.setFilter('route-casing', ['all', ['==', ['get', 'transit'], true], byKind]);
+		m.setFilter('stops', byKind);
+		m.setFilter('alt-line', byKind);
+		m.setFilter('alt-hit', byKind);
+		const vis = (on: boolean) => (on ? 'visible' : 'none');
+		m.setLayoutProperty('stops', 'visibility', vis(layersState.visible('stops')));
+		for (const id of ['alt-line', 'alt-hit'])
+			m.setLayoutProperty(id, 'visibility', vis(layersState.visible('alternatives')));
+	});
 </script>
 
 <div bind:this={el} class="h-full w-full" aria-label="Map"></div>
+{#if present.length}
+	<div class="absolute top-2 left-2 z-10">
+		<MapLayers ids={present} />
+	</div>
+{/if}

@@ -1,0 +1,34 @@
+<script lang="ts">
+	import { LAYER_INFO, layersState, type LayerId } from '#lib/client/layers.svelte.ts';
+
+	/** Collapsible layer switcher over the map. Lists only the layers that have something to show. */
+	let { ids }: { ids: LayerId[] } = $props();
+	let open = $state(true);
+	const hiddenCount = $derived(ids.filter((id) => !layersState.visible(id)).length);
+</script>
+
+<div class="rounded-lg border border-line bg-surface/95 text-xs shadow-md backdrop-blur">
+	<button
+		type="button"
+		class="flex w-full items-center gap-2 px-2.5 py-1.5 font-medium"
+		aria-expanded={open}
+		onclick={() => (open = !open)}
+	>
+		<span aria-hidden="true">{open ? '▾' : '▸'}</span>
+		Layers
+		{#if hiddenCount}<span class="rounded bg-surface-2 px-1 text-muted">{hiddenCount} hidden</span>{/if}
+	</button>
+	{#if open}
+		<ul class="space-y-0.5 border-t border-line px-2.5 py-1.5" role="group" aria-label="Map layers">
+			{#each ids as id (id)}
+				<li>
+					<label class="flex cursor-pointer items-center gap-2 py-0.5">
+						<input type="checkbox" checked={layersState.visible(id)} onchange={() => layersState.toggle(id)} />
+						<span class="w-4 text-center" aria-hidden="true">{LAYER_INFO[id].icon}</span>
+						{LAYER_INFO[id].label}
+					</label>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+</div>

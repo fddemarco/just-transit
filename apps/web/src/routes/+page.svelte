@@ -12,6 +12,7 @@
 		type AppliedWhere,
 		type Itinerary,
 		type LineRef,
+		type Prefs,
 		type Ranked,
 		type Relax
 	} from '@just-transit/core';
@@ -21,6 +22,7 @@
 	import MapView from '#lib/components/MapView.svelte';
 	import ItinerarySummary from '#lib/components/ItinerarySummary.svelte';
 	import ItineraryDetail from '#lib/components/ItineraryDetail.svelte';
+	import RouteCompare from '#lib/components/RouteCompare.svelte';
 
 	interface Loaded {
 		itineraries: Itinerary[];
@@ -91,6 +93,10 @@
 	let selectedId = $state<string | null>(null);
 	let expanded = $state<Record<string, boolean>>({});
 	let toast = $state<{ text: string; undo: () => void } | null>(null);
+	let view = $state<'list' | 'compare'>('list');
+	/** Routes picked for comparison; null means "the top 3 options". */
+	let compareIds = $state<string[] | null>(null);
+	const MAX_COMPARE = 3;
 	let reqId = 0;
 
 	const prefs = $derived(prefsState.prefs);
@@ -141,6 +147,7 @@
 			loaded = r;
 			selectedId = null;
 			expanded = {};
+			compareIds = null;
 		} catch (e) {
 			if (id === reqId) error = (e as Error).message;
 		} finally {
@@ -180,6 +187,25 @@
 		all.find((i) => i.id === selectedId) ?? ev?.groups[0]?.best ?? null
 	);
 
+	const rankOf = (id: string) => {
+		const i = ev?.groups.findIndex((g) => g.best.id === id || g.similar.some((s) => s.id === id)) ?? -1;
+		return i >= 0 ? i + 1 : null;
+	};
+	const compared = $derived<Ranked[]>(
+		compareIds === null
+			? (ev?.groups.slice(0, MAX_COMPARE).map((g) => g.best) ?? [])
+			: compareIds.flatMap((id) => all.filter((i) => i.id === id))
+	);
+	const isCompared = (id: string) => compared.some((c) => c.id === id);
+	function toggleCompare(id: string) {
+		const ids = compared.map((c) => c.id);
+		compareIds = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id].slice(-MAX_COMPARE);
+	}
+	/** Dimmed on the map: the compared routes in compare view, the other options' best departures in the list. */
+	const mapAlternatives = $derived(
+		view === 'compare' ? compared : (ev?.groups.slice(0, 5).map((g) => g.best) ?? [])
+	);
+
 	const WHERE: Record<AppliedWhere, string> = {
 		router: 'Used in the search',
 		filter: 'Limits applied after searching',
@@ -187,14 +213,18 @@
 	};
 	const applied = $derived(loaded && ev ? [...loaded.applied, ...ev.applied] : []);
 
+	/** Where each relaxable limit lives in Prefs. */
+	const LIMIT: Record<Relax['pref'], { get: (p: Prefs) => number | null; put: (p: Prefs, v: number | null) => void }> = {
+		'transfers.max': { get: (p) => p.transfers.max, put: (p, v) => void (p.transfers.max = v) },
+		'transfers.maxVehicleTypes': { get: (p) => p.transfers.maxVehicleTypes, put: (p, v) => void (p.transfers.maxVehicleTypes = v) },
+		'walk.maxTotalMeters': { get: (p) => p.walk.maxTotalMeters, put: (p, v) => void (p.walk.maxTotalMeters = v) },
+		'walk.maxPerTransferMeters': { get: (p) => p.walk.maxPerTransferMeters, put: (p, v) => void (p.walk.maxPerTransferMeters = v) },
+		'bike.maxTotalMeters': { get: (p) => p.bike.maxTotalMeters, put: (p, v) => void (p.bike.maxTotalMeters = v) }
+	};
+
 	function relax(r: Relax) {
-		const prev = r.pref === 'transfers.max' ? prefs.transfers.max : r.pref === 'walk.maxTotalMeters' ? prefs.walk.maxTotalMeters : prefs.bike.maxTotalMeters;
-		const set = (v: number | null) =>
-			prefsState.update((p) => {
-				if (r.pref === 'transfers.max') p.transfers.max = v;
-				else if (r.pref === 'walk.maxTotalMeters') p.walk.maxTotalMeters = v;
-				else p.bike.maxTotalMeters = v;
-			});
+		const prev = LIMIT[r.pref].get(prefs);
+		const set = (v: number | null) => prefsState.update((p) => LIMIT[r.pref].put(p, v));
 		set(r.value);
 		toast = { text: `${describeRelax(r)} (was: ${prev ?? 'no limit'}). Saved to your preferences.`, undo: () => set(prev) };
 	}
@@ -237,11 +267,19 @@
 </script>
 
 {#snippet card(it: Ranked, compact = false)}
+	<div class="relative">
+	<label
+		class="absolute top-1.5 right-2 z-10 flex cursor-pointer items-center gap-1 rounded bg-surface/80 px-1 text-[11px] text-muted"
+		title="Add to the side-by-side comparison (up to {MAX_COMPARE})"
+	>
+		<input type="checkbox" checked={isCompared(it.id)} onchange={() => toggleCompare(it.id)} />
+		Compare
+	</label>
 	<button
 		type="button"
 		onclick={() => (selectedId = it.id)}
 		class={[
-			'block w-full rounded-lg border px-3 text-left transition-colors',
+			'block w-full rounded-lg border px-3 pr-24 text-left transition-colors',
 			compact ? 'py-1.5' : 'py-2.5',
 			selected?.id === it.id ? 'border-accent bg-accent/5' : 'border-line bg-surface hover:bg-surface-2'
 		]}
@@ -258,6 +296,7 @@
 			</span>
 		{/if}
 	</button>
+	</div>
 {/snippet}
 
 <main class="grid min-h-0 flex-1 grid-rows-[40vh_1fr] md:grid-cols-[minmax(22rem,28rem)_1fr] md:grid-rows-1">
@@ -325,6 +364,38 @@
 			{/if}
 
 			{#if ev && loaded}
+				<div class="flex rounded-md border border-line bg-surface p-0.5 text-sm" role="tablist" aria-label="Results view">
+					{#each [['list', 'List'], ['compare', `Compare (${compared.length})`]] as [v, label] (v)}
+						<button
+							type="button"
+							role="tab"
+							aria-selected={view === v}
+							class={['flex-1 rounded px-2 py-1', view === v ? 'bg-accent text-accent-fg' : 'text-muted hover:bg-surface-2']}
+							onclick={() => (view = v as typeof view)}
+						>
+							{label}
+						</button>
+					{/each}
+				</div>
+
+				{#if view === 'compare'}
+					{#if compared.length}
+						<RouteCompare
+							routes={compared}
+							{rankOf}
+							selectedId={selected?.id ?? null}
+							onselect={(id) => (selectedId = id)}
+							onremove={toggleCompare}
+						/>
+					{:else}
+						<p class="text-sm text-muted">Nothing to compare yet. Tick “Compare” on routes in the list.</p>
+					{/if}
+					{#if selected}
+						<div class="rounded-lg border border-line bg-surface p-3">
+							<ItineraryDetail it={selected} onunavailable={unavailableToday} />
+						</div>
+					{/if}
+				{:else}
 				<div class="flex items-center gap-2 text-sm">
 					<h2 class="font-medium">
 						{ev.groups.length} {ev.groups.length === 1 ? 'option' : 'options'}
@@ -416,6 +487,7 @@
 						</ul>
 					</details>
 				{/if}
+				{/if}
 
 				<details class="rounded-lg border border-line bg-surface">
 					<summary class="cursor-pointer px-3 py-2 text-sm">Why these routes?</summary>
@@ -447,7 +519,15 @@
 	</div>
 
 	<div class="relative order-1 min-h-0 md:order-2">
-		<MapView {from} {to} stops={filledStops.map((s) => s.place)} itinerary={selected} onpick={pickOnMap} />
+		<MapView
+			{from}
+			{to}
+			viaStops={filledStops.map((s) => s.place)}
+			itinerary={selected}
+			alternatives={mapAlternatives}
+			onpick={pickOnMap}
+			onselect={(id) => (selectedId = id)}
+		/>
 	</div>
 </main>
 

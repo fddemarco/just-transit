@@ -67,12 +67,23 @@ export const Prefs = z.object({
     reluctance: z.number().min(1).max(10),
     /** Hard limit on total walking per trip, in meters. */
     maxTotalMeters: hardLimit,
+    /**
+     * Hard limit on each walk between two rides (a transfer), in meters. The walks to the first
+     * stop and from the last stop are covered by maxTotalMeters only. Defaulted so profiles saved
+     * before this field existed still load.
+     */
+    maxPerTransferMeters: hardLimit.default(null),
   }),
   transfers: z.object({
     /** Extra cost per transfer, in seconds-equivalent. Sent to OTP. */
     costSeconds: z.number().int().min(0).max(1800),
     /** Hard limit on the number of transfers. */
     max: z.number().int().min(0).max(6).nullable(),
+    /**
+     * Hard limit on how many different kinds of vehicle (bus, subway, train, tram) one trip uses.
+     * 1 = single mode (e.g. bus only, any number of buses). Defaulted for older saved profiles.
+     */
+    maxVehicleTypes: z.number().int().min(1).max(TRANSIT_MODES.length).nullable().default(null),
   }),
   bike: z.object({
     /** none: no bike. own: ride your bike (park at a station or ride all the way). ecobici: rent. */
@@ -103,8 +114,8 @@ export const DEFAULT_PREFS: Prefs = {
   version: PREFS_VERSION,
   modes: { bus: true, subway: true, train: true, tram: true },
   lines: { preferred: [], avoided: [], banned: [] },
-  walk: { speedKmh: 4.8, reluctance: 2, maxTotalMeters: null },
-  transfers: { costSeconds: 300, max: null },
+  walk: { speedKmh: 4.8, reluctance: 2, maxTotalMeters: null, maxPerTransferMeters: null },
+  transfers: { costSeconds: 300, max: null, maxVehicleTypes: null },
   bike: { kind: "none", speedKmh: 15, reluctance: 2, maxTotalMeters: null },
   accessibility: { wheelchair: false },
   ranking: {
