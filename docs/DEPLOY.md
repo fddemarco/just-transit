@@ -5,6 +5,24 @@ Two pieces run in production:
 | Piece | What | Where |
 |---|---|---|
 | OTP 2.10 | Routing server. Serves the graph that CI publishes as `graph.obj.zst` on the `otp-graph-<version>` release. | A VM with Docker and at least 6 GB of RAM |
+
+## How the graph gets rebuilt
+
+`.github/workflows/otp-graph.yml` runs only when an app release is published (and manually, as a dry run that never
+publishes). It rebuilds only when the published graph for the pinned OTP version is **missing or older than 180 days**;
+otherwise the run is a no-op. Merging a PR never rebuilds anything, and workflows never commit to the repo.
+
+So a change to the build inputs (GTFS scripts, `build-config.json`, timetables) reaches users only when the graph is
+next rebuilt. To force it before the 180 days are up:
+
+1. Delete the `graph.obj.zst` asset from the `otp-graph-<version>` release (Releases → edit → delete the asset).
+   The serving host keeps its downloaded copy, so nothing goes down meanwhile.
+2. Publish an app release (e.g. tag `v0.2.0`). The check finds the graph missing and builds and publishes a new one
+   (~20–30 min).
+3. On the serving host, run `download-graph.sh` and recreate the OTP container (below).
+
+Alternatively build it yourself (`build-street.sh` then `build-transit.sh`, needs ~13 GB of heap for the transit stage:
+`OTP_HEAP=13g`) and serve that `graph.obj` directly.
 | `apps/web` | SvelteKit UI and `/api/*` endpoints (`adapter-vercel`). Talks to OTP through `OTP_URL`. | Vercel (Hobby is free) |
 
 Measured on the full AMBA graph (4 vCPU, Dec 2026): the graph download is 104 MB and unpacks to 515 MB. OTP loads it in
@@ -47,10 +65,11 @@ Google e2-micro) give 1 GB or less, which is not enough. Any paid VM with 6–8 
    infra/otp/scripts/download-graph.sh
    OTP_HEAP=6g docker compose up -d otp
    ```
-3. Refresh the graph weekly, after the Monday CI build (`crontab -e`):
+3. After a new graph is published (see "How the graph gets rebuilt"), refresh it on the VM:
+   ```sh
+   cd ~/just-transit && git pull -q && infra/otp/scripts/download-graph.sh && docker compose up -d --force-recreate otp
    ```
-   0 9 * * 1  cd ~/just-transit && git pull -q && infra/otp/scripts/download-graph.sh && docker compose up -d --force-recreate otp
-   ```
+   Graphs are rebuilt at most every ~180 days, so a monthly cron line with the same command is plenty.
 4. Optional but recommended: put Caddy in front for HTTPS (`caddy reverse-proxy --from otp.example.com --to :8080`)
    and use the `https://` URL as `OTP_URL`. Vercel can also call plain `http://<vm-ip>:8080`.
 
@@ -61,6 +80,8 @@ memory use keeps it above that line.
 
 1. Import the repo in Vercel and set **Root Directory** to `apps/web`. The framework (SvelteKit) and pnpm are detected.
 2. Add the environment variable `OTP_URL` = `http://<vm-ip>:8080` (or your HTTPS URL), for Production and Preview.
+   `SAFETY_GRID_URL` is optional: by default the app reads the grid from this repo's `safety-grid` release and falls
+   back to the copy bundled in `static/safety/`.
 3. Deploy. Trips with stops take up to ~20 s, which fits Hobby's 300 s function limit.
 4. Run the smoke test against it: `node --experimental-strip-types scripts/smoke-live.mts https://<your-app>.vercel.app`
 
@@ -91,5 +112,8 @@ Then check these by hand in the deployed app, with a weekday trip such as Obelis
   stops are real, times are approximate. Registering for API Transporte and adding the secrets fixes both.
 - Trips with stops are slow (12–20 s) because OTP's via search is expensive on 1,000+ bus routes. Planning each
   segment separately would be faster; not done yet.
+- The subte weekday fix in `roll-gtfs-calendar.py` (Dec 2026) needs a fresh graph. The graph published on
+  2026-12-06 predates it, so force a rebuild once (see "How the graph gets rebuilt"); until then the subte runs on
+  weekends only.
 - The graph only loads in the exact OTP version that wrote it. `scripts/pin-otp.sh` updates `OTP_IMAGE` and
   `compose.yaml` together, and CI publishes a new release per version.
