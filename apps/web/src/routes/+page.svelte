@@ -11,6 +11,7 @@
 		type AppliedWhere,
 		type Itinerary,
 		type LineRef,
+		type Prefs,
 		type Ranked,
 		type Relax
 	} from '@just-transit/core';
@@ -157,14 +158,18 @@
 	};
 	const applied = $derived(loaded && ev ? [...loaded.applied, ...ev.applied] : []);
 
+	/** Where each relaxable limit lives in Prefs. */
+	const LIMIT: Record<Relax['pref'], { get: (p: Prefs) => number | null; put: (p: Prefs, v: number | null) => void }> = {
+		'transfers.max': { get: (p) => p.transfers.max, put: (p, v) => void (p.transfers.max = v) },
+		'transfers.maxVehicleTypes': { get: (p) => p.transfers.maxVehicleTypes, put: (p, v) => void (p.transfers.maxVehicleTypes = v) },
+		'walk.maxTotalMeters': { get: (p) => p.walk.maxTotalMeters, put: (p, v) => void (p.walk.maxTotalMeters = v) },
+		'walk.maxPerTransferMeters': { get: (p) => p.walk.maxPerTransferMeters, put: (p, v) => void (p.walk.maxPerTransferMeters = v) },
+		'bike.maxTotalMeters': { get: (p) => p.bike.maxTotalMeters, put: (p, v) => void (p.bike.maxTotalMeters = v) }
+	};
+
 	function relax(r: Relax) {
-		const prev = r.pref === 'transfers.max' ? prefs.transfers.max : r.pref === 'walk.maxTotalMeters' ? prefs.walk.maxTotalMeters : prefs.bike.maxTotalMeters;
-		const set = (v: number | null) =>
-			prefsState.update((p) => {
-				if (r.pref === 'transfers.max') p.transfers.max = v;
-				else if (r.pref === 'walk.maxTotalMeters') p.walk.maxTotalMeters = v;
-				else p.bike.maxTotalMeters = v;
-			});
+		const prev = LIMIT[r.pref].get(prefs);
+		const set = (v: number | null) => prefsState.update((p) => LIMIT[r.pref].put(p, v));
 		set(r.value);
 		toast = { text: `${describeRelax(r)} (was: ${prev ?? 'no limit'}). Saved to your preferences.`, undo: () => set(prev) };
 	}

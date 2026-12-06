@@ -232,11 +232,13 @@
 			<input type="range" min="1" max="6" step="0.5" value={prefs.walk.reluctance} oninput={(e) => set((p) => void (p.walk.reluctance = num(e)))} class="w-full" />
 		</label>
 		{@render hardLimit('walk.maxTotalMeters', 'Maximum walking per trip', prefs.walk.maxTotalMeters, 'm', 800, 100, (v) => set((p) => void (p.walk.maxTotalMeters = v)))}
+		{@render hardLimit('walk.maxPerTransferMeters', 'Maximum walking per transfer', prefs.walk.maxPerTransferMeters, 'm between two rides', 400, 50, (v) => set((p) => void (p.walk.maxPerTransferMeters = v)))}
 		<label class="block space-y-1 text-sm scroll-mt-4" id="transfers.costSeconds">
 			{@render field('transfers.costSeconds-label', `Cost per transfer: ${Math.round(prefs.transfers.costSeconds / 60)} min`, 'router', 'How many extra minutes of travel you accept to save one transfer.')}
 			<input type="range" min="0" max="1800" step="60" value={prefs.transfers.costSeconds} oninput={(e) => set((p) => void (p.transfers.costSeconds = num(e)))} class="w-full" />
 		</label>
 		{@render hardLimit('transfers.max', 'Maximum transfers', prefs.transfers.max, 'transfers', 1, 1, (v) => set((p) => void (p.transfers.max = v)))}
+		{@render hardLimit('transfers.maxVehicleTypes', 'Maximum kinds of vehicle per trip', prefs.transfers.maxVehicleTypes, `of ${TRANSIT_MODES.length} (bus, subway, train, tram)`, 1, 1, (v) => set((p) => void (p.transfers.maxVehicleTypes = v === null ? null : Math.min(TRANSIT_MODES.length, Math.max(1, v)))))}
 	</section>
 
 	<section class="space-y-4 rounded-lg border border-line bg-surface p-4">

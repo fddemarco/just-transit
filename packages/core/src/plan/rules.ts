@@ -1,10 +1,16 @@
-import type { Prefs } from "../prefs/schema.ts";
-import type { Applied } from "./toOtp.ts";
+import type { Prefs, TransitModeKey } from "../prefs/schema.ts";
+import { modeKeyOf } from "./normalize.ts";
+import { MODE_LABEL, type Applied } from "./toOtp.ts";
 import type { Itinerary } from "./types.ts";
 
 /** A one-click change to a preference that would make the itinerary pass. */
 export interface Relax {
-  pref: "transfers.max" | "walk.maxTotalMeters" | "bike.maxTotalMeters";
+  pref:
+    | "transfers.max"
+    | "transfers.maxVehicleTypes"
+    | "walk.maxTotalMeters"
+    | "walk.maxPerTransferMeters"
+    | "bike.maxTotalMeters";
   value: number;
 }
 
@@ -13,6 +19,9 @@ export type OtpNoticeCategory = "similar" | "worse" | "window";
 export type Reason =
   | { kind: "maxTransfers"; limit: number; actual: number; relax: Relax }
   | { kind: "maxWalk"; limit: number; actual: number; relax: Relax }
+  /** actual = the longest walk between two rides. */
+  | { kind: "maxTransferWalk"; limit: number; actual: number; relax: Relax }
+  | { kind: "maxVehicleTypes"; limit: number; actual: number; types: TransitModeKey[]; relax: Relax }
   | { kind: "maxBike"; limit: number; actual: number; relax: Relax }
   | { kind: "otp"; tag: string; category: OtpNoticeCategory; text: string };
 
@@ -58,6 +67,10 @@ export function describeReason(r: Reason): string {
       return `${r.actual} transfers: your maximum is ${r.limit}`;
     case "maxWalk":
       return `${r.actual} m walking: your maximum is ${r.limit} m`;
+    case "maxTransferWalk":
+      return `${r.actual} m walking at one transfer: your maximum per transfer is ${r.limit} m`;
+    case "maxVehicleTypes":
+      return `Uses ${r.actual} kinds of vehicle (${r.types.map((t) => MODE_LABEL[t].toLowerCase()).join(", ")}): your maximum is ${r.limit}`;
     case "maxBike":
       return `${r.actual} m cycling: your maximum is ${r.limit} m`;
     case "otp":
@@ -71,6 +84,10 @@ export function describeRelax(r: Relax): string {
       return `Allow up to ${r.value} transfers`;
     case "walk.maxTotalMeters":
       return `Allow walking up to ${r.value} m`;
+    case "walk.maxPerTransferMeters":
+      return `Allow up to ${r.value} m walking per transfer`;
+    case "transfers.maxVehicleTypes":
+      return `Allow up to ${r.value} kinds of vehicle`;
     case "bike.maxTotalMeters":
       return `Allow cycling up to ${r.value} m`;
   }
@@ -78,6 +95,38 @@ export function describeRelax(r: Relax): string {
 
 /** Round a limit up to a friendly number so "relax" doesn't produce 1137 m. */
 const roundUp = (v: number, step: number) => Math.ceil(v / step) * step;
+
+/**
+ * Walking distance of each transfer: the walk legs between two consecutive rides, summed (OTP can
+ * split one walk into several legs). Walks before the first ride and after the last are not
+ * transfers. Bike legs in between don't count as walking.
+ */
+export function transferWalksM(it: Itinerary): number[] {
+  const out: number[] = [];
+  let seenRide = false;
+  let pending = 0;
+  for (const l of it.legs) {
+    if (l.transit) {
+      if (seenRide) out.push(Math.round(pending));
+      seenRide = true;
+      pending = 0;
+    } else if (l.mode === "WALK") {
+      pending += l.distanceM;
+    }
+  }
+  return out;
+}
+
+/** Distinct kinds of vehicle (bus, subway, train, tram) ridden, in order of first use. */
+export function vehicleTypes(it: Itinerary): TransitModeKey[] {
+  const out: TransitModeKey[] = [];
+  for (const l of it.legs) {
+    if (!l.transit) continue;
+    const k = l.route?.modeKey ?? modeKeyOf(l.mode);
+    if (k && !out.includes(k)) out.push(k);
+  }
+  return out;
+}
 
 export function hardRuleReasons(it: Itinerary, prefs: Prefs): Reason[] {
   const out: Reason[] = [];
@@ -98,6 +147,31 @@ export function hardRuleReasons(it: Itinerary, prefs: Prefs): Reason[] {
       actual: it.walkDistanceM,
       relax: { pref: "walk.maxTotalMeters", value: roundUp(it.walkDistanceM, 100) },
     });
+  }
+  const maxTW = prefs.walk.maxPerTransferMeters;
+  if (maxTW !== null) {
+    const longest = Math.max(0, ...transferWalksM(it));
+    if (longest > maxTW) {
+      out.push({
+        kind: "maxTransferWalk",
+        limit: maxTW,
+        actual: longest,
+        relax: { pref: "walk.maxPerTransferMeters", value: roundUp(longest, 50) },
+      });
+    }
+  }
+  const maxVT = prefs.transfers.maxVehicleTypes;
+  if (maxVT !== null) {
+    const types = vehicleTypes(it);
+    if (types.length > maxVT) {
+      out.push({
+        kind: "maxVehicleTypes",
+        limit: maxVT,
+        actual: types.length,
+        types,
+        relax: { pref: "transfers.maxVehicleTypes", value: types.length },
+      });
+    }
   }
   const maxB = prefs.bike.maxTotalMeters;
   if (maxB !== null && it.bikeDistanceM > maxB) {
@@ -177,6 +251,22 @@ export function describeRules(prefs: Prefs): Applied[] {
       pref: "walk.maxTotalMeters",
       label: "Maximum walking",
       value: `${prefs.walk.maxTotalMeters} m`,
+    });
+  }
+  if (prefs.walk.maxPerTransferMeters !== null) {
+    out.push({
+      where: "filter",
+      pref: "walk.maxPerTransferMeters",
+      label: "Maximum walking per transfer",
+      value: `${prefs.walk.maxPerTransferMeters} m`,
+    });
+  }
+  if (prefs.transfers.maxVehicleTypes !== null) {
+    out.push({
+      where: "filter",
+      pref: "transfers.maxVehicleTypes",
+      label: "Maximum kinds of vehicle",
+      value: String(prefs.transfers.maxVehicleTypes),
     });
   }
   if (prefs.bike.kind !== "none" && prefs.bike.maxTotalMeters !== null) {
