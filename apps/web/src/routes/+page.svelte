@@ -2,8 +2,14 @@
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import {
+		decodePolyline,
 		describeReason,
 		describeRelax,
+		encodePolyline,
+		isNight,
+		enhanceRoute,
+		matchDrawing,
+		type LatLon,
 		evaluatePlan,
 		markUnavailable,
 		routerKey,
@@ -17,12 +23,14 @@
 		type Relax
 	} from '@just-transit/core';
 	import { clock, prefsState } from '#lib/client/prefs.svelte.ts';
+	import { safetyState } from '#lib/client/safety.svelte.ts';
 	import { localInputValue, toBaIso } from '#lib/client/format.ts';
 	import PlaceInput, { type PlaceValue } from '#lib/components/PlaceInput.svelte';
 	import MapView from '#lib/components/MapView.svelte';
 	import ItinerarySummary from '#lib/components/ItinerarySummary.svelte';
 	import ItineraryDetail from '#lib/components/ItineraryDetail.svelte';
 	import RouteCompare from '#lib/components/RouteCompare.svelte';
+	import PaintedRoute from '#lib/components/PaintedRoute.svelte';
 
 	interface Loaded {
 		itineraries: Itinerary[];
@@ -72,11 +80,26 @@
 	);
 	let whenLocal = $state(sp.get('time') ?? localInputValue());
 
+	/** The route painted on the map ([lat, lon]); kept in the URL as an encoded polyline (?paint=…). */
+	function decodeDrawing(v: string | null): LatLon[] | null {
+		if (!v) return null;
+		try {
+			const pts = decodePolyline(v);
+			return pts.length >= 2 && pts.every(([a, b]) => Number.isFinite(a) && Number.isFinite(b)) ? pts : null;
+		} catch {
+			return null;
+		}
+	}
+	const initialDrawing = decodeDrawing(sp.get('paint'));
+	let drawing = $state<LatLon[] | null>(initialDrawing);
+	let painting = $state(false);
+
 	$effect(() => {
 		const q = new URLSearchParams();
 		if (from) q.set('from', encodePlace(from));
 		for (const s of filledStops) q.append('via', encodeStop(s));
 		if (to) q.set('to', encodePlace(to));
+		if (drawing) q.set('paint', encodePolyline(drawing));
 		if (whenType !== 'now') {
 			q.set('when', whenType);
 			q.set('time', whenLocal);
@@ -93,7 +116,9 @@
 	let selectedId = $state<string | null>(null);
 	let expanded = $state<Record<string, boolean>>({});
 	let toast = $state<{ text: string; undo: () => void } | null>(null);
-	let view = $state<'list' | 'compare'>('list');
+	let view = $state<'paint' | 'list' | 'compare'>(initialDrawing ? 'paint' : 'list');
+	/** The user's pick of "your route" among the matches; null = the best match. */
+	let yoursId = $state<string | null>(null);
 	/** Routes picked for comparison; null means "the top 3 options". */
 	let compareIds = $state<string[] | null>(null);
 	const MAX_COMPARE = 3;
@@ -104,7 +129,7 @@
 	const rKey = $derived(routerKey(prefs, clock.now));
 	const queryKey = $derived(
 		from && to
-			? JSON.stringify({ from, to, stops: filledStops, whenType, whenLocal: whenType === 'now' ? null : whenLocal })
+			? JSON.stringify({ from, to, stops: filledStops, paint: !!drawing, whenType, whenLocal: whenType === 'now' ? null : whenLocal })
 			: null
 	);
 
@@ -130,7 +155,7 @@
 		const res = await fetch('/api/plan', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ prefs: $state.snapshot(prefs), query: buildQuery(after) })
+			body: JSON.stringify({ prefs: $state.snapshot(prefs), query: buildQuery(after), paint: !!drawing })
 		});
 		const body = await res.json();
 		if (!res.ok) throw new Error(body.error ?? `Error ${res.status}`);
@@ -148,6 +173,7 @@
 			selectedId = null;
 			expanded = {};
 			compareIds = null;
+			yoursId = null;
 		} catch (e) {
 			if (id === reqId) error = (e as Error).message;
 		} finally {
@@ -183,8 +209,25 @@
 	const all = $derived(
 		ev ? [...ev.groups.flatMap((g) => [g.best, ...g.similar]), ...ev.hidden.map((h) => h.itinerary)] : []
 	);
+	/* Painted route: the best-matching itinerary is "yours"; similar shown options enhance it. */
+	const matches = $derived(drawing && all.length ? matchDrawing(all, drawing) : []);
+	const yourMatch = $derived(matches.find((m) => m.itinerary.id === yoursId) ?? matches[0] ?? null);
+	const enhancement = $derived(
+		yourMatch && ev
+			? enhanceRoute(yourMatch.itinerary, ev.groups.flatMap((g) => [g.best, ...g.similar]), prefs, safetyState.grid)
+			: null
+	);
+	const suggested = $derived(
+		enhancement
+			? [...new Map([...enhancement.faster, ...enhancement.cheaper, ...enhancement.safer, ...enhancement.steadier].map((s) => [s.itinerary.id, s.itinerary])).values()]
+			: []
+	);
+
 	const selected = $derived<Ranked | null>(
-		all.find((i) => i.id === selectedId) ?? ev?.groups[0]?.best ?? null
+		all.find((i) => i.id === selectedId) ??
+			(view === 'paint' ? yourMatch?.itinerary : null) ??
+			ev?.groups[0]?.best ??
+			null
 	);
 
 	const rankOf = (id: string) => {
@@ -203,8 +246,45 @@
 	}
 	/** Dimmed on the map: the compared routes in compare view, the other options' best departures in the list. */
 	const mapAlternatives = $derived(
-		view === 'compare' ? compared : (ev?.groups.slice(0, 5).map((g) => g.best) ?? [])
+		view === 'compare'
+			? compared
+			: view === 'paint'
+				? [...(yourMatch ? [yourMatch.itinerary] : []), ...suggested]
+				: (ev?.groups.slice(0, 5).map((g) => g.best) ?? [])
 	);
+
+	// The safety grid is only needed once a route has been painted.
+	$effect(() => {
+		if (drawing) safetyState.load();
+	});
+
+	function startPainting() {
+		painting = !painting;
+	}
+	function painted(stroke: LatLon[]) {
+		painting = false;
+		// Same precision as the ?paint= URL, so a reload gives exactly the same trip.
+		const pts = stroke.map(([a, b]) => [Math.round(a * 1e5) / 1e5, Math.round(b * 1e5) / 1e5] as LatLon);
+		drawing = pts;
+		const [a, b] = [pts[0]!, pts.at(-1)!];
+		from = { lat: a[0], lon: a[1], label: 'Start of your painted route' };
+		to = { lat: b[0], lon: b[1], label: 'End of your painted route' };
+		stops = [];
+		selectedId = null;
+		view = 'paint';
+	}
+	// Typing another origin or destination replaces the painted route with a normal trip.
+	$effect(() => {
+		if (!drawing) return;
+		const near = (p: PlaceValue | null, q: LatLon) => !!p && Math.abs(p.lat - q[0]) < 1e-5 && Math.abs(p.lon - q[1]) < 1e-5;
+		if (!near(from, drawing[0]!) || !near(to, drawing.at(-1)!)) untrack(clearDrawing);
+	});
+
+	function clearDrawing() {
+		drawing = null;
+		painting = false;
+		if (view === 'paint') view = 'list';
+	}
 
 	const WHERE: Record<AppliedWhere, string> = {
 		router: 'Used in the search',
@@ -325,6 +405,13 @@
 			<div class="flex justify-between">
 				<button
 					type="button"
+					onclick={startPainting}
+					aria-pressed={painting}
+					class={['-my-2 rounded px-2 text-xs', painting ? 'bg-paint text-paint-fg' : 'text-paint hover:bg-surface-2']}
+					title="Draw the route you'd like to take: we find the transit route that follows it, estimate its cost and suggest better ones"
+				>✎ {painting ? 'Painting… (drag on the map)' : drawing ? 'Repaint route' : 'Paint a route'}</button>
+				<button
+					type="button"
 					onclick={addStop}
 					disabled={stops.length >= MAX_VIA_STOPS}
 					class="-my-2 rounded px-2 text-xs text-accent hover:bg-surface-2 disabled:text-muted disabled:opacity-50"
@@ -346,7 +433,9 @@
 					{status === 'loading' ? 'Searching…' : 'Search'}
 				</button>
 			</div>
-			{#if !from || !to}
+			{#if painting}
+				<p class="text-xs text-paint">Drag on the map from where you start to where you're going, along the streets or lines you'd like to take.</p>
+			{:else if !from || !to}
 				<p class="text-xs text-muted">Type an address or click the map to choose the {from ? 'destination' : 'origin'}.</p>
 			{:else if stops.some((s) => !s.place)}
 				<p class="text-xs text-muted">Type an address or click the map to choose the stop. Empty stops are skipped.</p>
@@ -365,7 +454,7 @@
 
 			{#if ev && loaded}
 				<div class="flex rounded-md border border-line bg-surface p-0.5 text-sm" role="tablist" aria-label="Results view">
-					{#each [['list', 'List'], ['compare', `Compare (${compared.length})`]] as [v, label] (v)}
+					{#each [...(drawing ? [['paint', '✎ Your route']] : []), ['list', 'List'], ['compare', `Compare (${compared.length})`]] as [v, label] (v)}
 						<button
 							type="button"
 							role="tab"
@@ -378,11 +467,35 @@
 					{/each}
 				</div>
 
-				{#if view === 'compare'}
+				{#if view === 'paint'}
+					{#if enhancement && yourMatch}
+						<PaintedRoute
+							{enhancement}
+							match={yourMatch.similarity}
+							{matches}
+							selectedId={selected?.id ?? null}
+							onselect={(id) => (selectedId = id)}
+							onpickyours={(id) => ((yoursId = id), (selectedId = id))}
+							oncompare={(ids) => ((compareIds = ids), (selectedId = ids[0] ?? null), (view = 'compare'))}
+							onrepaint={() => (painting = true)}
+							onclear={clearDrawing}
+							safetyGrid={safetyState.grid}
+							safetyStale={safetyState.stale}
+						/>
+					{:else}
+						<p class="text-sm text-muted">No transit routes were found for your painted route. Try painting it again.</p>
+					{/if}
+					{#if selected}
+						<div class="rounded-lg border border-line bg-surface p-3">
+							<ItineraryDetail it={selected} onunavailable={unavailableToday} />
+						</div>
+					{/if}
+				{:else if view === 'compare'}
 					{#if compared.length}
 						<RouteCompare
 							routes={compared}
 							{rankOf}
+							labelOf={(id) => (id === yourMatch?.itinerary.id ? '✎ Yours' : null)}
 							selectedId={selected?.id ?? null}
 							onselect={(id) => (selectedId = id)}
 							onremove={toggleCompare}
@@ -527,6 +640,12 @@
 			alternatives={mapAlternatives}
 			onpick={pickOnMap}
 			onselect={(id) => (selectedId = id)}
+			paintMode={painting}
+			{drawing}
+			onpainted={painted}
+			safety={drawing && safetyState.grid && view !== 'list'
+				? { grid: safetyState.grid, night: isNight(selected?.start ?? new Date().toISOString()) }
+				: null}
 		/>
 	</div>
 </main>

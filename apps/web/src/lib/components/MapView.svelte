@@ -15,7 +15,7 @@
 	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import polyline from '@mapbox/polyline';
-	import type { Itinerary, Leg } from '@just-transit/core';
+	import { simplifyStroke, type Itinerary, type LatLon, type Leg, type SafetyGrid } from '@just-transit/core';
 	import type { PlaceValue } from './PlaceInput.svelte';
 	import { LEG_KINDS, layersState, legKind, type LayerId } from '#lib/client/layers.svelte.ts';
 	import MapLayers from './MapLayers.svelte';
@@ -33,7 +33,11 @@
 		itinerary,
 		alternatives = [],
 		onpick,
-		onselect
+		onselect,
+		paintMode = false,
+		drawing = null,
+		onpainted,
+		safety = null
 	}: {
 		from: PlaceValue | null;
 		to: PlaceValue | null;
@@ -44,7 +48,17 @@
 		alternatives?: Itinerary[];
 		onpick: (p: PlaceValue) => void;
 		onselect?: (id: string) => void;
+		/** While true, dragging on the map paints a route instead of panning. */
+		paintMode?: boolean;
+		/** The painted route, [lat, lon]. */
+		drawing?: LatLon[] | null;
+		onpainted?: (points: LatLon[]) => void;
+		/** Street-crime hotspots to shade (the city's top 10% cells), for day or night. */
+		safety?: { grid: SafetyGrid; night: boolean } | null;
 	} = $props();
+	/** Points of the stroke being painted right now. */
+	let stroke = $state<LatLon[] | null>(null);
+	const PAINT = '#7c3aed';
 
 	const STYLE = 'https://tiles.openfreemap.org/styles/positron';
 	const WALK = '#5b5d57';
@@ -104,6 +118,8 @@
 		const ids: LayerId[] = LEG_KINDS.filter((k) => kinds.has(k));
 		if (itinerary?.legs.some((l) => l.transit)) ids.push('stops');
 		if (others.length) ids.push('alternatives');
+		if (drawing?.length) ids.push('drawing');
+		if (safety) ids.push('safety');
 		return ids;
 	});
 
@@ -124,6 +140,7 @@
 		m.addControl(new NavigationControl({ showCompass: false }), 'top-right');
 		const hover = new Popup({ closeButton: false, closeOnClick: false, offset: 8 });
 		m.on('click', (e) => {
+			if (paintMode) return;
 			// Clicking a dimmed alternative selects it instead of placing a point.
 			const hit = m.getLayer('alt-hit') ? m.queryRenderedFeatures(e.point, { layers: ['alt-hit'] })[0] : undefined;
 			if (hit && onselect) return onselect(String(hit.properties.id));
@@ -133,7 +150,57 @@
 				lon: e.lngLat.lng
 			});
 		});
+		// Painting: pointer down → move → up draws one stroke. Pointer events cover mouse, pen and touch.
+		const canvas = m.getCanvasContainer();
+		const at = (e: PointerEvent): LatLon => {
+			const r = canvas.getBoundingClientRect();
+			const ll = m.unproject([e.clientX - r.left, e.clientY - r.top]);
+			return [ll.lat, ll.lng];
+		};
+		canvas.addEventListener('pointerdown', (e) => {
+			if (!paintMode || e.button > 0) return;
+			e.preventDefault();
+			canvas.setPointerCapture(e.pointerId);
+			stroke = [at(e)];
+		});
+		canvas.addEventListener('pointermove', (e) => {
+			if (stroke) stroke.push(at(e));
+		});
+		const finish = () => {
+			if (!stroke) return;
+			const pts = simplifyStroke(stroke);
+			stroke = null;
+			if (pts.length >= 2) onpainted?.(pts);
+		};
+		canvas.addEventListener('pointerup', finish);
+		canvas.addEventListener('pointercancel', () => (stroke = null));
 		m.on('load', () => {
+			m.addSource('safety', { type: 'geojson', data: EMPTY });
+			m.addLayer({
+				id: 'safety-fill',
+				type: 'fill',
+				source: 'safety',
+				paint: {
+					'fill-color': '#dc2626',
+					'fill-opacity': ['interpolate', ['linear'], ['get', 'rel'], 3, 0.12, 12, 0.4]
+				}
+			});
+			m.addSource('drawing', { type: 'geojson', data: EMPTY });
+			// Under everything else: a wide translucent brush stroke, so the routes stay readable on top.
+			m.addLayer({
+				id: 'drawing-line',
+				type: 'line',
+				source: 'drawing',
+				paint: { 'line-color': PAINT, 'line-opacity': 0.28, 'line-width': 16, 'line-blur': 1 },
+				layout: { 'line-cap': 'round', 'line-join': 'round' }
+			});
+			m.addLayer({
+				id: 'drawing-center',
+				type: 'line',
+				source: 'drawing',
+				paint: { 'line-color': PAINT, 'line-opacity': 0.9, 'line-width': 2, 'line-dasharray': [2, 2] },
+				layout: { 'line-cap': 'round', 'line-join': 'round' }
+			});
 			m.addSource('alts', { type: 'geojson', data: EMPTY });
 			m.addSource('route', { type: 'geojson', data: EMPTY });
 			m.addSource('stops', { type: 'geojson', data: EMPTY });
@@ -247,6 +314,7 @@
 		});
 		const features = itinerary ? lineFeatures(itinerary) : [];
 		for (const f of features) pts.push(...f.geometry.coordinates);
+		for (const [lat, lon] of drawing ?? []) pts.push([lon, lat]);
 		(m.getSource('route') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features });
 		(m.getSource('stops') as GeoJSONSource | undefined)?.setData({
 			type: 'FeatureCollection',
@@ -268,6 +336,58 @@
 		(map.getSource('alts') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features });
 	});
 
+	// The painted route (or the stroke in progress).
+	$effect(() => {
+		if (!map) return;
+		const pts = stroke ?? drawing;
+		(map.getSource('drawing') as GeoJSONSource | undefined)?.setData(
+			pts && pts.length >= 2
+				? {
+						type: 'Feature',
+						properties: {},
+						geometry: { type: 'LineString', coordinates: pts.map(([lat, lon]) => [lon, lat]) }
+					}
+				: EMPTY
+		);
+	});
+
+	// Street-crime hotspots: one square per grid cell at or above the hotspot level.
+	$effect(() => {
+		if (!map) return;
+		const features = [];
+		if (safety) {
+			const { grid, night } = safety;
+			const { dLat, dLon, lat0, lon0 } = grid.meta;
+			for (const [k, v] of Object.entries(grid.cells)) {
+				const rel = night ? v[1] : v[0];
+				if (rel < grid.hotspot) continue;
+				const [r, c] = k.split(',').map(Number) as [number, number];
+				const [s, w] = [lat0 + r * dLat, lon0 + c * dLon];
+				features.push({
+					type: 'Feature' as const,
+					properties: { rel },
+					geometry: {
+						type: 'Polygon' as const,
+						coordinates: [[[w, s], [w + dLon, s], [w + dLon, s + dLat], [w, s + dLat], [w, s]]]
+					}
+				});
+			}
+		}
+		(map.getSource('safety') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features });
+	});
+
+	// Paint mode: dragging paints instead of panning.
+	$effect(() => {
+		if (!map) return;
+		if (paintMode) {
+			map.dragPan.disable();
+			map.getCanvas().style.cursor = 'crosshair';
+		} else {
+			map.dragPan.enable();
+			map.getCanvas().style.cursor = '';
+		}
+	});
+
 	// Layer visibility: filters by leg kind, plus whole-layer toggles for stops and alternatives.
 	$effect(() => {
 		if (!map) return;
@@ -281,12 +401,20 @@
 		m.setFilter('alt-hit', byKind);
 		const vis = (on: boolean) => (on ? 'visible' : 'none');
 		m.setLayoutProperty('stops', 'visibility', vis(layersState.visible('stops')));
+		m.setLayoutProperty('safety-fill', 'visibility', vis(layersState.visible('safety')));
+		for (const id of ['drawing-line', 'drawing-center'])
+			m.setLayoutProperty(id, 'visibility', vis(layersState.visible('drawing')));
 		for (const id of ['alt-line', 'alt-hit'])
 			m.setLayoutProperty(id, 'visibility', vis(layersState.visible('alternatives')));
 	});
 </script>
 
-<div bind:this={el} class="h-full w-full" aria-label="Map"></div>
+<div bind:this={el} class="h-full w-full" aria-label="Map" data-paint-mode={paintMode || undefined}></div>
+{#if paintMode}
+	<div class="pointer-events-none absolute inset-x-0 top-2 z-10 mx-auto w-fit rounded-full bg-paint px-3 py-1 text-xs font-medium text-paint-fg shadow" role="status">
+		✎ Drag on the map to paint your route, from start to end
+	</div>
+{/if}
 {#if present.length}
 	<div class="absolute top-2 left-2 z-10">
 		<MapLayers ids={present} />

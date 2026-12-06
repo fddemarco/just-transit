@@ -1,6 +1,7 @@
 <script lang="ts">
-	import type { Itinerary, Ranked } from '@just-transit/core';
-	import { hhmm, meters, minutes } from '#lib/client/format.ts';
+	import { estimateFare, safetyExposure, stability, type Itinerary, type Ranked } from '@just-transit/core';
+	import { safetyState } from '#lib/client/safety.svelte.ts';
+	import { ars, hhmm, meters, minutes } from '#lib/client/format.ts';
 	import { LAYER_INFO, legKind } from '#lib/client/layers.svelte.ts';
 	import LinePill from './LinePill.svelte';
 
@@ -13,7 +14,8 @@
 		rankOf,
 		selectedId,
 		onselect,
-		onremove
+		onremove,
+		labelOf
 	}: {
 		routes: Ranked[];
 		/** Position in the ranked list (1-based), shown as "#n". */
@@ -21,7 +23,10 @@
 		selectedId: string | null;
 		onselect: (id: string) => void;
 		onremove: (id: string) => void;
+		/** Overrides "#n" for special routes (e.g. the painted one). */
+		labelOf?: (id: string) => string | null;
 	} = $props();
+	const name = (id: string) => labelOf?.(id) ?? `#${rankOf(id) ?? '–'}`;
 
 	const t = (iso: string) => new Date(iso).getTime();
 	const t0 = $derived(Math.min(...routes.map((r) => t(r.start))));
@@ -53,8 +58,34 @@
 		{ label: 'Total time', value: (it) => it.durationS, show: (it) => minutes(it.durationS), best: true },
 		{ label: 'Transfers', value: (it) => it.transfers, show: (it) => String(it.transfers), best: true },
 		{ label: 'Walking', value: (it) => it.walkDistanceM, show: (it) => meters(it.walkDistanceM), best: true },
-		{ label: 'Waiting', value: (it) => it.waitingS, show: (it) => minutes(it.waitingS), best: true }
+		{ label: 'Waiting', value: (it) => it.waitingS, show: (it) => minutes(it.waitingS), best: true },
+		{
+			label: 'Fare (est.)',
+			value: (it) => estimateFare(it).total,
+			show: (it) => `~${ars(estimateFare(it).total)}`,
+			best: true
+		},
+		{
+			label: 'Arrival spread',
+			value: (it) => stability(it).sdS,
+			show: (it) => `±${Math.max(1, Math.round(stability(it).sdS / 60))} min`,
+			best: true
+		}
 	];
+	/** Only when the safety grid is loaded (after painting a route). */
+	const rows = $derived<Row[]>(
+		safetyState.grid
+			? [
+					...ROWS,
+					{
+						label: 'Street risk',
+						value: (it) => safetyExposure(it, safetyState.grid!).exposureS,
+						show: (it) => `${safetyExposure(it, safetyState.grid!).avgRel.toFixed(1)}× typical`,
+						best: true
+					}
+				]
+			: ROWS
+	);
 	const isBest = (row: Row, it: Ranked) =>
 		!!row.best && routes.length > 1 && row.value(it) === Math.min(...routes.map(row.value)) &&
 		routes.some((r) => row.value(r) !== row.value(it));
@@ -72,7 +103,7 @@
 		<ul class="space-y-1.5">
 			{#each routes as r (r.id)}
 				<li class="flex items-center gap-2">
-					<span class="w-6 text-right text-xs font-semibold">#{rankOf(r.id) ?? '–'}</span>
+					<span class="min-w-6 text-right text-xs font-semibold whitespace-nowrap">{name(r.id)}</span>
 					<button
 						type="button"
 						class={[
@@ -80,7 +111,7 @@
 							selectedId === r.id ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface' : ''
 						]}
 						onclick={() => onselect(r.id)}
-						aria-label="Show route #{rankOf(r.id)} on the map"
+						aria-label="Show route {name(r.id)} on the map"
 					>
 						{#each r.legs as l, i (i)}
 							<span
@@ -115,13 +146,13 @@
 									onclick={() => onselect(r.id)}
 									aria-pressed={selectedId === r.id}
 								>
-									#{rankOf(r.id) ?? '–'}
+									{name(r.id)}
 								</button>
 								<button
 									type="button"
 									class="ml-auto rounded px-1 text-muted hover:bg-surface-2"
 									onclick={() => onremove(r.id)}
-									aria-label="Remove route #{rankOf(r.id)} from comparison"
+									aria-label="Remove route {name(r.id)} from comparison"
 								>
 									✕
 								</button>
@@ -155,7 +186,7 @@
 						</td>
 					{/each}
 				</tr>
-				{#each ROWS as row (row.label)}
+				{#each rows as row (row.label)}
 					<tr class="border-b border-line last:border-0">
 						<th scope="row" class="px-2 py-1.5 text-left font-normal text-muted">{row.label}</th>
 						{#each routes as r (r.id)}

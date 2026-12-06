@@ -37,6 +37,8 @@ export interface OtpLeg {
     mode: string | null;
   } | null;
   legGeometry: { points: string } | null;
+  /** The next departures of the same leg (same stops), to know the headway. Transit legs only. */
+  nextLegs?: Array<{ start: OtpLegTime }> | null;
 }
 
 export interface OtpItinerary {
@@ -99,6 +101,8 @@ export interface Leg {
   /** Encoded polyline (Google format, precision 5). */
   geometry: string | null;
   rentedBike: boolean;
+  /** Seconds until the next departure of the same leg, from the timetable; null if unknown. */
+  headwayS: number | null;
 }
 
 export interface Itinerary {

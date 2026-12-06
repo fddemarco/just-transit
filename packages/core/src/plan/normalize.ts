@@ -59,6 +59,14 @@ function place(p: OtpPlace): Place {
   };
 }
 
+/** Gap to the next departure of the same leg, from OTP's nextLegs; null if there is none. */
+function headwayOf(l: OtpLeg): number | null {
+  const next = l.nextLegs?.[0];
+  if (!l.transitLeg || !next) return null;
+  const s = (Date.parse(next.start.scheduledTime) - Date.parse(l.start.scheduledTime)) / 1000;
+  return s > 0 ? s : null;
+}
+
 function leg(l: OtpLeg, approximateFeeds: ReadonlySet<string>): Leg {
   return {
     mode: l.mode,
@@ -84,6 +92,7 @@ function leg(l: OtpLeg, approximateFeeds: ReadonlySet<string>): Leg {
     distanceM: l.distance,
     geometry: l.legGeometry?.points ?? null,
     rentedBike: !!l.rentedBike,
+    headwayS: headwayOf(l),
   };
 }
 
