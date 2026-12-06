@@ -34,8 +34,30 @@ def read_csv(z: zipfile.ZipFile, name: str):
     if name not in z.namelist():
         return None, None
     reader = csv.DictReader(io.TextIOWrapper(z.open(name), "utf-8-sig"))
-    rows = list(reader)
-    return reader.fieldnames, rows
+    fields = [f.strip() for f in reader.fieldnames or []]
+    rows = [{k.strip(): (v or "").strip() for k, v in r.items() if k} for r in reader]
+    rows = [r for r in rows if any(r.values())]  # trailing blank lines
+    return fields, rows
+
+
+def flatten(path: str) -> None:
+    """OTP only reads GTFS files at the zip root. Some open-data zips wrap them in one folder: move them up."""
+    with zipfile.ZipFile(path) as z:
+        names = [n for n in z.namelist() if not n.endswith("/")]
+        if any("/" not in n for n in names if n.endswith(".txt")):
+            return
+        dirs = {n.rsplit("/", 1)[0] for n in names if n.endswith(".txt")}
+        if len(dirs) != 1:
+            return
+        prefix = dirs.pop() + "/"
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)), suffix=".zip")
+        os.close(fd)
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as out:
+            for n in names:
+                if n.startswith(prefix) and "/" not in n[len(prefix):]:
+                    out.writestr(n[len(prefix):], z.read(n))
+    os.replace(tmp, path)
+    print(f"flattened: {os.path.basename(path)} had its files under {prefix}")
 
 
 def write_csv(fields, rows) -> bytes:
@@ -48,6 +70,7 @@ def write_csv(fields, rows) -> bytes:
 
 def main(path: str) -> None:
     today = dt.date.today()
+    flatten(path)
     with zipfile.ZipFile(path) as z:
         cal_fields, cal = read_csv(z, "calendar.txt")
         cd_fields, cd = read_csv(z, "calendar_dates.txt")
@@ -55,7 +78,10 @@ def main(path: str) -> None:
         dates = [parse(r[k]) for r in cal or [] for k in ("start_date", "end_date")]
         dates += [parse(r["date"]) for r in cd or []]
         if not dates:
-            sys.exit(f"{path}: no calendar.txt / calendar_dates.txt dates")
+            sys.exit(
+                f"{path}: no calendar.txt / calendar_dates.txt dates. Files: {z.namelist()}; "
+                f"calendar.txt fields: {cal_fields}, rows: {len(cal or [])}; calendar_dates.txt rows: {len(cd or [])}"
+            )
         first, last = min(dates), max(dates)
         if last >= today + dt.timedelta(days=MIN_AHEAD_DAYS):
             print(f"calendar ok: {os.path.basename(path)} runs {first} … {last}")

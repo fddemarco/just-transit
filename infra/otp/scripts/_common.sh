@@ -45,7 +45,7 @@ download() {
     tries=6; [ "$ranges" = yes ] || tries=2
     for attempt in $(seq "$tries"); do
       ok=0
-      if [ "$ranges" = yes ] && command -v aria2c >/dev/null; then
+      if [ "$ranges" = yes ] && [[ "$url" == http* ]] && command -v aria2c >/dev/null; then
         # -c resumes each chunk from aria2c's .aria2 control file after a cut-off.
         aria2c -q -c -x 8 -s 8 -k 8M --max-tries=3 --retry-wait=5 --connect-timeout=30 --timeout=60 \
           --lowest-speed-limit=10K --file-allocation=none -d "$CACHE" -o "$key.part" "$url" && ok=1
