@@ -19,9 +19,11 @@ permissions:
   contents: write
   pull-requests: write
 
+# A newer run cancels an older one. Safe to cut anywhere: the only output is a force-pushed data branch plus a PR that
+# the next run creates if it is missing.
 concurrency:
   group: safety-grid
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:

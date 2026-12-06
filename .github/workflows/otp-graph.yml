@@ -21,14 +21,16 @@ on:
 permissions:
   contents: write # create the release and upload the asset
 
-concurrency:
-  group: otp-graph
-  cancel-in-progress: false
-
+# A newer run cancels an older run's build (its result would be superseded anyway). Publishing is a separate job in
+# its own group that is never cancelled by a newer run, so a release asset is never left half-replaced; a newer run's
+# publish waits for it. publish-asset.sh also swaps assets only after a complete upload.
 jobs:
   build:
     runs-on: ubuntu-latest # public repos: 4 vCPU, 16 GB RAM
     timeout-minutes: 60
+    concurrency:
+      group: otp-graph-build
+      cancel-in-progress: true
     env:
       GH_TOKEN: ${{ github.token }}
       OTP_HEAP: 12g
@@ -70,24 +72,54 @@ jobs:
           path: infra/otp/data/cache
           key: otp-downloads-${{ github.run_id }}
 
+      - name: Compress graph
+        run: |
+          zstd -T0 -10 -q -f -o infra/otp/data/graph.obj.zst infra/otp/data/graph.obj
+          ls -lh infra/otp/data/graph.obj.zst infra/otp/data/mirror/ || true
+
+      - name: Hand the outputs to the publish job
+        uses: actions/upload-artifact@v4
+        with:
+          name: otp-outputs
+          retention-days: 1
+          compression-level: 0 # already compressed
+          path: |
+            infra/otp/data/graph.obj.zst
+            infra/otp/data/mirror/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: otp-graph-publish
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: otp-outputs
+          path: out
+
       # Durable mirror of the open-data inputs as downloaded (GTFS before calendar rolling, plus the AMBA OSM clip), so a
       # later build still has them if a source is down and the actions cache has expired. API Transporte feeds are
       # never mirrored. GTFS: CC BY 2.5 AR (GCBA); OSM: ODbL (© OpenStreetMap contributors).
       - name: Update data mirror release
-        if: always() && hashFiles('infra/otp/data/mirror/*') != ''
+        if: hashFiles('out/mirror/*') != ''
         run: |
           gh release view data-mirror >/dev/null 2>&1 || gh release create data-mirror --prerelease \
             --title "Data mirror (open data)" \
             --notes "Open-data inputs as last downloaded by the graph build, used as a fallback by infra/otp/scripts when a source fails. GTFS: City of Buenos Aires (Buenos Aires Data, GCBA), CC BY 2.5 AR. amba.osm.pbf: © OpenStreetMap contributors, ODbL."
-          gh release upload data-mirror infra/otp/data/mirror/* --clobber
+          infra/otp/scripts/publish-asset.sh data-mirror out/mirror/*
 
       - name: Publish graph
         run: |
           version="$(sed -E 's/^[^:]+:([^@]+)@.*/\1/' infra/otp/OTP_IMAGE)"
           tag="otp-graph-$version"
-          zstd -T0 -10 -q -f -o "$RUNNER_TEMP/graph.obj.zst" infra/otp/data/graph.obj
-          ls -lh "$RUNNER_TEMP/graph.obj.zst"
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --prerelease \
             --title "OTP graph ($version)" \
             --notes "Prebuilt OpenTripPlanner graph for AMBA, rebuilt weekly. The asset is replaced in place; check its timestamp."
-          gh release upload "$tag" "$RUNNER_TEMP/graph.obj.zst" --clobber
+          infra/otp/scripts/publish-asset.sh "$tag" out/graph.obj.zst
