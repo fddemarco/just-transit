@@ -40,7 +40,7 @@ jobs:
       COLECTIVOS_GTFS_URL: ${{ vars.COLECTIVOS_GTFS_URL }}
       SUBTES_GTFS_URL: ${{ vars.SUBTES_GTFS_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Parallel, resumable chunked downloads for the big GTFS / OSM files (see download() in scripts/_common.sh).
       - name: Install aria2
@@ -49,7 +49,7 @@ jobs:
       # Downloaded open-data feeds, reused while the server reports the same ETag / Last-Modified. A new key per run
       # saves the latest copy (even when a later step fails); restore-keys picks up the previous one.
       - name: Restore download cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: infra/otp/data/cache
           key: otp-downloads-${{ github.run_id }}
@@ -67,7 +67,7 @@ jobs:
 
       - name: Save download cache
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: infra/otp/data/cache
           key: otp-downloads-${{ github.run_id }}
@@ -78,7 +78,7 @@ jobs:
           ls -lh infra/otp/data/graph.obj.zst infra/otp/data/mirror/ || true
 
       - name: Hand the outputs to the publish job
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: otp-outputs
           retention-days: 1
@@ -97,9 +97,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: otp-outputs
           path: out
