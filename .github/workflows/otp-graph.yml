@@ -5,31 +5,69 @@
 # Optional repo variables: TRENES_GTFS_URL, COLECTIVOS_GTFS_URL, SUBTES_GTFS_URL (override the open-data feeds).
 name: otp-graph
 
+# When it runs: only on a published release of the app (plus manual runs). Pushes and pull requests never build.
+# Whether it builds: only when the published graph for this OTP version is missing or older than MAX_AGE_DAYS
+# (or a manual run sets force). Durable side effects (the graph and data-mirror release assets) happen only on a
+# release; a manual run is a dry run that builds and checks but publishes nothing.
+# Releases this workflow itself creates (otp-graph-*, data-mirror) are made with GITHUB_TOKEN, so they don't
+# re-trigger it; the job condition skips them anyway.
 on:
+  release:
+    types: [published]
   workflow_dispatch:
-  schedule:
-    - cron: "0 7 * * 1" # Mondays 04:00 ART: pick up new GTFS/OSM
-  push:
-    branches: [main]
-    paths:
-      - infra/otp/OTP_IMAGE
-      - infra/otp/build-config.json
-      - infra/otp/scripts/**
-      - infra/otp/timetables/**
-      - .github/workflows/otp-graph.yml
+    inputs:
+      force:
+        description: Build even if the published graph is recent
+        type: boolean
+        default: false
 
 permissions:
   contents: write # create the release and upload the asset
+
+env:
+  MAX_AGE_DAYS: 180
 
 # A newer run cancels an older run's build (its result would be superseded anyway). Publishing is a separate job in
 # its own group that is never cancelled by a newer run, so a release asset is never left half-replaced; a newer run's
 # publish waits for it. publish-asset.sh also swaps assets only after a complete upload.
 jobs:
+  check:
+    if: >-
+      github.event_name != 'release' ||
+      (!startsWith(github.event.release.tag_name, 'otp-graph-') && github.event.release.tag_name != 'data-mirror')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.age.outputs.build }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FORCE: ${{ inputs.force || false }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Is the published graph missing or stale?
+        id: age
+        run: |
+          version="$(sed -E 's/^[^:]+:([^@]+)@.*/\1/' infra/otp/OTP_IMAGE)"
+          updated="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/otp-graph-$version" \
+            --jq '.assets[] | select(.name == "graph.obj.zst") | .updated_at' 2>/dev/null || true)"
+          if [ "$FORCE" = true ]; then build=true; why="forced"
+          elif [ -z "$updated" ]; then build=true; why="no published graph for OTP $version"
+          else
+            age=$(( ( $(date +%s) - $(date -d "$updated" +%s) ) / 86400 ))
+            if [ "$age" -gt "$MAX_AGE_DAYS" ]; then build=true; why="graph is $age days old (> $MAX_AGE_DAYS)"
+            else build=false; why="graph is $age days old (<= $MAX_AGE_DAYS): nothing to do"; fi
+          fi
+          echo "$why"; echo "::notice::otp-graph: $why"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
     runs-on: ubuntu-latest # public repos: 4 vCPU, 16 GB RAM
     timeout-minutes: 60
     concurrency:
-      group: otp-graph-build
+      # Per branch: a test run on a feature branch must not cancel main's build (and vice versa).
+      group: otp-graph-build-${{ github.ref }}
       cancel-in-progress: true
     env:
       GH_TOKEN: ${{ github.token }}
@@ -40,7 +78,7 @@ jobs:
       COLECTIVOS_GTFS_URL: ${{ vars.COLECTIVOS_GTFS_URL }}
       SUBTES_GTFS_URL: ${{ vars.SUBTES_GTFS_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Parallel, resumable chunked downloads for the big GTFS / OSM files (see download() in scripts/_common.sh).
       - name: Install aria2
@@ -49,7 +87,7 @@ jobs:
       # Downloaded open-data feeds, reused while the server reports the same ETag / Last-Modified. A new key per run
       # saves the latest copy (even when a later step fails); restore-keys picks up the previous one.
       - name: Restore download cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: infra/otp/data/cache
           key: otp-downloads-${{ github.run_id }}
@@ -67,7 +105,7 @@ jobs:
 
       - name: Save download cache
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: infra/otp/data/cache
           key: otp-downloads-${{ github.run_id }}
@@ -78,7 +116,8 @@ jobs:
           ls -lh infra/otp/data/graph.obj.zst infra/otp/data/mirror/ || true
 
       - name: Hand the outputs to the publish job
-        uses: actions/upload-artifact@v4
+        if: github.event_name == 'release'
+        uses: actions/upload-artifact@v7
         with:
           name: otp-outputs
           retention-days: 1
@@ -89,6 +128,7 @@ jobs:
 
   publish:
     needs: build
+    if: github.event_name == 'release' # durable: only a release publishes; manual runs are dry runs
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
@@ -97,9 +137,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: otp-outputs
           path: out
