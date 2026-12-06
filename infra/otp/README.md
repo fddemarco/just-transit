@@ -65,7 +65,9 @@ Not modeled: holiday exceptions. Sunday service also runs on holidays, and per-t
 ## CI build (GitHub Actions)
 `.github/workflows/otp-graph.yml` rebuilds the whole graph (fresh OSM + GTFS) on a weekly cron, on manual dispatch, and on pushes
 that touch the OTP config. It publishes `graph.obj.zst` to the release `otp-graph-<version>`, which has a public URL, never
-expires, and is free on a public repo. Workflow artifacts would expire and need a token to download. Bumping the version in `OTP_IMAGE`
+expires, and is free on a public repo. Workflow artifacts would expire and need a token to download. A newer run cancels an older run's `build` job; the `publish` job runs in its own concurrency group that is never
+cancelled by a newer run, and `scripts/publish-asset.sh` uploads to `<name>.partial` and swaps it in only when complete,
+so a cancelled run never leaves a half-uploaded `graph.obj.zst`. Bumping the version in `OTP_IMAGE`
 creates a new release automatically, so a server never loads a graph written by another version.
 
 Downloads go through `download()` in `scripts/_common.sh`: a HEAD request checks byte-range support and ETag /
