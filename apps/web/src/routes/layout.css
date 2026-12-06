@@ -17,6 +17,9 @@
   /* Intermediate stops (form rows, map markers, itinerary rows). */
   --via: #b45309;
   --via-fg: #ffffff;
+  /* The route the user paints on the map. */
+  --paint: #7c3aed;
+  --paint-fg: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -35,6 +38,8 @@
     --hidden-bg: #1f201d;
     --via: #f59e0b;
     --via-fg: #1b1300;
+    --paint: #a78bfa;
+    --paint-fg: #1a0b3d;
   }
 }
 
@@ -53,6 +58,8 @@
   --color-hidden-bg: var(--hidden-bg);
   --color-via: var(--via);
   --color-via-fg: var(--via-fg);
+  --color-paint: var(--paint);
+  --color-paint-fg: var(--paint-fg);
   --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
 }
 

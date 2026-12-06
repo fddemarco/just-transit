@@ -7,7 +7,7 @@ import type { Leg, TransitModeKey } from '@just-transit/core';
  */
 
 export type LegKind = TransitModeKey | 'walk' | 'bike';
-export type LayerId = LegKind | 'stops' | 'alternatives';
+export type LayerId = LegKind | 'stops' | 'alternatives' | 'drawing' | 'safety';
 
 export const LEG_KINDS: LegKind[] = ['walk', 'bike', 'bus', 'subway', 'train', 'tram'];
 
@@ -19,7 +19,9 @@ export const LAYER_INFO: Record<LayerId, { label: string; icon: string }> = {
 	train: { label: 'Train', icon: '🚆' },
 	tram: { label: 'Tram', icon: '🚊' },
 	stops: { label: 'Stops', icon: '●' },
-	alternatives: { label: 'Other routes (dimmed)', icon: '≋' }
+	alternatives: { label: 'Other routes (dimmed)', icon: '≋' },
+	drawing: { label: 'Your drawing', icon: '✎' },
+	safety: { label: 'Street crime hotspots', icon: '⚠' }
 };
 
 export function legKind(l: Leg): LegKind {
@@ -28,7 +30,7 @@ export function legKind(l: Leg): LegKind {
 }
 
 const KEY = 'jt.mapLayers.v1';
-const ALL: LayerId[] = [...LEG_KINDS, 'stops', 'alternatives'];
+const ALL: LayerId[] = [...LEG_KINDS, 'stops', 'alternatives', 'drawing', 'safety'];
 
 class LayersState {
 	hidden = $state<LayerId[]>([]);

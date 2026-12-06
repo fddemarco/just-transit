@@ -94,7 +94,7 @@ export function fixturePlan(v: Record<string, any>): OtpPlanConnection {
     // Two departures per template inside the 30-minute page window → "similar options".
     for (let k = 0; k < 2; k++) {
       const offsetMin = (ti * 3 + k * t.everyMin) % 30;
-      const it = build(t, new Date(windowStart.getTime() + offsetMin * 60_000), chain, stays, walkSpeed);
+      const it = build(t, ti, new Date(windowStart.getTime() + offsetMin * 60_000), chain, stays, walkSpeed);
       const transfers = Math.max(0, it.legs.filter((l) => l!.transitLeg).length - 1);
       const walkS = it.legs.filter((l) => l!.mode === "WALK").reduce((a, l) => a + l!.duration, 0);
       it.generalizedCost = Math.round(
@@ -120,6 +120,7 @@ type Coord = { latitude: number; longitude: number };
 
 function build(
   t: Template,
+  ti: number,
   start: Date,
   chain: Coord[],
   stays: number[],
@@ -129,7 +130,7 @@ function build(
   const legs: OtpLeg[] = [];
   for (let k = 0; k + 1 < chain.length; k++) {
     if (k > 0) clock += stays[k - 1]! * 1000; // time spent at the intermediate stop
-    const seg = segment(t, clock, chain[k]!, chain[k + 1]!, walkSpeed, k === 0, k + 2 === chain.length);
+    const seg = segment(t, ti, clock, chain[k]!, chain[k + 1]!, walkSpeed, k === 0, k + 2 === chain.length);
     // The walk into / out of an intermediate stop ends / starts at it.
     if (k > 0) seg[0]!.from = { ...seg[0]!.from, name: `Stop ${k}`, viaLocationType: "VISIT" };
     if (k + 2 < chain.length) seg.at(-1)!.to = { ...seg.at(-1)!.to, name: `Stop ${k + 1}`, viaLocationType: "VISIT" };
@@ -150,6 +151,7 @@ function build(
 
 function segment(
   t: Template,
+  ti: number,
   startMs: number,
   o: Coord,
   d: Coord,
@@ -159,7 +161,8 @@ function segment(
 ): OtpLeg[] {
   const n = t.steps.length;
   // Waypoints along the straight line with a slight bend per template, so routes don't overlap on the map.
-  const bend = (t.steps.length % 3) * 0.004 - 0.004;
+  // Each template bends its own way (up to about ±330 m at the middle), so a painted path can pick one.
+  const bend = ((ti % 5) - 2) * 0.0015 + (ti >= 5 ? 0.0008 : 0);
   const pt = (i: number): [number, number] => {
     const f = i / n;
     const lat = o.latitude + (d.latitude - o.latitude) * f + Math.sin(Math.PI * f) * bend;
@@ -199,6 +202,9 @@ function segment(
       to: place(bLat, bLon, stopName(i + 1), !isWalk),
       route,
       legGeometry: { points: polyline.encode([[aLat, aLon], [bLat, bLon]]) },
+      nextLegs: isWalk
+        ? null
+        : [{ start: { scheduledTime: new Date(from.getTime() + t.everyMin * 60_000).toISOString(), estimated: null } }],
     };
   });
 }

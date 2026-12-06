@@ -27,3 +27,15 @@ export function localInputValue(d = new Date()): string {
 
 /** Interpret a local "YYYY-MM-DDTHH:mm" as Buenos Aires time (fixed −03:00, no DST since 2009). */
 export const toBaIso = (local: string) => `${local}:00-03:00`;
+
+/** "$1.234" (Argentine pesos, no cents). */
+export const ars = (n: number) =>
+  `$${Math.round(n).toLocaleString("es-AR")}`;
+
+/** "+3 min" / "−5 min" / "same time". Minus sign, not hyphen. */
+export const signedMinutes = (s: number) => {
+  const m = Math.round(s / 60);
+  return m === 0 ? "±0 min" : `${m > 0 ? "+" : "−"}${Math.abs(m)} min`;
+};
+
+export const signedArs = (n: number) => (Math.round(n) === 0 ? "±$0" : `${n > 0 ? "+" : "−"}${ars(Math.abs(n))}`);

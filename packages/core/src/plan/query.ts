@@ -86,6 +86,12 @@ export const PLAN_QUERY = /* GraphQL */ `
             legGeometry {
               points
             }
+            # Next departures of the same leg: the headway, for the stability estimate.
+            nextLegs(numberOfLegs: 1) {
+              start {
+                scheduledTime
+              }
+            }
           }
         }
       }
