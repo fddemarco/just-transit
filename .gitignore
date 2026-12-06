@@ -10,6 +10,9 @@ infra/otp/data/*.zip
 infra/otp/data/*.obj
 infra/otp/data/report
 infra/otp/data/*.json
+infra/otp/data/cache/
+infra/otp/data/osm-cache/
+infra/otp/data/mirror/
 .svelte-kit
 build
 test-results

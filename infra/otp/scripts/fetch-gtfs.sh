@@ -19,7 +19,7 @@ else
   echo "no API Transporte credentials: using the City's open-data feeds (older timetables, flagged approximate)"
 fi
 
-# fetch <out.zip> <API path> <open-data URL>
+# fetch <out.zip> <API path> <open-data URL> [<mirror URL> ...]
 fetch() {
   local out="$DATA/$1"
   if [ "$use_api" = 1 ]; then
@@ -32,19 +32,26 @@ fetch() {
     fi
     echo "::warning::API Transporte $2 failed: falling back to open data for $1"
   fi
-  curl -fL --retry 3 -o "$out" "$3"
-  echo "open $1 ← $3"
+  shift 2
+  download "$out" "$1" "$MIRROR/$(basename "$out")" "${@:2}"
+  unzip -tq "$out" >/dev/null || { echo "::error::$(basename "$out") is not a valid zip"; exit 1; }
+  mkdir -p "$DATA/mirror" && cp "$out" "$DATA/mirror/" # as downloaded, before rolling: CI re-publishes it
   python3 -I "$ROLL" "$out" # no-op if the open-data copy happens to be current
 }
 
+# Mirrors, tried in order if the City CDN keeps failing: this repo's data-mirror release ($MIRROR, see _common.sh),
+# then Mobility Database's archived copies of the same City feeds (mdb-1220, mdb-6).
+MDB=https://files.mobilitydatabase.org
 fetch colectivos-gtfs.zip colectivos/feed-gtfs \
-  "${COLECTIVOS_GTFS_URL:-$OPEN/transporte-y-obras-publicas/colectivos-gtfs/colectivos-gtfs.zip}"
+  "${COLECTIVOS_GTFS_URL:-$OPEN/transporte-y-obras-publicas/colectivos-gtfs/colectivos-gtfs.zip}" \
+  "$MDB/mdb-1220/mdb-1220-202506170103/mdb-1220-202506170103.zip"
 fetch subtes-gtfs.zip subtes/feed-gtfs \
-  "${SUBTES_GTFS_URL:-$OPEN/sbase/subte-gtfs/subte-gtfs-zip.zip}"
+  "${SUBTES_GTFS_URL:-$OPEN/sbase/subte-gtfs/subte-gtfs-zip.zip}" \
+  "$MDB/mdb-6/mdb-6-202406071510/mdb-6-202406071510.zip"
 # Trains: no current public feed exists (checked 2026-11). The default is the City's open-data copy of the
 # Trenes Argentinos feed: a Feb–Apr 2020 timetable without Urquiza / Belgrano Norte. Override with TRENES_GTFS_URL.
-curl -fL --retry 3 -o "$DATA/trenes-gtfs.zip" \
-  "${TRENES_GTFS_URL:-$OPEN/trenes-gtfs/trenes-gtfs.zip}"
+download "$DATA/trenes-gtfs.zip" "${TRENES_GTFS_URL:-$OPEN/trenes-gtfs/trenes-gtfs.zip}" "$MIRROR/trenes-gtfs.zip"
+unzip -tq "$DATA/trenes-gtfs.zip" >/dev/null && mkdir -p "$DATA/mirror" && cp "$DATA/trenes-gtfs.zip" "$DATA/mirror/"
 # Replays an expired timetable on current dates (no-op for a current feed). Legs from it are flagged approximate.
 python3 -I "$ROLL" "$DATA/trenes-gtfs.zip"
 # Lines parsed from current operator PDFs (committed GTFS, see timetables/). Also removes the 2020 TRE routes they replace.
