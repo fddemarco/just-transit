@@ -22,10 +22,10 @@ on:
 permissions:
   contents: write # upload the release asset only; this workflow never pushes to the repository
 
-# A newer run cancels an older one. Safe to cut anywhere: publish-asset.sh swaps the asset in only once it is uploaded.
-concurrency:
-  group: safety-grid
-  cancel-in-progress: true
+# Same scheme as otp-graph.yml, with separate group names, so the two workflows never wait on or cancel each other
+# (they also publish to different releases). A newer run cancels an older run's build (its result would be superseded
+# anyway). Publishing is a separate job in its own group that is never cancelled, so the asset is never left
+# half-replaced; a newer run's publish waits for it. publish-asset.sh also swaps the asset only after a complete upload.
 
 jobs:
   # Is a rebuild due? Data releases (otp-graph-*, data-mirror, safety-grid) are not app releases: skip them.
@@ -39,25 +39,27 @@ jobs:
       rebuild: ${{ steps.age.outputs.rebuild }}
     env:
       GH_TOKEN: ${{ github.token }}
+      FORCE: ${{ inputs.force || false }}
     steps:
+      - uses: actions/checkout@v7
       - id: age
         run: |
-          updated="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/safety-grid" \
-            --jq '.assets[] | select(.name == "caba-grid.json") | .updated_at' 2>/dev/null || true)"
-          age_days=$(( ( $(date +%s) - $(date -d "${updated:-1970-01-01}" +%s) ) / 86400 ))
-          if [ -z "$updated" ] || [ "$age_days" -gt 180 ] || [ "${{ inputs.force }}" = "true" ]; then
-            echo "rebuild=true" >> "$GITHUB_OUTPUT"; echo "published grid: ${updated:-none} (${age_days} days): rebuilding"
-          else
-            echo "rebuild=false" >> "$GITHUB_OUTPUT"; echo "published grid: $updated (${age_days} days): up to date"
-          fi
+          age="$(infra/ci/asset-age.sh safety-grid caba-grid.json)"
+          if [ "$FORCE" = true ]; then rebuild=true; why="forced"
+          elif ! [[ "$age" =~ ^[0-9]+$ ]]; then rebuild=true; why="no published grid"
+          elif [ "$age" -gt 180 ]; then rebuild=true; why="grid is $age days old (> 180)"
+          else rebuild=false; why="grid is $age days old (<= 180): nothing to do"; fi
+          echo "$why"; echo "::notice::safety-grid: $why"
+          echo "rebuild=$rebuild" >> "$GITHUB_OUTPUT"
 
   build:
     needs: check
     if: needs.check.outputs.rebuild == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      GH_TOKEN: ${{ github.token }}
+    concurrency:
+      group: safety-grid-build-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
 
@@ -96,10 +98,35 @@ jobs:
           python3 -I infra/safety/build_grid.py --delitos "${files[@]}" --years "${{ steps.fetch.outputs.years }}" \
             "${barrios[@]}" --out "$RUNNER_TEMP/caba-grid.json"
 
-      - name: Publish the grid as a release asset
+      - name: Hand the grid to the publish job
         if: github.event_name == 'release'
+        uses: actions/upload-artifact@v7
+        with:
+          name: safety-grid
+          retention-days: 1
+          path: ${{ runner.temp }}/caba-grid.json
+
+  publish:
+    needs: build
+    if: github.event_name == 'release' # durable: only a release publishes; manual runs are dry runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: safety-grid-publish
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: safety-grid
+          path: out
+
+      - name: Publish the grid as a release asset
         run: |
           gh release view safety-grid >/dev/null 2>&1 || gh release create safety-grid --prerelease \
             --title "Street-safety grid" \
             --notes "caba-grid.json: street-safety grid built from the City of Buenos Aires Delitos open data (Buenos Aires Data, GCBA, CC BY 2.5 AR). Rebuilt by .github/workflows/safety-grid.yml; the asset is replaced in place."
-          infra/otp/scripts/publish-asset.sh safety-grid "$RUNNER_TEMP/caba-grid.json"
+          infra/otp/scripts/publish-asset.sh safety-grid out/caba-grid.json
