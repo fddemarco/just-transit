@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { z } from 'zod';
-import { Prefs, toOtp } from '@just-transit/core';
+import { MAX_VIA_STOPS, Prefs, toOtp } from '@just-transit/core';
 import { OtpUnavailableError, plan } from '#lib/server/otp.ts';
 import type { RequestHandler } from './$types';
 
@@ -15,6 +15,10 @@ const Body = z.object({
 	query: z.object({
 		from: Coord,
 		to: Coord,
+		via: z
+			.array(Coord.extend({ stayMinutes: z.number().int().min(0).max(24 * 60).optional() }))
+			.max(MAX_VIA_STOPS)
+			.optional(),
 		dateTime: z.object({
 			type: z.enum(['depart', 'arrive']),
 			at: z.iso.datetime({ offset: true })

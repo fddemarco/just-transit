@@ -14,6 +14,9 @@
   --warn-fg: #7a5200;
   --warn-line: #f0d48a;
   --hidden-bg: #f1f0ec;
+  /* Intermediate stops (form rows, map markers, itinerary rows). */
+  --via: #b45309;
+  --via-fg: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -30,6 +33,8 @@
     --warn-fg: #ffd987;
     --warn-line: #6a5418;
     --hidden-bg: #1f201d;
+    --via: #f59e0b;
+    --via-fg: #1b1300;
   }
 }
 
@@ -46,6 +51,8 @@
   --color-warn-fg: var(--warn-fg);
   --color-warn-line: var(--warn-line);
   --color-hidden-bg: var(--hidden-bg);
+  --color-via: var(--via);
+  --color-via-fg: var(--via-fg);
   --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
 }
 

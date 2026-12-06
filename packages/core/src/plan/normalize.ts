@@ -40,6 +40,7 @@ function place(p: OtpPlace): Place {
     lat: p.lat,
     lon: p.lon,
     stopId: p.stop?.gtfsId ?? null,
+    via: !!p.viaLocationType,
   };
 }
 

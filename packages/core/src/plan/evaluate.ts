@@ -18,7 +18,7 @@ import type { Itinerary } from "./types.ts";
  */
 
 export interface Group {
-  /** Same sequence of lines and street modes, e.g. "152 → D". */
+  /** Same sequence of lines and street modes, e.g. "152 → D", or "152 → stop → 152" around an intermediate stop. */
   key: string;
   label: string[];
   best: Ranked;
@@ -42,6 +42,7 @@ export interface Evaluation {
 export function groupKey(it: Itinerary): { key: string; label: string[] } {
   const parts: string[] = [];
   const label: string[] = [];
+  let stopBefore = false;
   for (const l of it.legs) {
     let k: string | null = null;
     let lbl: string | null = null;
@@ -52,10 +53,17 @@ export function groupKey(it: Itinerary): { key: string; label: string[] } {
       k = l.rentedBike ? "ECOBICI" : "BICYCLE";
       lbl = l.rentedBike ? "Ecobici" : "Bici";
     }
-    if (k && parts.at(-1) !== k) {
+    if (k && (parts.at(-1) !== k || stopBefore)) {
+      if (stopBefore && parts.length) {
+        parts.push("STOP");
+        label.push("stop");
+      }
       parts.push(k);
       label.push(lbl!);
+      stopBefore = false;
     }
+    // An intermediate stop splits the trip: "152, stop, 152" is not the same option as a direct 152.
+    if (l.to.via) stopBefore = true;
   }
   if (parts.length === 0) return { key: "WALK", label: ["A pie"] };
   return { key: parts.join(">"), label };

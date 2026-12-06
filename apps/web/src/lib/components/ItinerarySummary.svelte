@@ -7,6 +7,7 @@
 	const transit = $derived(it.legs.filter((l) => l.transit && l.route));
 	const bike = $derived(it.legs.some((l) => l.mode === 'BICYCLE'));
 	const approx = $derived(it.legs.some((l) => l.approximateTimes));
+	const stops = $derived(it.legs.slice(0, -1).filter((l) => l.to.via).length);
 </script>
 
 <span class="flex flex-wrap items-center gap-1">
@@ -27,5 +28,6 @@
 	>
 	<span>🚶 {meters(it.walkDistanceM)}</span>
 	{#if it.bikeDistanceM > 0}<span>🚲 {meters(it.bikeDistanceM)}</span>{/if}
+	{#if stops}<span>📍 {stops} {stops === 1 ? 'stop' : 'stops'}</span>{/if}
 	<span>{it.transfers === 0 ? 'no transfers' : `${it.transfers} transfer${it.transfers > 1 ? 's' : ''}`}</span>
 </span>

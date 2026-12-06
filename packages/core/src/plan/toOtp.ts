@@ -1,6 +1,6 @@
 import type { Prefs, TransitModeKey, LineRef } from "../prefs/schema.ts";
 import { splitUnavailable } from "../prefs/unavailable.ts";
-import type { PlanQuery } from "./types.ts";
+import { MAX_VIA_STOPS, type PlanQuery, type ViaStop } from "./types.ts";
 
 /**
  * Where a preference takes effect. Shown in the "Why these routes?" panel so the user can see
@@ -232,8 +232,29 @@ export function toOtp(prefs: Prefs, q: PlanQuery, now: Date): OtpRequest {
     itineraryFilter: { itineraryFilterDebugProfile: "LIMIT_TO_SEARCH_WINDOW" },
   };
   if (q.after) variables.after = q.after;
+  if (q.via?.length) variables.via = toOtpVia(q.via);
 
   return { variables, applied };
+}
+
+/**
+ * Intermediate stops → OTP `via` visits, in order. A coordinate visit means the traveller really goes
+ * there (walks/cycles to the point between transit legs); riding past it on board does not count.
+ */
+export function toOtpVia(via: ViaStop[]): Array<Record<string, unknown>> {
+  if (via.length > MAX_VIA_STOPS) {
+    throw new RangeError(`At most ${MAX_VIA_STOPS} intermediate stops are supported (got ${via.length}).`);
+  }
+  return via.map((v) => {
+    const stay = Math.max(0, Math.round(v.stayMinutes ?? 0));
+    return {
+      visit: {
+        ...(v.label ? { label: v.label } : {}),
+        coordinate: { latitude: v.lat, longitude: v.lon },
+        ...(stay ? { minimumWaitTime: `PT${stay}M` } : {}),
+      },
+    };
+  });
 }
 
 /**

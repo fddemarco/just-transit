@@ -63,5 +63,15 @@ describe("OTP 2.10 schema compatibility", () => {
       const res = getVariableValues(schema, op.variableDefinitions ?? [], variables);
       expect("errors" in res ? res.errors?.map((e) => e.message) : []).toEqual([]);
     });
+
+    it(`variables coerce with intermediate stops: ${name}`, () => {
+      const via = [
+        { lat: -34.59, lon: -58.4, label: "Pharmacy", stayMinutes: 15 },
+        { lat: -34.57, lon: -58.42 },
+      ];
+      const { variables } = toOtp(prefs, { ...q, via }, now);
+      const res = getVariableValues(schema, op.variableDefinitions ?? [], variables);
+      expect("errors" in res ? res.errors?.map((e) => e.message) : []).toEqual([]);
+    });
   }
 });

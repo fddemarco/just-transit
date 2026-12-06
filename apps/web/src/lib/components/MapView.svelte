@@ -23,12 +23,13 @@
 	/**
 	 * MapLibre + OpenFreeMap tiles (free, no API key). Draws the selected itinerary in full color,
 	 * the alternatives dimmed underneath (click one to select it), the stops where you board or
-	 * get off, and the endpoints. Every kind of line can be hidden from the Layers panel.
+	 * get off, the endpoints and the trip's intermediate stops (numbered). Every kind of line can be hidden from the Layers panel.
 	 */
 
 	let {
 		from,
 		to,
+		viaStops = [],
 		itinerary,
 		alternatives = [],
 		onpick,
@@ -36,6 +37,8 @@
 	}: {
 		from: PlaceValue | null;
 		to: PlaceValue | null;
+		/** Intermediate stops, in order: drawn as numbered markers. */
+		viaStops?: PlaceValue[];
 		itinerary: Itinerary | null;
 		/** Other routes to draw dimmed (the selected one is skipped if present). */
 		alternatives?: Itinerary[];
@@ -227,6 +230,16 @@
 			markers.push(new Marker({ color }).setLngLat([p.lon, p.lat]).addTo(m));
 			pts.push([p.lon, p.lat]);
 		}
+		viaStops.forEach((p, i) => {
+			const el = document.createElement('div');
+			el.className =
+				'grid size-6 place-items-center rounded-full border-2 border-white bg-via text-xs font-bold text-via-fg shadow';
+			el.textContent = String(i + 1);
+			el.title = `Stop ${i + 1}: ${p.label}`;
+			el.setAttribute('data-testid', 'stop-marker');
+			markers.push(new Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(m));
+			pts.push([p.lon, p.lat]);
+		});
 		const features = itinerary ? lineFeatures(itinerary) : [];
 		for (const f of features) pts.push(...f.geometry.coordinates);
 		(m.getSource('route') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features });
