@@ -10,6 +10,19 @@ OTP_VERSION="${IMAGE#*:}"; OTP_VERSION="${OTP_VERSION%@*}"
 [ -f "$OTP_DIR/.env" ] && set -a && . "$OTP_DIR/.env" && set +a
 OTP_HEAP="${OTP_HEAP:-6g}"
 command -v docker >/dev/null || { echo "docker is required (on WSL: enable Docker Desktop WSL integration)"; exit 1; }
+# serve_config: writes $DATA/router-config.serve.json, the router-config.json to serve with, and prints its path.
+# Without API Transporte credentials the Ecobici updater is dropped: Ecobici's live GBFS has no open-data copy, and
+# OTP refuses to start when the ${APITRANSPORTE_CLIENT_ID} it interpolates is unset (and starts ~1 min late if empty).
+serve_config() {
+  local out="$DATA/router-config.serve.json"
+  python3 -I -c 'import json, sys
+c = json.load(open(sys.argv[1]))
+if not sys.argv[3]:
+    c["updaters"] = [u for u in c.get("updaters", []) if "apitransporte" not in u.get("url", "")]
+json.dump(c, open(sys.argv[2], "w"), indent=2)' "$OTP_DIR/router-config.json" "$out" \
+    "$([ -n "${APITRANSPORTE_CLIENT_ID:-}" ] && [ -n "${APITRANSPORTE_CLIENT_SECRET:-}" ] && echo yes)"
+  echo "$out"
+}
 otp() { # the image entrypoint appends /var/opentripplanner/ itself
   docker run --rm -e JAVA_TOOL_OPTIONS="-Xmx${OTP_HEAP}" \
     -v "$DATA:/var/opentripplanner" \

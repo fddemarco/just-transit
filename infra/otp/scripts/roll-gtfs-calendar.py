@@ -74,8 +74,8 @@ def write_csv(fields, rows) -> bytes:
     return buf.getvalue().encode("utf-8")
 
 
-def main(path: str) -> None:
-    today = dt.date.today()
+def main(path: str, today: dt.date | None = None) -> None:
+    today = today or dt.date.today()
     flatten(path)
     with zipfile.ZipFile(path) as z:
         cal_fields, cal = read_csv(z, "calendar.txt")
@@ -92,6 +92,12 @@ def main(path: str) -> None:
         if last >= today + dt.timedelta(days=MIN_AHEAD_DAYS):
             print(f"calendar ok: {os.path.basename(path)} runs {first} … {last}")
             return
+        # Anchor on the day every calendar.txt service has started, not the earliest date: the City's subte feed has
+        # weekend service from 2014-01-03 but weekday service only from 2014-03-01, so anchoring on the earliest date
+        # put the first weekday ~8 weeks after today and OTP's window held weekend trips only.
+        starts = [parse(r["start_date"]) for r in cal or []]
+        if starts and (last - max(starts)).days >= LEAD_DAYS + MIN_AHEAD_DAYS:
+            first = max(starts)
         span = (last - first).days
         if span < LEAD_DAYS + MIN_AHEAD_DAYS:
             sys.exit(f"{path}: calendar spans only {span} days, too short to roll forward")
