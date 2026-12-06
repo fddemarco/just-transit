@@ -41,9 +41,15 @@ def read_csv(z: zipfile.ZipFile, name: str):
 
 
 def flatten(path: str) -> None:
-    """OTP only reads GTFS files at the zip root. Some open-data zips wrap them in one folder: move them up."""
+    """OTP only reads GTFS files at the zip root. Some open-data zips wrap them in one folder, or are a zip holding one
+    inner zip (the City's subte-gtfs-zip.zip holds `subte_gtfs`): unwrap until the .txt files are at the root."""
     with zipfile.ZipFile(path) as z:
         names = [n for n in z.namelist() if not n.endswith("/")]
+        if len(names) == 1 and zipfile.is_zipfile(io.BytesIO(inner := z.read(names[0]))):
+            with open(path, "wb") as f:
+                f.write(inner)
+            print(f"unwrapped: {os.path.basename(path)} held the zip {names[0]}")
+            return flatten(path)
         if any("/" not in n for n in names if n.endswith(".txt")):
             return
         dirs = {n.rsplit("/", 1)[0] for n in names if n.endswith(".txt")}
