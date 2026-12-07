@@ -22,7 +22,20 @@ feeds, one query at a time):
 | Graph | graph.obj / .zst | Live heap | Smallest working `-Xmx` | Resident | Trips inside CABA (median / max) |
 |---|---|---|---|---|---|
 | AMBA (`GRAPH_BBOX=-59.3,-35.2,-57.8,-34.1`) | 540 / 110 MB | 1.44 GB | 2 GB | 2.3 GB | 1.1 s / 2.9 s |
-| CABA (default) | 259 / 41 MB | 0.78 GB | 1 GB | 1.25 GB | 0.76 s / 1.7 s |
+| CABA | 259 / 41 MB | 0.78 GB | 1 GB | 1.25 GB | 0.76 s / 1.7 s |
+| CABA + merged trips + 15-min transfers (default) | 125 MB | 0.52 GB | 700 MB | 0.91 GB | 0.65 s / 1.4 s |
+
+Two more cuts, both in the default build:
+- `scripts/dedupe-gtfs.py` merges trips that only differ in their service days (the bus feed lists the same run once per
+  day type) into one trip on the union of their dates. Lossless: 321k → 207k bus trips, same results.
+- `build-config.json` sets `maxTransferDuration` to 15 min (OTP's default is 30). OTP precomputes a walk between every
+  pair of stops within that time, with its street path: 961k walks at 30 min, and most of the heap. So a walk between two
+  rides is now at most ~1.2 km (15 min at OTP's 1.33 m/s); the walks to the first stop and from the last are not
+  affected. Weekday, Saturday and Sunday test trips gave the same best times.
+
+Not adopted: storing buses as `frequencies.txt` (0.30 GB live heap, same best trips, but OTP's `nextLegs` skips
+frequency departures, which breaks the app's next-bus / headway estimate) and dropping shapes (~7 MB; straight lines
+on the map).
 
 A one-week timetable window instead of 200 days saved only ~0.16 GB more on CABA (0.62 GB live) and would make the
 app map every date onto the build week, so it was not adopted.
