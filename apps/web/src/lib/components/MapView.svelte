@@ -19,6 +19,8 @@
 	import type { PlaceValue } from './PlaceInput.svelte';
 	import { LEG_KINDS, layersState, legKind, type LayerId } from '#lib/client/layers.svelte.ts';
 	import MapLayers from './MapLayers.svelte';
+	import { describeLeg, type HoverLeg } from '#lib/client/compare.ts';
+	import { hhmm, minutes } from '#lib/client/format.ts';
 
 	/**
 	 * MapLibre + OpenFreeMap tiles (free, no API key). Draws the selected itinerary in full color,
@@ -37,7 +39,10 @@
 		paintMode = false,
 		drawing = null,
 		onpainted,
-		safety = null
+		safety = null,
+		compare = null,
+		hoverLeg = null,
+		onhoverleg
 	}: {
 		from: PlaceValue | null;
 		to: PlaceValue | null;
@@ -55,6 +60,19 @@
 		onpainted?: (points: LatLon[]) => void;
 		/** Street-crime hotspots to shade (the city's top 10% cells), for day or night. */
 		safety?: { grid: SafetyGrid; night: boolean } | null;
+		/**
+		 * Compare view: every route drawn at once, each in its own color, side by side where they
+		 * share streets. Hovering a leg shows its mode, line and time.
+		 */
+		compare?: {
+			routes: Itinerary[];
+			colors: Map<string, string>;
+			label: (id: string) => string;
+			selectedId: string | null;
+		} | null;
+		/** The leg highlighted from the comparison list (or by hovering it here). */
+		hoverLeg?: HoverLeg | null;
+		onhoverleg?: (h: HoverLeg | null) => void;
 	} = $props();
 	/** Points of the stroke being painted right now. */
 	let stroke = $state<LatLon[] | null>(null);
@@ -113,7 +131,7 @@
 	/** Layer toggles only list what is actually on the map right now. */
 	const present = $derived.by(() => {
 		const kinds = new Set<LayerId>();
-		for (const it of [...(itinerary ? [itinerary] : []), ...others])
+		for (const it of [...(itinerary ? [itinerary] : []), ...others, ...(compare?.routes ?? [])])
 			for (const l of it.legs) kinds.add(legKind(l));
 		const ids: LayerId[] = LEG_KINDS.filter((k) => kinds.has(k));
 		if (itinerary?.legs.some((l) => l.transit)) ids.push('stops');
@@ -144,6 +162,8 @@
 			// Clicking a dimmed alternative selects it instead of placing a point.
 			const hit = m.getLayer('alt-hit') ? m.queryRenderedFeatures(e.point, { layers: ['alt-hit'] })[0] : undefined;
 			if (hit && onselect) return onselect(String(hit.properties.id));
+			const cmp = m.getLayer('compare-hit') ? m.queryRenderedFeatures(e.point, { layers: ['compare-hit'] })[0] : undefined;
+			if (cmp && onselect) return onselect(String(cmp.properties.routeId));
 			onpick({
 				label: `${e.lngLat.lat.toFixed(5)}, ${e.lngLat.lng.toFixed(5)}`,
 				lat: e.lngLat.lat,
@@ -242,6 +262,44 @@
 				},
 				layout: { 'line-cap': 'round', 'line-join': 'round' }
 			});
+			// Compare view: one color per route. Routes are offset sideways so shared streets show
+			// every route that uses them; walking is dotted, as for a single route.
+			m.addSource('compare', { type: 'geojson', data: EMPTY });
+			m.addLayer({
+				id: 'compare-casing',
+				type: 'line',
+				source: 'compare',
+				paint: {
+					'line-color': '#ffffff',
+					'line-width': ['case', ['get', 'transit'], 8, 5],
+					'line-offset': ['get', 'offset'],
+					'line-opacity': ['case', ['get', 'transit'], 1, 0.8]
+				},
+				layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'z'] }
+			});
+			m.addLayer({
+				id: 'compare-line',
+				type: 'line',
+				source: 'compare',
+				paint: {
+					'line-color': ['get', 'color'],
+					'line-width': [
+						'+',
+						['case', ['get', 'transit'], 5, 3],
+						['case', ['boolean', ['feature-state', 'hover'], false], 3, 0],
+						['case', ['get', 'selected'], 1, 0]
+					],
+					'line-offset': ['get', 'offset'],
+					'line-dasharray': ['case', ['get', 'transit'], ['literal', [1, 0]], ['literal', [1, 1.2]]]
+				},
+				layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'z'] }
+			});
+			m.addLayer({
+				id: 'compare-hit',
+				type: 'line',
+				source: 'compare',
+				paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 14, 'line-offset': ['get', 'offset'] }
+			});
 			m.addLayer({
 				id: 'stops',
 				type: 'circle',
@@ -281,6 +339,20 @@
 					.addTo(m);
 			});
 			m.on('mouseleave', 'stops', () => hover.remove());
+			m.on('mousemove', 'compare-hit', (e) => {
+				const f = e.features?.[0];
+				if (!f) return;
+				m.getCanvas().style.cursor = 'pointer';
+				pointerAt = [e.lngLat.lng, e.lngLat.lat];
+				legPopup.setLngLat(pointerAt);
+				const h = { routeId: String(f.properties.routeId), leg: Number(f.properties.leg) };
+				if (h.routeId !== hoverLeg?.routeId || h.leg !== hoverLeg?.leg) onhoverleg?.(h);
+			});
+			m.on('mouseleave', 'compare-hit', () => {
+				m.getCanvas().style.cursor = '';
+				pointerAt = null;
+				onhoverleg?.(null);
+			});
 			map = m;
 		});
 		return () => m.remove();
@@ -315,6 +387,7 @@
 		const features = itinerary ? lineFeatures(itinerary) : [];
 		for (const f of features) pts.push(...f.geometry.coordinates);
 		for (const [lat, lon] of drawing ?? []) pts.push([lon, lat]);
+		for (const r of compare?.routes ?? []) for (const l of r.legs) pts.push(...(decode(l) ?? []));
 		(m.getSource('route') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features });
 		(m.getSource('stops') as GeoJSONSource | undefined)?.setData({
 			type: 'FeatureCollection',
@@ -334,6 +407,76 @@
 		if (!map) return;
 		const features = others.flatMap(lineFeatures).map((f, i) => ({ ...f, id: i }));
 		(map.getSource('alts') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features });
+	});
+
+	// Compare view: all compared routes, in their colors. Feature ids encode route and leg so the
+	// hovered leg can be highlighted from the list.
+	const compareFeatures = $derived.by(() => {
+		if (!compare) return [];
+		const { routes, colors, selectedId } = compare;
+		const n = routes.length;
+		return routes.flatMap((it, r) =>
+			it.legs.flatMap((l, i) => {
+				const coords = decode(l);
+				if (!coords) return [];
+				return [
+					{
+						type: 'Feature' as const,
+						id: r * 1000 + i,
+						properties: {
+							routeId: it.id,
+							leg: i,
+							transit: l.transit,
+							kind: legKind(l),
+							color: colors.get(it.id) ?? '#888',
+							selected: it.id === selectedId,
+							offset: (r - (n - 1) / 2) * 5,
+							z: (it.id === selectedId ? 100 : r * 2) + (l.transit ? 1 : 0)
+						},
+						geometry: { type: 'LineString' as const, coordinates: coords }
+					}
+				];
+			})
+		);
+	});
+	$effect(() => {
+		if (!map) return;
+		(map.getSource('compare') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: compareFeatures });
+	});
+
+	// The hovered leg: thicker on the map, with its mode, line and time in a popup.
+	const legPopup = new Popup({ closeButton: false, closeOnClick: false, offset: 10, className: 'leg-popup' });
+	let hoveredFid: number | null = null;
+	/** Where the pointer is while it hovers a compared route on the map. */
+	let pointerAt: [number, number] | null = null;
+	$effect(() => {
+		if (!map) return;
+		const m = map;
+		const it = compare?.routes.find((r) => r.id === hoverLeg?.routeId);
+		const l = it && hoverLeg ? it.legs[hoverLeg.leg] : undefined;
+		const r = it ? compare!.routes.indexOf(it) : -1;
+		const fid = l ? r * 1000 + hoverLeg!.leg : null;
+		if (hoveredFid !== null && hoveredFid !== fid) m.setFeatureState({ source: 'compare', id: hoveredFid }, { hover: false });
+		hoveredFid = fid;
+		if (fid === null || !it || !l) {
+			legPopup.remove();
+			return;
+		}
+		void compareFeatures; // re-apply after the data is replaced
+		m.setFeatureState({ source: 'compare', id: fid }, { hover: true });
+		const d = describeLeg(l);
+		const el = document.createElement('div');
+		el.className = 'text-xs';
+		el.innerHTML = `<div class="flex items-center gap-1.5 font-semibold"><span class="inline-block size-2.5 rounded-full"></span><span></span></div><div class="text-[11px]"></div>`;
+		(el.querySelector('span') as HTMLElement).style.background = compare!.colors.get(it.id) ?? '#888';
+		el.querySelectorAll('span')[1]!.textContent = `${compare!.label(it.id)} · ${d.icon} ${d.label}`;
+		el.querySelector('div > div:last-child')!.textContent =
+			`${minutes(l.durationS)} of ${minutes(it.durationS)} · ${hhmm(l.start)}–${hhmm(l.end)}`;
+		el.setAttribute('data-testid', 'leg-popup');
+		// Hovered in the list, there is no pointer on the map: anchor the popup at the leg's middle.
+		const coords = decode(l);
+		legPopup.setLngLat(pointerAt ?? coords?.[Math.floor(coords.length / 2)] ?? [l.from.lon, l.from.lat]);
+		legPopup.setDOMContent(el).addTo(m);
 	});
 
 	// The painted route (or the stroke in progress).
@@ -399,6 +542,7 @@
 		m.setFilter('stops', byKind);
 		m.setFilter('alt-line', byKind);
 		m.setFilter('alt-hit', byKind);
+		for (const id of ['compare-casing', 'compare-line', 'compare-hit']) m.setFilter(id, byKind);
 		const vis = (on: boolean) => (on ? 'visible' : 'none');
 		m.setLayoutProperty('stops', 'visibility', vis(layersState.visible('stops')));
 		m.setLayoutProperty('safety-fill', 'visibility', vis(layersState.visible('safety')));
