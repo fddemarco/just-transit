@@ -24,6 +24,7 @@
 	} from '@just-transit/core';
 	import { clock, prefsState } from '#lib/client/prefs.svelte.ts';
 	import { safetyState } from '#lib/client/safety.svelte.ts';
+	import { paintSettings } from '#lib/client/paint.svelte.ts';
 	import { localInputValue, toBaIso } from '#lib/client/format.ts';
 	import PlaceInput, { type PlaceValue } from '#lib/components/PlaceInput.svelte';
 	import MapView from '#lib/components/MapView.svelte';
@@ -261,17 +262,48 @@
 	function startPainting() {
 		painting = !painting;
 	}
-	function painted(stroke: LatLon[]) {
-		painting = false;
-		// Same precision as the ?paint= URL, so a reload gives exactly the same trip.
-		const pts = stroke.map(([a, b]) => [Math.round(a * 1e5) / 1e5, Math.round(b * 1e5) / 1e5] as LatLon);
+	/**
+	 * After an assisted paint, the other version of the same stroke: the exact hand drawing (Ctrl+Z
+	 * switches to it) or, after that, the assisted one again (Ctrl+Shift+Z / Ctrl+Y).
+	 */
+	let paintSwap = $state<{ other: LatLon[]; showing: 'assisted' | 'exact' } | null>(null);
+	/** Same precision as the ?paint= URL, so a reload gives exactly the same trip. */
+	const round5 = (pts: LatLon[]) => pts.map(([a, b]) => [Math.round(a * 1e5) / 1e5, Math.round(b * 1e5) / 1e5] as LatLon);
+	function useDrawing(pts: LatLon[]) {
 		drawing = pts;
 		const [a, b] = [pts[0]!, pts.at(-1)!];
 		from = { lat: a[0], lon: a[1], label: 'Start of your painted route' };
 		to = { lat: b[0], lon: b[1], label: 'End of your painted route' };
-		stops = [];
 		selectedId = null;
+		yoursId = null;
+	}
+	function painted(stroke: LatLon[], exact: LatLon[]) {
+		painting = false;
+		const pts = round5(stroke);
+		useDrawing(pts);
+		stops = [];
 		view = 'paint';
+		const ex = round5(exact);
+		paintSwap = paintSettings.assisted && JSON.stringify(ex) !== JSON.stringify(pts) ? { other: ex, showing: 'assisted' } : null;
+		if (paintSwap) toast = { text: 'Straightened your drawing (assisted). Ctrl+Z uses exactly what you drew.', undo: () => swapPaint('exact') };
+	}
+	/** Switch the painted route between the assisted line and the exact drawing. */
+	function swapPaint(want: 'assisted' | 'exact') {
+		if (!paintSwap || !drawing || paintSwap.showing === want) return false;
+		const current = drawing;
+		useDrawing(paintSwap.other);
+		paintSwap = { other: current, showing: want };
+		toast = null;
+		return true;
+	}
+	function onKey(e: KeyboardEvent) {
+		if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+		const t = e.target as HTMLElement | null;
+		// Leave undo in text fields alone.
+		if (t?.closest('input, textarea, select, [contenteditable="true"]')) return;
+		const k = e.key.toLowerCase();
+		const want = k === 'z' && !e.shiftKey ? 'exact' : (k === 'z' && e.shiftKey) || k === 'y' ? 'assisted' : null;
+		if (want && swapPaint(want)) e.preventDefault();
 	}
 	// Typing another origin or destination replaces the painted route with a normal trip.
 	$effect(() => {
@@ -282,6 +314,7 @@
 
 	function clearDrawing() {
 		drawing = null;
+		paintSwap = null;
 		painting = false;
 		if (view === 'paint') view = 'list';
 	}
@@ -412,6 +445,16 @@
 				>✎ {painting ? 'Painting… (drag on the map)' : drawing ? 'Repaint route' : 'Paint a route'}</button>
 				<button
 					type="button"
+					onclick={() => paintSettings.toggle()}
+					aria-pressed={paintSettings.assisted}
+					aria-label="Assisted painting"
+					class={['-my-2 rounded px-2 text-xs', paintSettings.assisted ? 'bg-paint/15 text-paint' : 'text-muted hover:bg-surface-2']}
+					title={paintSettings.assisted
+						? 'Assisted painting is on: your stroke is straightened into clean lines and corners, as if you meant to go straight most of the time. Ctrl+Z after painting uses exactly what you drew. Click for free painting.'
+						: 'Free painting: your stroke is used as drawn. Click to straighten it into clean lines and corners (assisted).'}
+				>{paintSettings.assisted ? '📐 Assisted' : '〰 Free'}</button>
+				<button
+					type="button"
 					onclick={addStop}
 					disabled={stops.length >= MAX_VIA_STOPS}
 					class="-my-2 rounded px-2 text-xs text-accent hover:bg-surface-2 disabled:text-muted disabled:opacity-50"
@@ -434,7 +477,10 @@
 				</button>
 			</div>
 			{#if painting}
-				<p class="text-xs text-paint">Drag on the map from where you start to where you're going, along the streets or lines you'd like to take.</p>
+				<p class="text-xs text-paint">
+					Drag on the map from where you start to where you're going, along the streets or lines you'd like to take.
+					{paintSettings.assisted ? 'Assisted: wobbles become straight lines and clean corners (Ctrl+Z afterwards to use your exact drawing).' : 'Free: your line is used as drawn.'}
+				</p>
 			{:else if !from || !to}
 				<p class="text-xs text-muted">Type an address or click the map to choose the {from ? 'destination' : 'origin'}.</p>
 			{:else if stops.some((s) => !s.place)}
@@ -646,6 +692,7 @@
 			onpick={pickOnMap}
 			onselect={(id) => (selectedId = id)}
 			paintMode={painting}
+			paintAssist={paintSettings.assisted}
 			{drawing}
 			onpainted={painted}
 			safety={drawing && safetyState.grid && view !== 'list'
@@ -654,6 +701,8 @@
 		/>
 	</div>
 </main>
+
+<svelte:window onkeydown={onKey} />
 
 {#if toast}
 	<div class="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-lg items-center gap-3 rounded-lg bg-fg px-4 py-3 text-sm text-bg shadow-xl" role="status">

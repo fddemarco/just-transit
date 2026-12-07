@@ -8,6 +8,7 @@ export * from "./plan/rules.ts";
 export * from "./plan/evaluate.ts";
 export * from "./plan/routes.ts";
 export * from "./paint/geometry.ts";
+export * from "./paint/assist.ts";
 export * from "./paint/fare.ts";
 export * from "./paint/enhance.ts";
 export * from "./paint/search.ts";

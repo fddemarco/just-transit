@@ -15,7 +15,7 @@
 	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import polyline from '@mapbox/polyline';
-	import { simplifyStroke, type Itinerary, type LatLon, type Leg, type SafetyGrid } from '@just-transit/core';
+	import { assistStroke, metersPerPixel, simplifyStroke, type Itinerary, type LatLon, type Leg, type SafetyGrid } from '@just-transit/core';
 	import type { PlaceValue } from './PlaceInput.svelte';
 	import { LEG_KINDS, layersState, legKind, type LayerId } from '#lib/client/layers.svelte.ts';
 	import MapLayers from './MapLayers.svelte';
@@ -35,6 +35,7 @@
 		onpick,
 		onselect,
 		paintMode = false,
+		paintAssist = false,
 		drawing = null,
 		onpainted,
 		safety = null
@@ -50,14 +51,22 @@
 		onselect?: (id: string) => void;
 		/** While true, dragging on the map paints a route instead of panning. */
 		paintMode?: boolean;
+		/** Straighten the stroke into clean lines and corners (previewed while drawing). */
+		paintAssist?: boolean;
 		/** The painted route, [lat, lon]. */
 		drawing?: LatLon[] | null;
-		onpainted?: (points: LatLon[]) => void;
+		/** `points` is what to use; `exact` is the hand-drawn stroke (differs only when assisted). */
+		onpainted?: (points: LatLon[], exact: LatLon[]) => void;
 		/** Street-crime hotspots to shade (the city's top 10% cells), for day or night. */
 		safety?: { grid: SafetyGrid; night: boolean } | null;
 	} = $props();
 	/** Points of the stroke being painted right now. */
 	let stroke = $state<LatLon[] | null>(null);
+	/** Assisted mode: wobble under ~12 screen pixels is noise, whatever the zoom. */
+	function assisted(pts: LatLon[]): LatLon[] {
+		if (!map) return assistStroke(pts);
+		return assistStroke(pts, { toleranceM: 12 * metersPerPixel(map.getZoom(), map.getCenter().lat) });
+	}
 	const PAINT = '#7c3aed';
 
 	const STYLE = 'https://tiles.openfreemap.org/styles/positron';
@@ -168,9 +177,10 @@
 		});
 		const finish = () => {
 			if (!stroke) return;
-			const pts = simplifyStroke(stroke);
+			const exact = simplifyStroke(stroke);
+			const pts = paintAssist ? assisted(stroke) : exact;
 			stroke = null;
-			if (pts.length >= 2) onpainted?.(pts);
+			if (pts.length >= 2) onpainted?.(pts, exact);
 		};
 		canvas.addEventListener('pointerup', finish);
 		canvas.addEventListener('pointercancel', () => (stroke = null));
@@ -199,6 +209,15 @@
 				type: 'line',
 				source: 'drawing',
 				paint: { 'line-color': PAINT, 'line-opacity': 0.9, 'line-width': 2, 'line-dasharray': [2, 2] },
+				layout: { 'line-cap': 'round', 'line-join': 'round' }
+			});
+			// Assisted painting: the hand-drawn stroke stays faintly visible under the corrected line.
+			m.addSource('stroke-raw', { type: 'geojson', data: EMPTY });
+			m.addLayer({
+				id: 'stroke-raw',
+				type: 'line',
+				source: 'stroke-raw',
+				paint: { 'line-color': PAINT, 'line-opacity': 0.45, 'line-width': 2 },
 				layout: { 'line-cap': 'round', 'line-join': 'round' }
 			});
 			m.addSource('alts', { type: 'geojson', data: EMPTY });
@@ -339,16 +358,19 @@
 	// The painted route (or the stroke in progress).
 	$effect(() => {
 		if (!map) return;
-		const pts = stroke ?? drawing;
-		(map.getSource('drawing') as GeoJSONSource | undefined)?.setData(
+		const line = (pts: LatLon[] | null) =>
 			pts && pts.length >= 2
-				? {
+				? ({
 						type: 'Feature',
 						properties: {},
 						geometry: { type: 'LineString', coordinates: pts.map(([lat, lon]) => [lon, lat]) }
-					}
-				: EMPTY
-		);
+					} as const)
+				: EMPTY;
+		// While painting in assisted mode, preview the corrected line over the faint hand stroke.
+		const preview = stroke && paintAssist;
+		const pts = stroke ? (preview ? assisted(stroke) : stroke) : drawing;
+		(map.getSource('drawing') as GeoJSONSource | undefined)?.setData(line(pts));
+		(map.getSource('stroke-raw') as GeoJSONSource | undefined)?.setData(line(preview ? stroke : null));
 	});
 
 	// Street-crime hotspots: one square per grid cell at or above the hotspot level.
@@ -402,7 +424,7 @@
 		const vis = (on: boolean) => (on ? 'visible' : 'none');
 		m.setLayoutProperty('stops', 'visibility', vis(layersState.visible('stops')));
 		m.setLayoutProperty('safety-fill', 'visibility', vis(layersState.visible('safety')));
-		for (const id of ['drawing-line', 'drawing-center'])
+		for (const id of ['drawing-line', 'drawing-center', 'stroke-raw'])
 			m.setLayoutProperty(id, 'visibility', vis(layersState.visible('drawing')));
 		for (const id of ['alt-line', 'alt-hit'])
 			m.setLayoutProperty(id, 'visibility', vis(layersState.visible('alternatives')));
@@ -412,7 +434,7 @@
 <div bind:this={el} class="h-full w-full" aria-label="Map" data-paint-mode={paintMode || undefined}></div>
 {#if paintMode}
 	<div class="pointer-events-none absolute inset-x-0 top-2 z-10 mx-auto w-fit rounded-full bg-paint px-3 py-1 text-xs font-medium text-paint-fg shadow" role="status">
-		✎ Drag on the map to paint your route, from start to end
+		✎ Drag on the map to paint your route, from start to end{paintAssist ? ' · assisted: wobbles become straight lines' : ''}
 	</div>
 {/if}
 {#if present.length}

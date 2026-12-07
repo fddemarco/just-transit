@@ -61,3 +61,51 @@ test('paint a route: it is matched, costed and enhanced; it survives a reload', 
 	await expect(page.getByRole('tab', { name: '✎ Your route' })).toHaveCount(0);
 	await expect(page).not.toHaveURL(/paint=/);
 });
+
+/** Drag a shaky, mostly straight line: east with a hand tremor. */
+async function shakyStroke(page: Page) {
+	const box = (await page.locator('.maplibregl-canvas').boundingBox())!;
+	const x0 = box.x + box.width * 0.3;
+	const y0 = box.y + box.height * 0.5;
+	await page.mouse.move(x0, y0);
+	await page.mouse.down();
+	for (let k = 1; k <= 40; k++) {
+		await page.mouse.move(x0 + k * 8, y0 + 6 * Math.sin(k * 1.7));
+	}
+	await page.mouse.up();
+}
+
+const paintPoints = (url: string) => new URL(url).searchParams.get('paint')!;
+
+test('assisted painting is the default, straightens the stroke, and Ctrl+Z restores the exact drawing', async ({ page }) => {
+	const toggle = page.getByRole('button', { name: 'Assisted painting' });
+	await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+	await page.getByRole('button', { name: /Paint a route/ }).click();
+	await expect(page.getByRole('status').filter({ hasText: 'assisted' })).toBeVisible();
+	await shakyStroke(page);
+	await expect(page.getByRole('region', { name: 'Your painted route' })).toBeVisible();
+	await expect(page.getByText(/Straightened your drawing/)).toBeVisible();
+	const assisted = paintPoints(page.url());
+
+	// Ctrl+Z: the exact hand drawing (more points) replaces the straight line.
+	await page.keyboard.press('Control+z');
+	await expect.poll(() => paintPoints(page.url())).not.toBe(assisted);
+	const exact = paintPoints(page.url());
+	expect(exact.length).toBeGreaterThan(assisted.length);
+	// Ctrl+Shift+Z brings the assisted line back.
+	await page.keyboard.press('Control+Shift+z');
+	await expect.poll(() => paintPoints(page.url())).toBe(assisted);
+
+	// Free mode keeps the stroke as drawn, and the choice is remembered.
+	await toggle.click();
+	await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+	await page.reload();
+	await expect(page.getByRole('button', { name: 'Assisted painting' })).toHaveAttribute('aria-pressed', 'false');
+	await page.getByRole('button', { name: 'Clear painted route' }).click();
+	await page.getByRole('button', { name: /Paint a route/ }).click();
+	await shakyStroke(page);
+	await expect(page.getByRole('region', { name: 'Your painted route' })).toBeVisible();
+	await expect(page.getByText(/Straightened your drawing/)).toHaveCount(0);
+	expect(paintPoints(page.url()).length).toBeGreaterThan(assisted.length);
+});
