@@ -8,9 +8,10 @@ mock_provider "google" {
 }
 
 variables {
-  project_id      = "just-transit-test"
-  billing_account = "000000-000000-000000"
-  web_image       = "us-east1-docker.pkg.dev/just-transit-test/just-transit/web:abc123"
+  project_id         = "just-transit-test"
+  billing_account    = "000000-000000-000000"
+  web_image          = "us-east1-docker.pkg.dev/just-transit-test/just-transit/web:abc123"
+  web_allowed_emails = "me@example.com, friend@example.com"
 }
 
 run "vm_is_private_and_free_tier" {
@@ -47,6 +48,21 @@ run "vm_is_private_and_free_tier" {
   }
 
   assert {
+    condition     = google_cloud_run_v2_service.web.iap_enabled && google_cloud_run_v2_service.web.invoker_iam_disabled != true
+    error_message = "The web app must sit behind IAP, never open to everyone."
+  }
+
+  assert {
+    condition     = nonsensitive(google_iap_web_cloud_run_service_iam_binding.web_users.members) == toset(["user:me@example.com", "user:friend@example.com"])
+    error_message = "Exactly the allowed emails may open the app."
+  }
+
+  assert {
+    condition     = google_cloud_run_v2_service_iam_member.iap_invoker.member == "serviceAccount:service-123456789012@gcp-sa-iap.iam.gserviceaccount.com"
+    error_message = "Only the IAP service agent may invoke the web app."
+  }
+
+  assert {
     condition     = google_artifact_registry_repository.web.docker_config[0].immutable_tags
     error_message = "Image tags must be immutable."
   }
@@ -61,4 +77,14 @@ run "rejects_e2_micro_outside_free_regions" {
   }
 
   expect_failures = [var.machine_type]
+}
+
+run "requires_an_allowed_email" {
+  command = plan
+
+  variables {
+    web_allowed_emails = " , "
+  }
+
+  expect_failures = [var.web_allowed_emails]
 }
