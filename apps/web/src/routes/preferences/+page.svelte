@@ -10,6 +10,8 @@
 	import { clock, prefsState } from '#lib/client/prefs.svelte.ts';
 	import LinePicker from '#lib/components/LinePicker.svelte';
 	import LinePill from '#lib/components/LinePill.svelte';
+	import InfoTip from '#lib/components/InfoTip.svelte';
+	import { HELP, type HelpKey } from '#lib/client/help.ts';
 
 	/**
 	 * Every setting in the Prefs schema appears here, labeled with where it takes effect, so nothing
@@ -100,9 +102,10 @@
 	</span>
 {/snippet}
 
-{#snippet field(id: string, label: string, where: Where, help?: string)}
+{#snippet field(id: string, label: string, where: Where, help?: string, tip?: HelpKey)}
 	<div class="flex items-center gap-2" {id}>
 		<span class="text-sm font-medium">{label}</span>
+		{#if tip}<InfoTip text={HELP[tip]} label={label.replace(/:.*$/, '')} />{/if}
 		{@render tag(where)}
 	</div>
 	{#if help}<p class="text-xs text-muted">{help}</p>{/if}
@@ -110,7 +113,7 @@
 
 {#snippet hardLimit(id: string, label: string, value: number | null, unit: string, def: number, step: number, onset: (v: number | null) => void)}
 	<div class="space-y-1 scroll-mt-4">
-		{@render field(id, label, 'filter', 'When enabled, routes that exceed it are hidden, with the reason and a button to relax the limit.')}
+		{@render field(id, label, 'filter', 'When enabled, routes that exceed it are hidden, with the reason and a button to relax the limit.', id as HelpKey)}
 		<div class="flex items-center gap-2 text-sm">
 			<label class="flex items-center gap-1.5">
 				<input type="checkbox" checked={value !== null} onchange={(e) => onset(e.currentTarget.checked ? def : null)} />
@@ -143,7 +146,7 @@
 	</div>
 
 	<section class="space-y-2 rounded-lg border border-line bg-surface p-4">
-		<h2 class="font-medium">Profile</h2>
+		<h2 class="flex items-center gap-2 font-medium">Profile <InfoTip text={HELP.profile} label="Profile" /></h2>
 		<div class="flex flex-wrap items-center gap-2 text-sm">
 			<select
 				value={prefsState.store.activeId}
@@ -161,7 +164,7 @@
 	<section class="space-y-3 rounded-lg border border-line bg-surface p-4">
 		<h2 class="font-medium">Transport modes</h2>
 		<div class="space-y-1">
-			{@render field('modes', 'Modes I use', 'router')}
+			{@render field('modes', 'Modes I use', 'router', undefined, 'modes')}
 			<div class="flex flex-wrap gap-3 text-sm">
 				{#each TRANSIT_MODES as m (m)}
 					<label class="flex items-center gap-1.5">
@@ -172,7 +175,7 @@
 			</div>
 		</div>
 		<div id="unavailable" class="space-y-1 scroll-mt-4">
-			{@render field('unavailable-label', 'Unavailable', 'router', 'Managed from the indicator in the top bar (visible on every screen).')}
+			{@render field('unavailable-label', 'Unavailable', 'router', 'Managed from the indicator in the top bar (visible on every screen).', 'unavailable')}
 			<p class="text-sm">
 				{#if activeUnavailable.length === 0}
 					<span class="text-muted">None.</span>
@@ -192,7 +195,7 @@
 		<h2 class="font-medium">Lines</h2>
 		{#each LISTS as list (list.key)}
 			<div class="space-y-1 scroll-mt-4" id={`lines.${list.key}`}>
-				{@render field(`lines.${list.key}-label`, list.title, list.where, list.help)}
+				{@render field(`lines.${list.key}-label`, list.title, list.where, list.help, `lines.${list.key}`)}
 				<div class="flex flex-wrap gap-1.5">
 					{#each prefs.lines[list.key] as l (l.id)}
 						<span class="flex items-center gap-1">
@@ -211,11 +214,11 @@
 		{/each}
 		<div class="grid gap-3 sm:grid-cols-2">
 			<label class="space-y-1 text-sm" id="ranking.preferredLineBonusSeconds">
-				{@render field('ranking.preferredLineBonusSeconds-label', 'Preferred line advantage', 'ranking')}
+				{@render field('ranking.preferredLineBonusSeconds-label', 'Preferred line advantage', 'ranking', undefined, 'ranking.preferredLineBonusSeconds')}
 				<input type="number" min="0" max="30" value={Math.round(prefs.ranking.preferredLineBonusSeconds / 60)} onchange={(e) => set((p) => void (p.ranking.preferredLineBonusSeconds = Math.min(30, Math.max(0, num(e))) * 60))} class="w-20 rounded border border-line bg-surface px-2 py-1" /> min
 			</label>
 			<label class="space-y-1 text-sm" id="ranking.avoidedLinePenaltySeconds">
-				{@render field('ranking.avoidedLinePenaltySeconds-label', 'Avoided line penalty', 'ranking')}
+				{@render field('ranking.avoidedLinePenaltySeconds-label', 'Avoided line penalty', 'ranking', undefined, 'ranking.avoidedLinePenaltySeconds')}
 				<input type="number" min="0" max="60" value={Math.round(prefs.ranking.avoidedLinePenaltySeconds / 60)} onchange={(e) => set((p) => void (p.ranking.avoidedLinePenaltySeconds = Math.min(60, Math.max(0, num(e))) * 60))} class="w-20 rounded border border-line bg-surface px-2 py-1" /> min
 			</label>
 		</div>
@@ -224,17 +227,17 @@
 	<section class="space-y-4 rounded-lg border border-line bg-surface p-4">
 		<h2 class="font-medium">Walking and transfers</h2>
 		<label class="block space-y-1 text-sm scroll-mt-4" id="walk.speedKmh">
-			{@render field('walk.speedKmh-label', `Walking speed: ${prefs.walk.speedKmh} km/h`, 'router')}
+			{@render field('walk.speedKmh-label', `Walking speed: ${prefs.walk.speedKmh} km/h`, 'router', undefined, 'walk.speedKmh')}
 			<input type="range" min="2.5" max="6.5" step="0.1" value={prefs.walk.speedKmh} oninput={(e) => set((p) => void (p.walk.speedKmh = num(e)))} class="w-full" />
 		</label>
 		<label class="block space-y-1 text-sm scroll-mt-4" id="walk.reluctance">
-			{@render field('walk.reluctance-label', `Walking reluctance: ×${prefs.walk.reluctance}`, 'router', '1 = walking is as good as riding; higher = prefer riding even if it takes longer.')}
+			{@render field('walk.reluctance-label', `Walking reluctance: ×${prefs.walk.reluctance}`, 'router', '1 = walking is as good as riding; higher = prefer riding even if it takes longer.', 'walk.reluctance')}
 			<input type="range" min="1" max="6" step="0.5" value={prefs.walk.reluctance} oninput={(e) => set((p) => void (p.walk.reluctance = num(e)))} class="w-full" />
 		</label>
 		{@render hardLimit('walk.maxTotalMeters', 'Maximum walking per trip', prefs.walk.maxTotalMeters, 'm', 800, 100, (v) => set((p) => void (p.walk.maxTotalMeters = v)))}
 		{@render hardLimit('walk.maxPerTransferMeters', 'Maximum walking per transfer', prefs.walk.maxPerTransferMeters, 'm between two rides', 400, 50, (v) => set((p) => void (p.walk.maxPerTransferMeters = v)))}
 		<label class="block space-y-1 text-sm scroll-mt-4" id="transfers.costSeconds">
-			{@render field('transfers.costSeconds-label', `Cost per transfer: ${Math.round(prefs.transfers.costSeconds / 60)} min`, 'router', 'How many extra minutes of travel you accept to save one transfer.')}
+			{@render field('transfers.costSeconds-label', `Cost per transfer: ${Math.round(prefs.transfers.costSeconds / 60)} min`, 'router', 'How many extra minutes of travel you accept to save one transfer.', 'transfers.costSeconds')}
 			<input type="range" min="0" max="1800" step="60" value={prefs.transfers.costSeconds} oninput={(e) => set((p) => void (p.transfers.costSeconds = num(e)))} class="w-full" />
 		</label>
 		{@render hardLimit('transfers.max', 'Maximum transfers', prefs.transfers.max, 'transfers', 1, 1, (v) => set((p) => void (p.transfers.max = v)))}
@@ -244,7 +247,7 @@
 	<section class="space-y-4 rounded-lg border border-line bg-surface p-4">
 		<h2 class="font-medium">Bike</h2>
 		<div class="space-y-1 scroll-mt-4" id="bike.kind">
-			{@render field('bike.kind-label', 'Use a bike', 'router', 'Bikes are not allowed on buses: with your own bike, routes ride to a station and park it, or go all the way by bike.')}
+			{@render field('bike.kind-label', 'Use a bike', 'router', 'Bikes are not allowed on buses: with your own bike, routes ride to a station and park it, or go all the way by bike.', 'bike.kind')}
 			<div class="flex flex-wrap gap-3 text-sm">
 				{#each [['none', 'No'], ['own', 'Own bike'], ['ecobici', 'Ecobici']] as [v, l] (v)}
 					<label class="flex items-center gap-1.5">
@@ -256,11 +259,11 @@
 		</div>
 		{#if prefs.bike.kind !== 'none'}
 			<label class="block space-y-1 text-sm scroll-mt-4" id="bike.speedKmh">
-				{@render field('bike.speedKmh-label', `Cycling speed: ${prefs.bike.speedKmh} km/h`, 'router')}
+				{@render field('bike.speedKmh-label', `Cycling speed: ${prefs.bike.speedKmh} km/h`, 'router', undefined, 'bike.speedKmh')}
 				<input type="range" min="8" max="28" step="1" value={prefs.bike.speedKmh} oninput={(e) => set((p) => void (p.bike.speedKmh = num(e)))} class="w-full" />
 			</label>
 			<label class="block space-y-1 text-sm scroll-mt-4" id="bike.reluctance">
-				{@render field('bike.reluctance-label', `Cycling reluctance: ×${prefs.bike.reluctance}`, 'router')}
+				{@render field('bike.reluctance-label', `Cycling reluctance: ×${prefs.bike.reluctance}`, 'router', undefined, 'bike.reluctance')}
 				<input type="range" min="1" max="6" step="0.5" value={prefs.bike.reluctance} oninput={(e) => set((p) => void (p.bike.reluctance = num(e)))} class="w-full" />
 			</label>
 			{@render hardLimit('bike.maxTotalMeters', 'Maximum cycling', prefs.bike.maxTotalMeters, 'm', 5000, 500, (v) => set((p) => void (p.bike.maxTotalMeters = v)))}
@@ -271,10 +274,10 @@
 		<h2 class="font-medium">Accessibility and results</h2>
 		<label class="flex items-center gap-2 text-sm scroll-mt-4" id="accessibility.wheelchair">
 			<input type="checkbox" checked={prefs.accessibility.wheelchair} onchange={(e) => set((p) => void (p.accessibility.wheelchair = e.currentTarget.checked))} />
-			I need wheelchair accessibility {@render tag('router')}
+			I need wheelchair accessibility <InfoTip text={HELP['accessibility.wheelchair']} label="Wheelchair accessibility" /> {@render tag('router')}
 		</label>
 		<label class="block space-y-1 text-sm scroll-mt-4" id="ranking.optimizeFor">
-			{@render field('ranking.optimizeFor-label', 'Default sort order', 'ranking')}
+			{@render field('ranking.optimizeFor-label', 'Default sort order', 'ranking', undefined, 'ranking.optimizeFor')}
 			<select value={prefs.ranking.optimizeFor} onchange={(e) => set((p) => void (p.ranking.optimizeFor = e.currentTarget.value as Prefs['ranking']['optimizeFor']))} class="rounded border border-line bg-surface px-2 py-1">
 				<option value="balanced">Balanced</option>
 				<option value="fastest">Arrive earliest</option>
@@ -283,7 +286,7 @@
 			</select>
 		</label>
 		<label class="block space-y-1 text-sm scroll-mt-4" id="results.perPage">
-			{@render field('results.perPage-label', 'Routes per search', 'router', '“Load more” fetches the same number again, with later departures.')}
+			{@render field('results.perPage-label', 'Routes per search', 'router', '“Load more” fetches the same number again, with later departures.', 'results.perPage')}
 			<input type="number" min="1" max="20" value={prefs.results.perPage} onchange={(e) => set((p) => void (p.results.perPage = Math.min(20, Math.max(1, Math.round(num(e))))))} class="w-20 rounded border border-line bg-surface px-2 py-1" />
 		</label>
 	</section>
