@@ -1,5 +1,6 @@
-# Builds the web app image on pull requests that change how it is built (the Dockerfile, .dockerignore, or this file)
-# and checks that it serves pages. App code changes skip it: the release's dry-run build (infra.yml) catches those.
+# Builds the web app image on pull requests that change how it is built (the Dockerfile, .dockerignore, dependencies
+# or this file) and checks that it serves pages. App code changes skip it: the release's dry-run build (infra.yml)
+# catches those.
 # Read-only: no credentials, nothing pushed or written to the repo.
 name: web-image-check
 
@@ -8,6 +9,11 @@ on:
     paths:
       - apps/web/Dockerfile
       - .dockerignore
+      - package.json
+      - apps/web/package.json
+      - packages/*/package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - .github/workflows/web-image-check.yml
   workflow_dispatch:
 
