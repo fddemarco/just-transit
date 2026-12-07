@@ -58,4 +58,6 @@ python3 -I "$ROLL" "$DATA/trenes-gtfs.zip"
 python3 -I "$OTP_DIR/timetables/pack.py" "$DATA/timetables-gtfs.zip" TRE="$DATA/trenes-gtfs.zip"
 # Crop every feed to the graph area (GRAPH_BBOX, as the streets): the bus timetables are most of the graph's size.
 for f in "$DATA"/*-gtfs.zip; do python3 -I "$(dirname "$0")/clip-gtfs.py" "$f" "$GRAPH_BBOX"; done
+# One trip instead of a copy per day type (lossless; ~1/3 of the bus trips).
+for f in "$DATA"/*-gtfs.zip; do python3 -I "$(dirname "$0")/dedupe-gtfs.py" "$f"; done
 for f in "$DATA"/*-gtfs.zip; do unzip -tq "$f" >/dev/null && echo "ok  $(basename "$f") $(du -h "$f" | cut -f1)"; done

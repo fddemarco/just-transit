@@ -25,11 +25,10 @@ Alternatively build it yourself (`build-street.sh` then `build-transit.sh`; the 
 heap, `OTP_HEAP=8g`, and AMBA needs ~12 GB) and serve that `graph.obj` directly.
 | `apps/web` | SvelteKit UI and `/api/*` endpoints (`adapter-vercel`). Talks to OTP through `OTP_URL`. | Vercel (Hobby is free) |
 
-The graph covers CABA plus ~1.5 km (see `infra/otp/README.md`, "Area"). Measured on it (4 vCPU, Dec 2026): the download
-is 41 MB and unpacks to 259 MB. OTP loads it in ~15 s, needs about 0.8 GB of live heap, and runs with a 1 GB heap
-(~1.25 GB resident) one query at a time; the default `OTP_HEAP` of 1.5 GB (~1.8 GB resident) leaves room for a few
-concurrent searches. A trip without stops inside CABA answers in 0.4–1.7 s. The previous AMBA graph needed a 2 GB heap
-(~2.3 GB resident).
+The graph covers CABA plus ~1.5 km (see `infra/otp/README.md`, "Area"). Measured on it (4 vCPU, Dec 2026): it unpacks
+to 125 MB, OTP loads it in ~10 s, needs about 0.5 GB of live heap, and runs with a 700 MB heap (~0.9 GB resident) one
+query at a time; the default `OTP_HEAP` of 1 GB leaves room for a few concurrent searches. A trip without stops inside
+CABA answers in 0.25–1.5 s. The previous AMBA graph needed a 2 GB heap (~2.3 GB resident).
 
 ## 1. Run everything locally
 
@@ -56,8 +55,9 @@ there is no Ecobici.
 ### OTP on an Oracle Cloud Always Free VM
 
 Oracle's Always Free Ampere A1 allowance is 2 OCPU and 12 GB of RAM in total. The OTP image is multi-arch (amd64 and
-arm64), so it runs on Ampere. Free tiers with 1 GB or less (Render, Google e2-micro) are still too tight even for the
-CABA graph. Any VM with 2 GB or more works the same way.
+arm64), so it runs on Ampere. A 1 GB VM (e.g. Google e2-micro) can run it with
+`OTP_HEAP=700m` and some swap, but it is tight once the OS and Docker take their share. Any VM with 2 GB or more works
+comfortably.
 
 1. Create a `VM.Standard.A1.Flex` instance (2 OCPU, 12 GB, Ubuntu). Open port 8080 (or 443, see step 4) in the
    subnet's security list **and** in the VM firewall (`sudo iptables -I INPUT -p tcp --dport 8080 -j ACCEPT`).
@@ -65,7 +65,7 @@ CABA graph. Any VM with 2 GB or more works the same way.
    ```sh
    git clone https://github.com/fddemarco/just-transit && cd just-transit
    infra/otp/scripts/download-graph.sh
-   docker compose up -d otp              # OTP_HEAP defaults to 1536m; set e.g. OTP_HEAP=3g for an AMBA graph
+   docker compose up -d otp              # OTP_HEAP defaults to 1g; set e.g. OTP_HEAP=3g for an AMBA graph
    ```
 3. After a new graph is published (see "How the graph gets rebuilt"), refresh it on the VM:
    ```sh
