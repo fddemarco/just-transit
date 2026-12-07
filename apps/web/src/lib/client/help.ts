@@ -66,5 +66,6 @@ export const LAYER_HELP: Record<LayerId, string> = {
 	stops: 'Where you get on and off, and your intermediate stops.',
 	alternatives: 'Other options drawn faintly behind the selected one, so you can see where they differ. Click one to select it.',
 	drawing: 'The route you painted on the map.',
-	safety: 'Areas with more reported street crime, from public city data. Shown with painted routes and in Compare, to weigh how safe each option is.'
+	safety:
+		"Shades the blocks with the most reported street crime (the city's top 10%), by day or by night depending on the trip's departure. Off by default: turn it on for any trip (painting a route turns it on). Source: the City's Mapa del Delito."
 };
