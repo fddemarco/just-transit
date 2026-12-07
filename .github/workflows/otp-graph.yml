@@ -90,9 +90,11 @@ jobs:
           restore-keys: otp-downloads-
 
       - name: Test timetable tooling
-        run: python3 -m unittest discover -s infra/otp/timetables
+        run: |
+          python3 -m unittest discover -s infra/otp/timetables
+          python3 -m unittest discover -s infra/otp/scripts -p 'test_*.py'
 
-      # Street stage is cheap (~1 min, ~2 GB for the AMBA bbox), so it is rebuilt every run instead of cached.
+      # Street stage is cheap (~15 s, ~1.5 GB for the CABA area), so it is rebuilt every run instead of cached.
       - name: Build street graph
         run: infra/otp/scripts/build-street.sh
 
@@ -157,5 +159,5 @@ jobs:
           tag="otp-graph-$version"
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --prerelease \
             --title "OTP graph ($version)" \
-            --notes "Prebuilt OpenTripPlanner graph for AMBA, rebuilt weekly. The asset is replaced in place; check its timestamp."
+            --notes "Prebuilt OpenTripPlanner graph for CABA (plus ~1.5 km), rebuilt when older than 180 days. The asset is replaced in place; check its timestamp."
           infra/otp/scripts/publish-asset.sh "$tag" out/graph.obj.zst

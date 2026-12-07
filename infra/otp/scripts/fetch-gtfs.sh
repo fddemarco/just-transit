@@ -56,4 +56,6 @@ unzip -tq "$DATA/trenes-gtfs.zip" >/dev/null && mkdir -p "$DATA/mirror" && cp "$
 python3 -I "$ROLL" "$DATA/trenes-gtfs.zip"
 # Lines parsed from current operator PDFs (committed GTFS, see timetables/). Also removes the 2020 TRE routes they replace.
 python3 -I "$OTP_DIR/timetables/pack.py" "$DATA/timetables-gtfs.zip" TRE="$DATA/trenes-gtfs.zip"
+# Crop every feed to the graph area (GRAPH_BBOX, as the streets): the bus timetables are most of the graph's size.
+for f in "$DATA"/*-gtfs.zip; do python3 -I "$(dirname "$0")/clip-gtfs.py" "$f" "$GRAPH_BBOX"; done
 for f in "$DATA"/*-gtfs.zip; do unzip -tq "$f" >/dev/null && echo "ok  $(basename "$f") $(du -h "$f" | cut -f1)"; done

@@ -5,11 +5,27 @@ version that wrote them. When upgrading, also replace `packages/core/test/otp-<v
 
 | Step | Script | Notes |
 |---|---|---|
-| OSM: Geofabrik Argentina → AMBA bbox clip | `scripts/fetch-osm.sh` | osmium runs in a throwaway Debian container |
-| Street graph: OSM → `streetGraph.obj` | `scripts/build-street.sh` | ~1 min, ~2 GB RAM, ~80 MB |
-| Transit graph: + GTFS → `graph.obj` | `scripts/build-transit.sh` | API Transporte credentials optional (see below) |
+| OSM: Geofabrik Argentina → AMBA clip → graph area (`GRAPH_BBOX`) | `scripts/fetch-osm.sh` | osmium runs in a throwaway Debian container |
+| Street graph: OSM → `streetGraph.obj` | `scripts/build-street.sh` | CABA: ~15 s, ~1.5 GB RAM, ~21 MB |
+| Transit graph: + GTFS (cropped to `GRAPH_BBOX`) → `graph.obj` | `scripts/build-transit.sh` | API Transporte credentials optional (see below) |
 | Fetch the CI-built `graph.obj` | `scripts/download-graph.sh` | on the serving host |
 | Serve `graph.obj` | `scripts/serve.sh` (`--load --serve`) | `:8080/otp/gtfs/v1`; only this step mounts `router-config.json` |
+
+## Area: CABA by default
+The graph covers CABA plus ~1.5 km (`GRAPH_BBOX` in `scripts/_common.sh`, `-58.55,-34.72,-58.32,-34.51`), so it fits a
+small host. Both the streets and the timetables are cropped: the bus feed is most of the graph, so cropping only OSM
+barely helps. `scripts/clip-gtfs.py` keeps each trip's longest run of stops inside the box. Trips that start or end
+outside it get OTP's `OUTSIDE_BOUNDS` (the app says the trip is outside the covered area), and trips just past the edge
+can be slower than on an AMBA graph, because the lines beyond the box are gone. Measured 2026-12 (OTP 2.10, open-data
+feeds, one query at a time):
+
+| Graph | graph.obj / .zst | Live heap | Smallest working `-Xmx` | Resident | Trips inside CABA (median / max) |
+|---|---|---|---|---|---|
+| AMBA (`GRAPH_BBOX=-59.3,-35.2,-57.8,-34.1`) | 540 / 110 MB | 1.44 GB | 2 GB | 2.3 GB | 1.1 s / 2.9 s |
+| CABA (default) | 259 / 41 MB | 0.78 GB | 1 GB | 1.25 GB | 0.76 s / 1.7 s |
+
+A one-week timetable window instead of 200 days saved only ~0.16 GB more on CABA (0.62 GB live) and would make the
+app map every date onto the build week, so it was not adopted.
 
 Local setup: `cp .env.example .env` and, if you have them, fill in the API Transporte credentials. Requires Docker.
 
@@ -78,7 +94,7 @@ Downloads go through `download()` in `scripts/_common.sh`: a HEAD request checks
 Last-Modified; an unchanged file is reused from `data/cache` (kept between runs by `actions/cache`); otherwise aria2c
 fetches it in 8 parallel chunks (curl in one stream if the server has no ranges), resuming after a cut-off and falling
 back to this repo's `data-mirror` release (the inputs as last downloaded, refreshed by every release build) and then Mobility
-Database's copies if the City CDN keeps failing. OSM falls back to openstreetmap.fr, then to the mirrored AMBA clip. The City CDN supports byte ranges: the 200 MB bus feed takes ~80 s.
+Database's copies if the City CDN keeps failing. OSM falls back to openstreetmap.fr, then to the mirrored AMBA clip (cropped to `GRAPH_BBOX` like a fresh one). The City CDN supports byte ranges: the 200 MB bus feed takes ~80 s.
 
 Repo setup (all optional): secrets `APITRANSPORTE_CLIENT_ID` and `APITRANSPORTE_CLIENT_SECRET` (without them the build uses the open-data fallback), and the variables `TRENES_GTFS_URL`, `COLECTIVOS_GTFS_URL`, `SUBTES_GTFS_URL` (override the open-data feeds).
 
@@ -99,6 +115,6 @@ Repo setup (all optional): secrets `APITRANSPORTE_CLIENT_ID` and `APITRANSPORTE_
       serving.
 - [ ] Mitre Retiro–J. L. Suárez / Bmé. Mitre PDF (page blocked for scripts; download it by hand).
 - [ ] Holidays: Sunday service stands in, and per-trip footnotes / "días no laborables" pages are ignored.
-- [ ] Measure the transit build and serving RAM with real GTFS, then choose the serving host. Trains only: ~1 GB serving.
+- [x] Measure the transit build and serving RAM with real GTFS. AMBA: 2.3 GB resident; cropped to CABA: 1.25 GB (see "Area").
 - [ ] Check that `itineraryFilterDebugProfile: LIMIT_TO_SEARCH_WINDOW` works with `after` paging, and that multiple
       access modes (`[WALK, BICYCLE_PARKING]`) return both kinds of itineraries.

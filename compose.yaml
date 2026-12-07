@@ -8,8 +8,9 @@ services:
     command: ["--load", "--serve"]
     ports: ["8080:8080"]
     environment:
-      # ~3.3 GB resident with a 3 GB heap on the full AMBA graph. Keep ~1 GB above the heap for the JVM.
-      JAVA_TOOL_OPTIONS: -Xmx${OTP_HEAP:-4g}
+      # CABA graph: ~0.8 GB live, runs in a 1 GB heap (~1.25 GB resident) one query at a time. 1.5 GB leaves room for a
+      # few concurrent searches (~1.8 GB resident). An AMBA graph (GRAPH_BBOX) needs ~2.5g.
+      JAVA_TOOL_OPTIONS: -Xmx${OTP_HEAP:-1536m}
       APITRANSPORTE_CLIENT_ID: ${APITRANSPORTE_CLIENT_ID:-}
       APITRANSPORTE_CLIENT_SECRET: ${APITRANSPORTE_CLIENT_SECRET:-}
     volumes:

@@ -1,0 +1,640 @@
+Picked up JAVA_TOOL_OPTIONS: 
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+03:52:17.286 INFO [main]  (OtpStartupInfo.java:41) OTP STARTING UP - Run Server - Version: 2.10.0, ser.ver.id: 277, commit: 521cd5d8acaae628878f43bf5946f4942c118548, branch: master - Java 25.0.5.1
+03:52:17.293 INFO [main]  (ApplicationShutdownSupport.java:27) Adding shutdown hook 'server-shutdown-info'.
+03:52:17.316 INFO [main]  (OtpStartupInfo.java:55) 
+  ___                 _____     _       ____  _                             
+ / _ \ _ __   ___ _ _|_   _| __(_)_ __ |  _ \| | __ _ _ __  _ __   ___ _ __ 
+| | | | '_ \ / _ \ '_ \| || '__| | '_ \| |_) | |/ _` | '_ \| '_ \ / _ \ '__|
+| |_| | |_) |  __/ | | | || |  | | |_) |  __/| | (_| | | | | | | |  __/ |   
+ \___/| .__/ \___|_| |_|_||_|  |_| .__/|_|   |_|\__,_|_| |_|_| |_|\___|_| 
+      |_|                        |_| 
+Version:     2.10.0
+Ser.ver.id:  277
+Commit:      521cd5d8acaae628878f43bf5946f4942c118548
+Branch:      master
+Build:       2026-09-09T11:15:00+02:00
+
+03:52:17.316 INFO [main]  (OTPMain.java:111) Searching for configuration and input files in /home/user/just-transit/infra/otp/data
+03:52:17.988 INFO [main]  (ConfigFileLoader.java:104) File '/home/user/just-transit/infra/otp/data/otp-config.json' is not present. Using default configuration.
+03:52:18.052 INFO [main]  (ConfigFileLoader.java:100) Load JSON configuration file '/home/user/just-transit/infra/otp/data/build-config.json'
+03:52:18.053 INFO [main]  (ConfigFileLoader.java:101) Summarizing 'build-config.json': 
+03:52:18.260 INFO [main]  (ConfigFileLoader.java:104) File '/home/user/just-transit/infra/otp/data/router-config.json' is not present. Using default configuration.
+03:52:18.408 INFO [main]  (ConfigFileLoader.java:104) File '/home/user/just-transit/infra/otp/data/debug-ui-config.json' is not present. Using default configuration.
+03:52:18.412 INFO [main]  (OTPFeature.java:202) Features turned on: 
+	APIServerInfo
+	APIUpdaterStatus
+	ConsiderPatternsForDirectTransfers
+	CostlyAssertions
+	DebugUi
+	FloatingBike
+	GtfsGraphQlApi
+	OptimizeTransfers
+	TransferConstraints
+	TransmodelGraphQlApi
+	WaitForGraphUpdateInPollingUpdaters
+03:52:18.413 INFO [main]  (OTPFeature.java:203) Features turned off: 
+	AlertMetrics
+	ExtraTransferLegOnSameStop
+	IncludeStopsUsedRealTimeInTransfers
+	MinimumTransferTimeIsDefinitive
+	OnDemandRaptorTransfer
+	ParallelRouting
+	ActuatorAPI
+	HttpResponseTimeMetrics
+	AsyncGraphQLFetchers
+	CarPooling
+	Emission
+	EmpiricalDelay
+	DataOverlay
+	DebugRasterTiles
+	FaresV2
+	FlexRouting
+	GoogleCloudStorage
+	MultiCriteriaGroupMaxFilter
+	OjpApi
+	RealtimeResolver
+	ReportApi
+	SandboxAPIGeocoder
+	SandboxAPIMapboxVectorTilesApi
+	SandboxAPIParkAndRideApi
+	Sorlandsbanen
+	TransferAnalyzer
+	TriasApi
+03:52:18.414 WARN [main]  (OTPFeature.java:206) FEATURES THAT SHOULD BE TURNED OFF IN PRODUCTION: 
+	CostlyAssertions
+03:52:18.434 INFO [main]  (GraphBuilderDataSources.java:316) Data source location(s): HTTPS, /home/user/just-transit/infra/otp/data
+03:52:18.434 INFO [main]  (GraphBuilderDataSources.java:319) Existing files expected to be read or written:
+03:52:18.436 INFO [main]  (GraphBuilderDataSources.java:322) - ⚙️ build-config.json  /home/user/just-transit/infra/otp/data  2026-12-07 03:49:33
+03:52:18.438 INFO [main]  (GraphBuilderDataSources.java:322) - 🌐 streetGraph.obj  /home/user/just-transit/infra/otp/data  2026-12-07 03:49:56  21.0 MB
+03:52:18.439 INFO [main]  (GraphBuilderDataSources.java:322) - 🌐 graph.obj  /home/user/just-transit/infra/otp/data  2026-12-07 03:52:11  258.6 MB
+03:52:18.439 INFO [main]  (GraphBuilderDataSources.java:327) Files excluded due to command line switches or unknown type:
+03:52:18.439 INFO [main]  (GraphBuilderDataSources.java:330) - 🌍 amba.osm.pbf  /home/user/just-transit/infra/otp/data  2026-12-07 03:46:35  48.1 MB
+03:52:18.440 INFO [main]  (GraphBuilderDataSources.java:330) - 🌍 area.osm.pbf  /home/user/just-transit/infra/otp/data  2026-12-07 03:49:33  15.2 MB
+03:52:18.440 INFO [main]  (GraphBuilderDataSources.java:330) - 🚌 colectivos-gtfs.zip  /home/user/just-transit/infra/otp/data  2026-12-07 03:49:22  106.3 MB
+03:52:18.440 INFO [main]  (GraphBuilderDataSources.java:330) - 🚌 timetables-gtfs.zip  /home/user/just-transit/infra/otp/data  2026-12-07 03:49:23  167 kB
+03:52:18.440 INFO [main]  (GraphBuilderDataSources.java:330) - 🚌 subtes-gtfs.zip  /home/user/just-transit/infra/otp/data  2026-12-07 03:49:23  47 kB
+03:52:18.440 INFO [main]  (GraphBuilderDataSources.java:330) - 🚌 trenes-gtfs.zip  /home/user/just-transit/infra/otp/data  2026-12-07 03:49:23  79 kB
+03:52:18.441 INFO [main]  (GraphBuilderDataSources.java:330) - ❓ serve-script-1536m.log  /home/user/just-transit/infra/otp/data  2026-12-07 03:52:18  4 kB
+03:52:18.441 INFO [main]  (GraphBuilderDataSources.java:330) - ❓ .gitkeep  /home/user/just-transit/infra/otp/data  2026-12-07 02:50:15
+03:52:18.508 INFO [main]  (SerializedGraphObject.java:199) Reading graph from '/home/user/just-transit/infra/otp/data/graph.obj'
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.esotericsoftware.kryo.unsafe.UnsafeUtil (file:/home/user/otp/otp-shaded-2.10.0.jar)
+WARNING: Please consider reporting this to the maintainers of class com.esotericsoftware.kryo.unsafe.UnsafeUtil
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+03:52:23.088 INFO [main]  (SiteRepository.java:290) Index site repository...
+03:52:23.109 INFO [main]  (SiteRepository.java:292) Index site repository complete.
+03:52:23.110 INFO [main]  (TransitRepository.java:141) Index timetable repository...
+03:52:23.130 INFO [main]  (TransitRepositoryIndex.java:59) Timetable repository index init...
+03:52:26.001 INFO [main]  (TransitRepositoryIndex.java:111) Timetable repository index init complete.
+03:52:26.001 INFO [main]  (TransitRepository.java:144) Index timetable repository complete.
+03:52:26.034 INFO [main]  (SerializedGraphObject.java:302) Graph loaded.   |V|=160,635 |E|=406,512
+03:52:26.035 INFO [main]  (SerializedGraphObject.java:303) Transit loaded. |Stops|=14,365 |Patterns|=1,514 |ConstrainedTransfers|=112
+03:52:26.093 INFO [main]  (ConstructApplication.java:114) Creating transit layer for Raptor routing.
+03:52:26.098 INFO [main]  (RaptorTransitDataMapper.java:75) Mapping raptorTransitData from TransitRepository...
+03:52:30.282 INFO [main]  (RaptorTransitDataMapper.java:94) Mapping complete.
+03:52:30.293 INFO [main]  (ConfigModel.java:79) Using the graph embedded JSON build configuration.
+03:52:30.293 INFO [main]  (ConfigModel.java:83) Using the graph embedded JSON router configuration.
+03:52:30.294 INFO [main]  (DefaultTransferRepository.java:54) Transfer repository indexing...
+03:52:30.294 INFO [main]  (DefaultTransferRepository.java:56) Transfer repository indexing complete.
+03:52:30.294 INFO [main]  (Graph.java:281) Index street model...
+03:52:30.336 INFO [main]  (StreetIndex.java:139) Index street vertex progress tracking started.
+03:52:30.830 INFO [main]  (StreetIndex.java:156) Index street vertex progress tracking complete. 160,635 done in 493ms (325,172 per second). 
+03:52:30.831 INFO [main]  (Graph.java:283) Index street model complete.
+03:52:30.836 INFO [main]  (ConstructApplication.java:201) Wiring up and configuring server.
+03:52:31.354 INFO [main]  (GraphUpdaterManager.java:140) Stopping updater manager with 0 updaters.
+03:52:31.355 INFO [main]  (GraphUpdaterManager.java:165) Stopped updater manager
+03:52:31.355 INFO [updater-ready]  (GraphUpdaterManager.java:238) OTP UPDATERS INITIALIZED (0 updaters) - OTP 2.10.0 is ready for routing!
+03:52:32.930 INFO [main]  (Graph.java:358) Computed ellipsoid/geoid offset at (-34.628793, -58.441493) as 14.259074068879523
+03:52:32.930 INFO [main]  (ConstructApplication.java:265) Creating initial raptor transfer cache progress tracking started.
+03:52:35.483 INFO [main]  (RaptorRequestTransferCache.java:38) Initializing cache with request: StreetRelevantOptions{transferMode: WALK, walk: WalkRequest{speed: 1.35}, turnReluctance: 1.0}
+03:52:35.487 INFO [main]  (ConstructApplication.java:274) Creating initial raptor transfer cache progress tracking complete. 1 done in 2s556ms (0 per second). 
+03:52:35.540 INFO [main]  (ApplicationShutdownSupport.java:27) Adding shutdown hook 'server-shutdown'.
+03:52:35.540 INFO [main]  (GrizzlyServer.java:60) Starting OTP Grizzly server on port 8080 of interface 0.0.0.0
+03:52:35.540 INFO [main]  (GrizzlyServer.java:65) OTP server base directory is: [/home/user/just-transit/infra/otp/data]
+03:52:35.638 INFO [main]  (GrizzlyServer.java:166) Java reports that this machine has 4 available processors.
+03:52:35.639 INFO [main]  (GrizzlyServer.java:176) Maximum HTTP handler thread pool size will be 5 threads.
+03:52:36.752 INFO [main]  (ApplicationShutdownSupport.java:27) Adding shutdown hook 'grizzly-shutdown'.
+03:52:36.803 INFO [main]  (NetworkListener.java:812) Started listener bound to [0.0.0.0:8080]
+03:52:36.805 INFO [main]  (HttpServer.java:254) [HttpServer] Started.
+03:52:36.805 INFO [main]  (GrizzlyServer.java:146) Grizzly server running.
+03:52:37.401 INFO [grizzly-0]  (DefaultTransferService.java:23) Initializing TransferService
+03:52:41.133 WARN [grizzly-1]  (OptimizeTransferService.java:88) Unable to optimize transfers in path. Details: No value present, path: Walk 2m27s ~ 14148 ~ SUBWAY D #1467 8:51:07 9:03:10 ~ 14161 ~ Walk 1m25s ~ 14284 ~ SUBWAY C #1474 9:06:38 9:14:15 ~ 14195 ~ Walk 3m23s [8:48:40 9:17:38 28m58s Tₙ1 C₁3_473.69]  (throttle 1s interval)
+java.util.NoSuchElementException: No value present
+	at java.base/java.util.Optional.orElseThrow(Optional.java:377)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.TransferGenerator.findMinimumToStopTime(TransferGenerator.java:242)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.TransferGenerator.findAllPossibleTransfers(TransferGenerator.java:71)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.OptimizePathDomainService.findBestTransitPath(OptimizePathDomainService.java:114)
+	at org.opentripplanner.routing.algorithm.transferoptimization.OptimizeTransferService.optimize(OptimizeTransferService.java:85)
+	at org.opentripplanner.routing.algorithm.transferoptimization.OptimizeTransferService.optimize(OptimizeTransferService.java:53)
+	at org.opentripplanner.routing.algorithm.raptoradapter.router.TransitRouter.route(TransitRouter.java:269)
+	at org.opentripplanner.routing.algorithm.raptoradapter.router.TransitRouter.route(TransitRouter.java:161)
+	at org.opentripplanner.routing.algorithm.RoutingWorker.routeTransit(RoutingWorker.java:399)
+	at org.opentripplanner.routing.algorithm.RoutingWorker.route(RoutingWorker.java:201)
+	at org.opentripplanner.routing.service.DefaultRoutingService.route(DefaultRoutingService.java:144)
+	at org.opentripplanner.apis.gtfs.datafetchers.QueryTypeImpl.getPlanResult(QueryTypeImpl.java:1037)
+	at org.opentripplanner.apis.gtfs.datafetchers.QueryTypeImpl.lambda$planConnection$0(QueryTypeImpl.java:548)
+	at graphql.execution.ExecutionStrategy.invokeDataFetcher(ExecutionStrategy.java:528)
+	at graphql.execution.ExecutionStrategy.fetchField(ExecutionStrategy.java:477)
+	at graphql.execution.ExecutionStrategy.fetchField(ExecutionStrategy.java:415)
+	at graphql.execution.ExecutionStrategy.resolveFieldWithInfo(ExecutionStrategy.java:371)
+	at graphql.execution.ExecutionStrategy.getAsyncFieldValueInfo(ExecutionStrategy.java:327)
+	at graphql.execution.AsyncExecutionStrategy.execute(AsyncExecutionStrategy.java:60)
+	at graphql.execution.Execution.executeOperation(Execution.java:232)
+	at graphql.execution.Execution.execute(Execution.java:151)
+	at graphql.GraphQL.execute(GraphQL.java:637)
+	at graphql.GraphQL.lambda$parseValidateAndExecute$1(GraphQL.java:553)
+	at java.base/java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:1208)
+	at java.base/java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2368)
+	at graphql.EngineRunningState.compose(EngineRunningState.java:91)
+	at graphql.GraphQL.parseValidateAndExecute(GraphQL.java:548)
+	at graphql.GraphQL.lambda$executeAsync$1(GraphQL.java:508)
+	at java.base/java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:1208)
+	at java.base/java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2368)
+	at graphql.EngineRunningState.compose(EngineRunningState.java:91)
+	at graphql.GraphQL.lambda$executeAsync$0(GraphQL.java:497)
+	at graphql.EngineRunningState.engineRun(EngineRunningState.java:202)
+	at graphql.GraphQL.executeAsync(GraphQL.java:489)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLIndex.getGraphQLExecutionResult(GtfsGraphQLIndex.java:74)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLIndex.getGraphQLResponse(GtfsGraphQLIndex.java:90)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLAPI.getGraphQL(GtfsGraphQLAPI.java:100)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$ResponseOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:176)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:713)
+	at org.glassfish.jersey.grizzly2.httpserver.GrizzlyHttpContainer.service(GrizzlyHttpContainer.java:367)
+	at org.glassfish.grizzly.http.server.HttpHandler$1.run(HttpHandler.java:190)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.doWork(AbstractThreadPool.java:535)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.run(AbstractThreadPool.java:515)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+03:52:42.455 WARN [grizzly-2]  (OptimizeTransferService.java:88) Unable to optimize transfers in path. Details: No value present, path: Walk 2m27s ~ 14148 ~ SUBWAY D #1467 8:51:07 9:03:10 ~ 14161 ~ Walk 1m25s ~ 14284 ~ SUBWAY C #1474 9:06:38 9:14:15 ~ 14195 ~ Walk 3m23s [8:48:40 9:17:38 28m58s Tₙ1 C₁3_473.69]  (throttle 1s interval)
+java.util.NoSuchElementException: No value present
+	at java.base/java.util.Optional.orElseThrow(Optional.java:377)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.TransferGenerator.findMinimumToStopTime(TransferGenerator.java:242)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.TransferGenerator.findAllPossibleTransfers(TransferGenerator.java:71)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.OptimizePathDomainService.findBestTransitPath(OptimizePathDomainService.java:114)
+	at org.opentripplanner.routing.algorithm.transferoptimization.OptimizeTransferService.optimize(OptimizeTransferService.java:85)
+	at org.opentripplanner.routing.algorithm.transferoptimization.OptimizeTransferService.optimize(OptimizeTransferService.java:53)
+	at org.opentripplanner.routing.algorithm.raptoradapter.router.TransitRouter.route(TransitRouter.java:269)
+	at org.opentripplanner.routing.algorithm.raptoradapter.router.TransitRouter.route(TransitRouter.java:161)
+	at org.opentripplanner.routing.algorithm.RoutingWorker.routeTransit(RoutingWorker.java:399)
+	at org.opentripplanner.routing.algorithm.RoutingWorker.route(RoutingWorker.java:201)
+	at org.opentripplanner.routing.service.DefaultRoutingService.route(DefaultRoutingService.java:144)
+	at org.opentripplanner.apis.gtfs.datafetchers.QueryTypeImpl.getPlanResult(QueryTypeImpl.java:1037)
+	at org.opentripplanner.apis.gtfs.datafetchers.QueryTypeImpl.lambda$planConnection$0(QueryTypeImpl.java:548)
+	at graphql.execution.ExecutionStrategy.invokeDataFetcher(ExecutionStrategy.java:528)
+	at graphql.execution.ExecutionStrategy.fetchField(ExecutionStrategy.java:477)
+	at graphql.execution.ExecutionStrategy.fetchField(ExecutionStrategy.java:415)
+	at graphql.execution.ExecutionStrategy.resolveFieldWithInfo(ExecutionStrategy.java:371)
+	at graphql.execution.ExecutionStrategy.getAsyncFieldValueInfo(ExecutionStrategy.java:327)
+	at graphql.execution.AsyncExecutionStrategy.execute(AsyncExecutionStrategy.java:60)
+	at graphql.execution.Execution.executeOperation(Execution.java:232)
+	at graphql.execution.Execution.execute(Execution.java:151)
+	at graphql.GraphQL.execute(GraphQL.java:637)
+	at graphql.GraphQL.lambda$parseValidateAndExecute$1(GraphQL.java:553)
+	at java.base/java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:1208)
+	at java.base/java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2368)
+	at graphql.EngineRunningState.compose(EngineRunningState.java:91)
+	at graphql.GraphQL.parseValidateAndExecute(GraphQL.java:548)
+	at graphql.GraphQL.lambda$executeAsync$1(GraphQL.java:508)
+	at java.base/java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:1208)
+	at java.base/java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2368)
+	at graphql.EngineRunningState.compose(EngineRunningState.java:91)
+	at graphql.GraphQL.lambda$executeAsync$0(GraphQL.java:497)
+	at graphql.EngineRunningState.engineRun(EngineRunningState.java:202)
+	at graphql.GraphQL.executeAsync(GraphQL.java:489)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLIndex.getGraphQLExecutionResult(GtfsGraphQLIndex.java:74)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLIndex.getGraphQLResponse(GtfsGraphQLIndex.java:90)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLAPI.getGraphQL(GtfsGraphQLAPI.java:100)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$ResponseOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:176)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:713)
+	at org.glassfish.jersey.grizzly2.httpserver.GrizzlyHttpContainer.service(GrizzlyHttpContainer.java:367)
+	at org.glassfish.grizzly.http.server.HttpHandler$1.run(HttpHandler.java:190)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.doWork(AbstractThreadPool.java:535)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.run(AbstractThreadPool.java:515)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+03:52:43.684 WARN [grizzly-3]  (OptimizeTransferService.java:88) Unable to optimize transfers in path. Details: No value present, path: Walk 2m27s ~ 14148 ~ SUBWAY D #1467 8:51:07 9:03:10 ~ 14161 ~ Walk 1m25s ~ 14284 ~ SUBWAY C #1474 9:06:38 9:14:15 ~ 14195 ~ Walk 3m23s [8:48:40 9:17:38 28m58s Tₙ1 C₁3_473.69]  (throttle 1s interval)
+java.util.NoSuchElementException: No value present
+	at java.base/java.util.Optional.orElseThrow(Optional.java:377)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.TransferGenerator.findMinimumToStopTime(TransferGenerator.java:242)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.TransferGenerator.findAllPossibleTransfers(TransferGenerator.java:71)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.OptimizePathDomainService.findBestTransitPath(OptimizePathDomainService.java:114)
+	at org.opentripplanner.routing.algorithm.transferoptimization.OptimizeTransferService.optimize(OptimizeTransferService.java:85)
+	at org.opentripplanner.routing.algorithm.transferoptimization.OptimizeTransferService.optimize(OptimizeTransferService.java:53)
+	at org.opentripplanner.routing.algorithm.raptoradapter.router.TransitRouter.route(TransitRouter.java:269)
+	at org.opentripplanner.routing.algorithm.raptoradapter.router.TransitRouter.route(TransitRouter.java:161)
+	at org.opentripplanner.routing.algorithm.RoutingWorker.routeTransit(RoutingWorker.java:399)
+	at org.opentripplanner.routing.algorithm.RoutingWorker.route(RoutingWorker.java:201)
+	at org.opentripplanner.routing.service.DefaultRoutingService.route(DefaultRoutingService.java:144)
+	at org.opentripplanner.apis.gtfs.datafetchers.QueryTypeImpl.getPlanResult(QueryTypeImpl.java:1037)
+	at org.opentripplanner.apis.gtfs.datafetchers.QueryTypeImpl.lambda$planConnection$0(QueryTypeImpl.java:548)
+	at graphql.execution.ExecutionStrategy.invokeDataFetcher(ExecutionStrategy.java:528)
+	at graphql.execution.ExecutionStrategy.fetchField(ExecutionStrategy.java:477)
+	at graphql.execution.ExecutionStrategy.fetchField(ExecutionStrategy.java:415)
+	at graphql.execution.ExecutionStrategy.resolveFieldWithInfo(ExecutionStrategy.java:371)
+	at graphql.execution.ExecutionStrategy.getAsyncFieldValueInfo(ExecutionStrategy.java:327)
+	at graphql.execution.AsyncExecutionStrategy.execute(AsyncExecutionStrategy.java:60)
+	at graphql.execution.Execution.executeOperation(Execution.java:232)
+	at graphql.execution.Execution.execute(Execution.java:151)
+	at graphql.GraphQL.execute(GraphQL.java:637)
+	at graphql.GraphQL.lambda$parseValidateAndExecute$1(GraphQL.java:553)
+	at java.base/java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:1208)
+	at java.base/java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2368)
+	at graphql.EngineRunningState.compose(EngineRunningState.java:91)
+	at graphql.GraphQL.parseValidateAndExecute(GraphQL.java:548)
+	at graphql.GraphQL.lambda$executeAsync$1(GraphQL.java:508)
+	at java.base/java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:1208)
+	at java.base/java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2368)
+	at graphql.EngineRunningState.compose(EngineRunningState.java:91)
+	at graphql.GraphQL.lambda$executeAsync$0(GraphQL.java:497)
+	at graphql.EngineRunningState.engineRun(EngineRunningState.java:202)
+	at graphql.GraphQL.executeAsync(GraphQL.java:489)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLIndex.getGraphQLExecutionResult(GtfsGraphQLIndex.java:74)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLIndex.getGraphQLResponse(GtfsGraphQLIndex.java:90)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLAPI.getGraphQL(GtfsGraphQLAPI.java:100)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$ResponseOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:176)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:713)
+	at org.glassfish.jersey.grizzly2.httpserver.GrizzlyHttpContainer.service(GrizzlyHttpContainer.java:367)
+	at org.glassfish.grizzly.http.server.HttpHandler$1.run(HttpHandler.java:190)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.doWork(AbstractThreadPool.java:535)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.run(AbstractThreadPool.java:515)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+03:52:45.788 WARN [grizzly-4]  (OptimizeTransferService.java:88) Unable to optimize transfers in path. Details: No value present, path: Walk 2m23s ~ 14177 ~ SUBWAY D #1467 9:16:09 9:39:27 ~ 14164 ~ Walk 1m20s ~ 14280 ~ SUBWAY A #1464 9:42:55 9:43:29 ~ 14255 ~ Walk 5m ~ 13064 ~ BUS 159E #940 9:50:34 9:58:20 ~ 4025 ~ Walk 6m11s [9:13:46 10:04:31 50m45s Tₙ2 C₁5_973.87]  (throttle 1s interval)
+java.util.NoSuchElementException: No value present
+	at java.base/java.util.Optional.orElseThrow(Optional.java:377)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.TransferGenerator.findMinimumToStopTime(TransferGenerator.java:242)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.TransferGenerator.findAllPossibleTransfers(TransferGenerator.java:71)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.OptimizePathDomainService.findBestTransitPath(OptimizePathDomainService.java:114)
+	at org.opentripplanner.routing.algorithm.transferoptimization.OptimizeTransferService.optimize(OptimizeTransferService.java:85)
+	at org.opentripplanner.routing.algorithm.transferoptimization.OptimizeTransferService.optimize(OptimizeTransferService.java:53)
+	at org.opentripplanner.routing.algorithm.raptoradapter.router.TransitRouter.route(TransitRouter.java:269)
+	at org.opentripplanner.routing.algorithm.raptoradapter.router.TransitRouter.route(TransitRouter.java:161)
+	at org.opentripplanner.routing.algorithm.RoutingWorker.routeTransit(RoutingWorker.java:399)
+	at org.opentripplanner.routing.algorithm.RoutingWorker.route(RoutingWorker.java:201)
+	at org.opentripplanner.routing.service.DefaultRoutingService.route(DefaultRoutingService.java:144)
+	at org.opentripplanner.apis.gtfs.datafetchers.QueryTypeImpl.getPlanResult(QueryTypeImpl.java:1037)
+	at org.opentripplanner.apis.gtfs.datafetchers.QueryTypeImpl.lambda$planConnection$0(QueryTypeImpl.java:548)
+	at graphql.execution.ExecutionStrategy.invokeDataFetcher(ExecutionStrategy.java:528)
+	at graphql.execution.ExecutionStrategy.fetchField(ExecutionStrategy.java:477)
+	at graphql.execution.ExecutionStrategy.fetchField(ExecutionStrategy.java:415)
+	at graphql.execution.ExecutionStrategy.resolveFieldWithInfo(ExecutionStrategy.java:371)
+	at graphql.execution.ExecutionStrategy.getAsyncFieldValueInfo(ExecutionStrategy.java:327)
+	at graphql.execution.AsyncExecutionStrategy.execute(AsyncExecutionStrategy.java:60)
+	at graphql.execution.Execution.executeOperation(Execution.java:232)
+	at graphql.execution.Execution.execute(Execution.java:151)
+	at graphql.GraphQL.execute(GraphQL.java:637)
+	at graphql.GraphQL.lambda$parseValidateAndExecute$1(GraphQL.java:553)
+	at java.base/java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:1208)
+	at java.base/java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2368)
+	at graphql.EngineRunningState.compose(EngineRunningState.java:91)
+	at graphql.GraphQL.parseValidateAndExecute(GraphQL.java:548)
+	at graphql.GraphQL.lambda$executeAsync$1(GraphQL.java:508)
+	at java.base/java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:1208)
+	at java.base/java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2368)
+	at graphql.EngineRunningState.compose(EngineRunningState.java:91)
+	at graphql.GraphQL.lambda$executeAsync$0(GraphQL.java:497)
+	at graphql.EngineRunningState.engineRun(EngineRunningState.java:202)
+	at graphql.GraphQL.executeAsync(GraphQL.java:489)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLIndex.getGraphQLExecutionResult(GtfsGraphQLIndex.java:74)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLIndex.getGraphQLResponse(GtfsGraphQLIndex.java:90)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLAPI.getGraphQL(GtfsGraphQLAPI.java:100)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$ResponseOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:176)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:713)
+	at org.glassfish.jersey.grizzly2.httpserver.GrizzlyHttpContainer.service(GrizzlyHttpContainer.java:367)
+	at org.glassfish.grizzly.http.server.HttpHandler$1.run(HttpHandler.java:190)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.doWork(AbstractThreadPool.java:535)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.run(AbstractThreadPool.java:515)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+03:52:47.659 WARN [grizzly-0]  (OptimizeTransferService.java:88) Unable to optimize transfers in path. Details: No value present, path: Walk 2m23s ~ 14177 ~ SUBWAY D #1467 9:16:09 9:39:27 ~ 14164 ~ Walk 1m20s ~ 14280 ~ SUBWAY A #1464 9:42:55 9:43:29 ~ 14255 ~ Walk 5m ~ 13064 ~ BUS 159E #940 9:50:34 9:58:20 ~ 4025 ~ Walk 6m11s [9:13:46 10:04:31 50m45s Tₙ2 C₁5_973.87]  (throttle 1s interval)
+java.util.NoSuchElementException: No value present
+	at java.base/java.util.Optional.orElseThrow(Optional.java:377)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.TransferGenerator.findMinimumToStopTime(TransferGenerator.java:242)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.TransferGenerator.findAllPossibleTransfers(TransferGenerator.java:71)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.OptimizePathDomainService.findBestTransitPath(OptimizePathDomainService.java:114)
+	at org.opentripplanner.routing.algorithm.transferoptimization.OptimizeTransferService.optimize(OptimizeTransferService.java:85)
+	at org.opentripplanner.routing.algorithm.transferoptimization.OptimizeTransferService.optimize(OptimizeTransferService.java:53)
+	at org.opentripplanner.routing.algorithm.raptoradapter.router.TransitRouter.route(TransitRouter.java:269)
+	at org.opentripplanner.routing.algorithm.raptoradapter.router.TransitRouter.route(TransitRouter.java:161)
+	at org.opentripplanner.routing.algorithm.RoutingWorker.routeTransit(RoutingWorker.java:399)
+	at org.opentripplanner.routing.algorithm.RoutingWorker.route(RoutingWorker.java:201)
+	at org.opentripplanner.routing.service.DefaultRoutingService.route(DefaultRoutingService.java:144)
+	at org.opentripplanner.apis.gtfs.datafetchers.QueryTypeImpl.getPlanResult(QueryTypeImpl.java:1037)
+	at org.opentripplanner.apis.gtfs.datafetchers.QueryTypeImpl.lambda$planConnection$0(QueryTypeImpl.java:548)
+	at graphql.execution.ExecutionStrategy.invokeDataFetcher(ExecutionStrategy.java:528)
+	at graphql.execution.ExecutionStrategy.fetchField(ExecutionStrategy.java:477)
+	at graphql.execution.ExecutionStrategy.fetchField(ExecutionStrategy.java:415)
+	at graphql.execution.ExecutionStrategy.resolveFieldWithInfo(ExecutionStrategy.java:371)
+	at graphql.execution.ExecutionStrategy.getAsyncFieldValueInfo(ExecutionStrategy.java:327)
+	at graphql.execution.AsyncExecutionStrategy.execute(AsyncExecutionStrategy.java:60)
+	at graphql.execution.Execution.executeOperation(Execution.java:232)
+	at graphql.execution.Execution.execute(Execution.java:151)
+	at graphql.GraphQL.execute(GraphQL.java:637)
+	at graphql.GraphQL.lambda$parseValidateAndExecute$1(GraphQL.java:553)
+	at java.base/java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:1208)
+	at java.base/java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2368)
+	at graphql.EngineRunningState.compose(EngineRunningState.java:91)
+	at graphql.GraphQL.parseValidateAndExecute(GraphQL.java:548)
+	at graphql.GraphQL.lambda$executeAsync$1(GraphQL.java:508)
+	at java.base/java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:1208)
+	at java.base/java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2368)
+	at graphql.EngineRunningState.compose(EngineRunningState.java:91)
+	at graphql.GraphQL.lambda$executeAsync$0(GraphQL.java:497)
+	at graphql.EngineRunningState.engineRun(EngineRunningState.java:202)
+	at graphql.GraphQL.executeAsync(GraphQL.java:489)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLIndex.getGraphQLExecutionResult(GtfsGraphQLIndex.java:74)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLIndex.getGraphQLResponse(GtfsGraphQLIndex.java:90)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLAPI.getGraphQL(GtfsGraphQLAPI.java:100)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$ResponseOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:176)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:713)
+	at org.glassfish.jersey.grizzly2.httpserver.GrizzlyHttpContainer.service(GrizzlyHttpContainer.java:367)
+	at org.glassfish.grizzly.http.server.HttpHandler$1.run(HttpHandler.java:190)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.doWork(AbstractThreadPool.java:535)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.run(AbstractThreadPool.java:515)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+03:52:49.460 WARN [grizzly-1]  (OptimizeTransferService.java:88) Unable to optimize transfers in path. Details: No value present, path: Walk 2m23s ~ 14177 ~ SUBWAY D #1467 9:16:09 9:39:27 ~ 14164 ~ Walk 1m20s ~ 14280 ~ SUBWAY A #1464 9:42:55 9:43:29 ~ 14255 ~ Walk 5m ~ 13064 ~ BUS 159E #940 9:50:34 9:58:20 ~ 4025 ~ Walk 6m11s [9:13:46 10:04:31 50m45s Tₙ2 C₁5_973.87]  (throttle 1s interval)
+java.util.NoSuchElementException: No value present
+	at java.base/java.util.Optional.orElseThrow(Optional.java:377)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.TransferGenerator.findMinimumToStopTime(TransferGenerator.java:242)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.TransferGenerator.findAllPossibleTransfers(TransferGenerator.java:71)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.OptimizePathDomainService.findBestTransitPath(OptimizePathDomainService.java:114)
+	at org.opentripplanner.routing.algorithm.transferoptimization.OptimizeTransferService.optimize(OptimizeTransferService.java:85)
+	at org.opentripplanner.routing.algorithm.transferoptimization.OptimizeTransferService.optimize(OptimizeTransferService.java:53)
+	at org.opentripplanner.routing.algorithm.raptoradapter.router.TransitRouter.route(TransitRouter.java:269)
+	at org.opentripplanner.routing.algorithm.raptoradapter.router.TransitRouter.route(TransitRouter.java:161)
+	at org.opentripplanner.routing.algorithm.RoutingWorker.routeTransit(RoutingWorker.java:399)
+	at org.opentripplanner.routing.algorithm.RoutingWorker.route(RoutingWorker.java:201)
+	at org.opentripplanner.routing.service.DefaultRoutingService.route(DefaultRoutingService.java:144)
+	at org.opentripplanner.apis.gtfs.datafetchers.QueryTypeImpl.getPlanResult(QueryTypeImpl.java:1037)
+	at org.opentripplanner.apis.gtfs.datafetchers.QueryTypeImpl.lambda$planConnection$0(QueryTypeImpl.java:548)
+	at graphql.execution.ExecutionStrategy.invokeDataFetcher(ExecutionStrategy.java:528)
+	at graphql.execution.ExecutionStrategy.fetchField(ExecutionStrategy.java:477)
+	at graphql.execution.ExecutionStrategy.fetchField(ExecutionStrategy.java:415)
+	at graphql.execution.ExecutionStrategy.resolveFieldWithInfo(ExecutionStrategy.java:371)
+	at graphql.execution.ExecutionStrategy.getAsyncFieldValueInfo(ExecutionStrategy.java:327)
+	at graphql.execution.AsyncExecutionStrategy.execute(AsyncExecutionStrategy.java:60)
+	at graphql.execution.Execution.executeOperation(Execution.java:232)
+	at graphql.execution.Execution.execute(Execution.java:151)
+	at graphql.GraphQL.execute(GraphQL.java:637)
+	at graphql.GraphQL.lambda$parseValidateAndExecute$1(GraphQL.java:553)
+	at java.base/java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:1208)
+	at java.base/java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2368)
+	at graphql.EngineRunningState.compose(EngineRunningState.java:91)
+	at graphql.GraphQL.parseValidateAndExecute(GraphQL.java:548)
+	at graphql.GraphQL.lambda$executeAsync$1(GraphQL.java:508)
+	at java.base/java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:1208)
+	at java.base/java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2368)
+	at graphql.EngineRunningState.compose(EngineRunningState.java:91)
+	at graphql.GraphQL.lambda$executeAsync$0(GraphQL.java:497)
+	at graphql.EngineRunningState.engineRun(EngineRunningState.java:202)
+	at graphql.GraphQL.executeAsync(GraphQL.java:489)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLIndex.getGraphQLExecutionResult(GtfsGraphQLIndex.java:74)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLIndex.getGraphQLResponse(GtfsGraphQLIndex.java:90)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLAPI.getGraphQL(GtfsGraphQLAPI.java:100)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$ResponseOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:176)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:713)
+	at org.glassfish.jersey.grizzly2.httpserver.GrizzlyHttpContainer.service(GrizzlyHttpContainer.java:367)
+	at org.glassfish.grizzly.http.server.HttpHandler$1.run(HttpHandler.java:190)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.doWork(AbstractThreadPool.java:535)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.run(AbstractThreadPool.java:515)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+03:52:50.552 WARN [grizzly-2]  (OptimizeTransferService.java:88) Unable to optimize transfers in path. Details: No value present, path: Walk 2m52s ~ 14180 ~ SUBWAY A #1464 9:31:21 9:54:07 ~ 14280 ~ Walk 1m31s ~ 14152 ~ SUBWAY E #1468 9:58:12 10:03:10 ~ 14247 ~ Walk 4m49s [9:28:29 10:07:59 39m30s Tₙ1 C₁4_179.16]  (throttle 1s interval)
+java.util.NoSuchElementException: No value present
+	at java.base/java.util.Optional.orElseThrow(Optional.java:377)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.TransferGenerator.findMinimumToStopTime(TransferGenerator.java:242)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.TransferGenerator.findAllPossibleTransfers(TransferGenerator.java:71)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.OptimizePathDomainService.findBestTransitPath(OptimizePathDomainService.java:114)
+	at org.opentripplanner.routing.algorithm.transferoptimization.OptimizeTransferService.optimize(OptimizeTransferService.java:85)
+	at org.opentripplanner.routing.algorithm.transferoptimization.OptimizeTransferService.optimize(OptimizeTransferService.java:53)
+	at org.opentripplanner.routing.algorithm.raptoradapter.router.TransitRouter.route(TransitRouter.java:269)
+	at org.opentripplanner.routing.algorithm.raptoradapter.router.TransitRouter.route(TransitRouter.java:161)
+	at org.opentripplanner.routing.algorithm.RoutingWorker.routeTransit(RoutingWorker.java:399)
+	at org.opentripplanner.routing.algorithm.RoutingWorker.route(RoutingWorker.java:201)
+	at org.opentripplanner.routing.service.DefaultRoutingService.route(DefaultRoutingService.java:144)
+	at org.opentripplanner.apis.gtfs.datafetchers.QueryTypeImpl.getPlanResult(QueryTypeImpl.java:1037)
+	at org.opentripplanner.apis.gtfs.datafetchers.QueryTypeImpl.lambda$planConnection$0(QueryTypeImpl.java:548)
+	at graphql.execution.ExecutionStrategy.invokeDataFetcher(ExecutionStrategy.java:528)
+	at graphql.execution.ExecutionStrategy.fetchField(ExecutionStrategy.java:477)
+	at graphql.execution.ExecutionStrategy.fetchField(ExecutionStrategy.java:415)
+	at graphql.execution.ExecutionStrategy.resolveFieldWithInfo(ExecutionStrategy.java:371)
+	at graphql.execution.ExecutionStrategy.getAsyncFieldValueInfo(ExecutionStrategy.java:327)
+	at graphql.execution.AsyncExecutionStrategy.execute(AsyncExecutionStrategy.java:60)
+	at graphql.execution.Execution.executeOperation(Execution.java:232)
+	at graphql.execution.Execution.execute(Execution.java:151)
+	at graphql.GraphQL.execute(GraphQL.java:637)
+	at graphql.GraphQL.lambda$parseValidateAndExecute$1(GraphQL.java:553)
+	at java.base/java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:1208)
+	at java.base/java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2368)
+	at graphql.EngineRunningState.compose(EngineRunningState.java:91)
+	at graphql.GraphQL.parseValidateAndExecute(GraphQL.java:548)
+	at graphql.GraphQL.lambda$executeAsync$1(GraphQL.java:508)
+	at java.base/java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:1208)
+	at java.base/java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2368)
+	at graphql.EngineRunningState.compose(EngineRunningState.java:91)
+	at graphql.GraphQL.lambda$executeAsync$0(GraphQL.java:497)
+	at graphql.EngineRunningState.engineRun(EngineRunningState.java:202)
+	at graphql.GraphQL.executeAsync(GraphQL.java:489)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLIndex.getGraphQLExecutionResult(GtfsGraphQLIndex.java:74)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLIndex.getGraphQLResponse(GtfsGraphQLIndex.java:90)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLAPI.getGraphQL(GtfsGraphQLAPI.java:100)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$ResponseOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:176)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:713)
+	at org.glassfish.jersey.grizzly2.httpserver.GrizzlyHttpContainer.service(GrizzlyHttpContainer.java:367)
+	at org.glassfish.grizzly.http.server.HttpHandler$1.run(HttpHandler.java:190)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.doWork(AbstractThreadPool.java:535)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.run(AbstractThreadPool.java:515)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+03:52:51.963 WARN [grizzly-3]  (OptimizeTransferService.java:88) Unable to optimize transfers in path. Details: No value present, path: Walk 2m52s ~ 14180 ~ SUBWAY A #1464 9:31:21 9:54:07 ~ 14280 ~ Walk 1m31s ~ 14152 ~ SUBWAY E #1468 9:58:12 10:03:10 ~ 14247 ~ Walk 4m49s [9:28:29 10:07:59 39m30s Tₙ1 C₁4_179.16]  (throttle 1s interval)
+java.util.NoSuchElementException: No value present
+	at java.base/java.util.Optional.orElseThrow(Optional.java:377)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.TransferGenerator.findMinimumToStopTime(TransferGenerator.java:242)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.TransferGenerator.findAllPossibleTransfers(TransferGenerator.java:71)
+	at org.opentripplanner.routing.algorithm.transferoptimization.services.OptimizePathDomainService.findBestTransitPath(OptimizePathDomainService.java:114)
+	at org.opentripplanner.routing.algorithm.transferoptimization.OptimizeTransferService.optimize(OptimizeTransferService.java:85)
+	at org.opentripplanner.routing.algorithm.transferoptimization.OptimizeTransferService.optimize(OptimizeTransferService.java:53)
+	at org.opentripplanner.routing.algorithm.raptoradapter.router.TransitRouter.route(TransitRouter.java:269)
+	at org.opentripplanner.routing.algorithm.raptoradapter.router.TransitRouter.route(TransitRouter.java:161)
+	at org.opentripplanner.routing.algorithm.RoutingWorker.routeTransit(RoutingWorker.java:399)
+	at org.opentripplanner.routing.algorithm.RoutingWorker.route(RoutingWorker.java:201)
+	at org.opentripplanner.routing.service.DefaultRoutingService.route(DefaultRoutingService.java:144)
+	at org.opentripplanner.apis.gtfs.datafetchers.QueryTypeImpl.getPlanResult(QueryTypeImpl.java:1037)
+	at org.opentripplanner.apis.gtfs.datafetchers.QueryTypeImpl.lambda$planConnection$0(QueryTypeImpl.java:548)
+	at graphql.execution.ExecutionStrategy.invokeDataFetcher(ExecutionStrategy.java:528)
+	at graphql.execution.ExecutionStrategy.fetchField(ExecutionStrategy.java:477)
+	at graphql.execution.ExecutionStrategy.fetchField(ExecutionStrategy.java:415)
+	at graphql.execution.ExecutionStrategy.resolveFieldWithInfo(ExecutionStrategy.java:371)
+	at graphql.execution.ExecutionStrategy.getAsyncFieldValueInfo(ExecutionStrategy.java:327)
+	at graphql.execution.AsyncExecutionStrategy.execute(AsyncExecutionStrategy.java:60)
+	at graphql.execution.Execution.executeOperation(Execution.java:232)
+	at graphql.execution.Execution.execute(Execution.java:151)
+	at graphql.GraphQL.execute(GraphQL.java:637)
+	at graphql.GraphQL.lambda$parseValidateAndExecute$1(GraphQL.java:553)
+	at java.base/java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:1208)
+	at java.base/java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2368)
+	at graphql.EngineRunningState.compose(EngineRunningState.java:91)
+	at graphql.GraphQL.parseValidateAndExecute(GraphQL.java:548)
+	at graphql.GraphQL.lambda$executeAsync$1(GraphQL.java:508)
+	at java.base/java.util.concurrent.CompletableFuture.uniComposeStage(CompletableFuture.java:1208)
+	at java.base/java.util.concurrent.CompletableFuture.thenCompose(CompletableFuture.java:2368)
+	at graphql.EngineRunningState.compose(EngineRunningState.java:91)
+	at graphql.GraphQL.lambda$executeAsync$0(GraphQL.java:497)
+	at graphql.EngineRunningState.engineRun(EngineRunningState.java:202)
+	at graphql.GraphQL.executeAsync(GraphQL.java:489)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLIndex.getGraphQLExecutionResult(GtfsGraphQLIndex.java:74)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLIndex.getGraphQLResponse(GtfsGraphQLIndex.java:90)
+	at org.opentripplanner.apis.gtfs.GtfsGraphQLAPI.getGraphQL(GtfsGraphQLAPI.java:100)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$ResponseOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:176)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:713)
+	at org.glassfish.jersey.grizzly2.httpserver.GrizzlyHttpContainer.service(GrizzlyHttpContainer.java:367)
+	at org.glassfish.grizzly.http.server.HttpHandler$1.run(HttpHandler.java:190)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.doWork(AbstractThreadPool.java:535)
+	at org.glassfish.grizzly.threadpool.AbstractThreadPool$Worker.run(AbstractThreadPool.java:515)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+03:52:58.449 WARN [grizzly-1]  (VertexCreationService.java:75) Couldn't link (-58.5796, -34.426, NaN)
+03:52:58.492 WARN [grizzly-2]  (VertexCreationService.java:75) Couldn't link (-58.5796, -34.426, NaN)
+03:52:58.509 WARN [grizzly-3]  (VertexCreationService.java:75) Couldn't link (-58.5796, -34.426, NaN)
+03:52:58.523 WARN [grizzly-4]  (VertexCreationService.java:75) Couldn't link (-57.953, -34.905, NaN)
+03:52:58.544 WARN [grizzly-0]  (VertexCreationService.java:75) Couldn't link (-57.953, -34.905, NaN)
+03:52:58.567 WARN [grizzly-1]  (VertexCreationService.java:75) Couldn't link (-57.953, -34.905, NaN)
+03:52:58.591 WARN [grizzly-2]  (VertexCreationService.java:75) Couldn't link (-58.619, -34.651, NaN)
+03:52:58.606 WARN [grizzly-3]  (VertexCreationService.java:75) Couldn't link (-58.619, -34.651, NaN)
+03:52:58.622 WARN [grizzly-4]  (VertexCreationService.java:75) Couldn't link (-58.619, -34.651, NaN)
+03:52:58.638 WARN [grizzly-0]  (VertexCreationService.java:75) Couldn't link (-58.513, -34.472, NaN)
+03:52:58.659 WARN [grizzly-1]  (VertexCreationService.java:75) Couldn't link (-58.513, -34.472, NaN)
+03:52:58.671 WARN [grizzly-2]  (VertexCreationService.java:75) Couldn't link (-58.513, -34.472, NaN)
+03:53:04.822 INFO [server-shutdown]  (OTPMain.java:239) OTP shutdown started...
+03:53:04.822 INFO [server-shutdown-info]  (OtpStartupInfo.java:48) OTP SHUTTING DOWN 47s579ms - Run Server - Version: 2.10.0, ser.ver.id: 277, commit: 521cd5d8acaae628878f43bf5946f4942c118548, branch: master
+03:53:04.828 INFO [server-shutdown]  (OTPMain.java:244) OTP shutdown: resources released...

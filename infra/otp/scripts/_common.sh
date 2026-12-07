@@ -9,6 +9,10 @@ IMAGE="$(cat "$OTP_DIR/OTP_IMAGE")"
 OTP_VERSION="${IMAGE#*:}"; OTP_VERSION="${OTP_VERSION%@*}"
 [ -f "$OTP_DIR/.env" ] && set -a && . "$OTP_DIR/.env" && set +a
 OTP_HEAP="${OTP_HEAP:-6g}"
+# The area the graph covers (left,bottom,right,top): CABA plus ~1.5 km, so trips to stations and stops just past the
+# General Paz and the Riachuelo still work. fetch-osm.sh crops the streets and fetch-gtfs.sh the timetables to it.
+# Set it to the AMBA bbox (-59.3,-35.2,-57.8,-34.1) for the whole metro area: ~2x the RAM (see README.md).
+GRAPH_BBOX="${GRAPH_BBOX:--58.55,-34.72,-58.32,-34.51}"
 command -v docker >/dev/null || { echo "docker is required (on WSL: enable Docker Desktop WSL integration)"; exit 1; }
 # serve_config: writes $DATA/router-config.serve.json, the router-config.json to serve with, and prints its path.
 # Without API Transporte credentials the Ecobici updater is dropped: Ecobici's live GBFS has no open-data copy, and

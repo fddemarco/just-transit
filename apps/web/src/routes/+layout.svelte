@@ -12,7 +12,7 @@
 	<title>just transit · Buenos Aires</title>
 	<meta
 		name="description"
-		content="Open trip planner for buses, subway, trains, bikes and walking in CABA and AMBA, with visible and editable preferences."
+		content="Open trip planner for buses, subway, trains, bikes and walking in the City of Buenos Aires, with visible and editable preferences."
 	/>
 </svelte:head>
 
