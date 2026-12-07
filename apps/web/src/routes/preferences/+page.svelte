@@ -102,7 +102,7 @@
 </script>
 
 {#snippet tag(where: Where)}
-	<span class="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-muted uppercase" title={WHERE_TAG[where].title}>
+	<span class="rounded bg-surface-2 px-1.5 py-0.5 text-[11px] font-medium text-muted capitalize" title={WHERE_TAG[where].title}>
 		{WHERE_TAG[where].text}
 	</span>
 {/snippet}
@@ -136,7 +136,7 @@
 
 <main class="mx-auto w-full max-w-2xl flex-1 space-y-6 overflow-y-auto p-4 pb-16">
 	<div>
-		<h1 class="text-xl font-semibold">Preferences</h1>
+		<h1>Preferences</h1>
 		<p class="mt-1 text-sm text-muted">
 			Stored only in this browser. Each setting shows where it applies:
 			{@render tag('router')} changes what is searched, {@render tag('filter')} hides routes (always visible under “hidden alternatives”),

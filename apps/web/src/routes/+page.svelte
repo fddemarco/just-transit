@@ -472,7 +472,7 @@
 					</div>
 				</div>
 			{/each}
-			<div class="flex items-center justify-between">
+			<div class="flex flex-wrap items-center justify-between gap-y-2 whitespace-nowrap">
 				<span class="flex items-center gap-1">
 				<button
 					type="button"
@@ -516,7 +516,7 @@
 				{#if whenType !== 'now'}
 					<input type="datetime-local" bind:value={whenLocal} class="rounded-md border border-line bg-surface px-2 py-1.5" />
 				{/if}
-				<button type="submit" disabled={!queryKey || status === 'loading'} class="ml-auto rounded-md bg-accent px-3 py-1.5 font-medium text-accent-fg disabled:opacity-40">
+				<button type="submit" disabled={!queryKey || status === 'loading'} class="ml-auto rounded-md bg-signal px-4 py-1.5 font-semibold text-signal-fg shadow-[inset_0_-2px_0_rgb(0_0_0/0.18)] hover:brightness-95 disabled:opacity-40">
 					{status === 'loading' ? 'Searching…' : 'Search'}
 				</button>
 			</div>
@@ -566,7 +566,7 @@
 							type="button"
 							role="tab"
 							aria-selected={view === v}
-							class={['flex-1 rounded px-2 py-1', view === v ? 'bg-accent text-accent-fg' : 'text-muted hover:bg-surface-2']}
+							class={['flex-1 rounded px-2 py-1', view === v ? 'bg-ink font-medium text-bg' : 'text-muted hover:bg-surface-2']}
 							onclick={() => (view = v as typeof view)}
 						>
 							{label}

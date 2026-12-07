@@ -6,7 +6,8 @@
 
 	/** Collapsible layer switcher over the map. Lists only the layers that have something to show. */
 	let { ids }: { ids: LayerId[] } = $props();
-	let open = $state(true);
+	// Open on wide screens; on phones the map is short, so the list starts folded.
+	let open = $state(typeof matchMedia === 'undefined' || matchMedia('(min-width: 768px)').matches);
 	// Opt-in layers are off by default, so they don't count as "hidden".
 	const hiddenCount = $derived(ids.filter((id) => !OPT_IN.includes(id) && !layersState.visible(id)).length);
 </script>

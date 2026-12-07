@@ -1,19 +1,37 @@
 @import "tailwindcss";
 @import "maplibre-gl/dist/maplibre-gl.css";
+/* Self-hosted (bundled by Vite from npm, served by our own server): no font CDN, no third-party requests. */
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-700.css";
+
+/*
+ * Identity: "el cartel". The line-number sign in a colectivo windshield: signal-yellow plate, ink
+ * numerals in a condensed face. Yellow is reserved for the brand plate and the one primary action on
+ * screen; the rest of the chrome stays in cool greys so the map, the line colors and the compare
+ * palette (tab10) carry the color. See docs/STYLE.md.
+ */
 
 :root {
-  --bg: #f6f6f3;
+  color-scheme: light dark;
+  /* Base: cool greys that sit next to the Positron basemap. */
+  --bg: #eef1f4;
   --surface: #ffffff;
-  --surface-2: #efefea;
-  --fg: #1b1c1a;
-  --muted: #64665f;
-  --line: #deded7;
-  --accent: #0b6e5f;
+  --surface-2: #e6eaef;
+  --fg: #1e2433;
+  --muted: #586170;
+  --line: #d6dbe1;
+  /* Brand: the windshield sign. Ink on signal yellow. */
+  --signal: #ffc72c;
+  --signal-fg: #1e2433;
+  --ink: #1e2433;
+  /* Selection, links and "better than the others" marks. */
+  --accent: #0b6b57;
   --accent-fg: #ffffff;
   --warn-bg: #fff4d6;
   --warn-fg: #7a5200;
   --warn-line: #f0d48a;
-  --hidden-bg: #f1f0ec;
+  --hidden-bg: #eceef1;
   /* Intermediate stops (form rows, map markers, itinerary rows). */
   --via: #b45309;
   --via-fg: #ffffff;
@@ -24,18 +42,22 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121311;
-    --surface: #1a1b19;
-    --surface-2: #242622;
-    --fg: #ecece6;
-    --muted: #a1a39a;
-    --line: #33352f;
-    --accent: #3fbfa8;
-    --accent-fg: #06201b;
+    /* Night asphalt: blue-grey, so the yellow plate and line colors stay the brightest things. */
+    --bg: #151922;
+    --surface: #1c212c;
+    --surface-2: #262c39;
+    --fg: #e9ecf1;
+    --muted: #9aa3b2;
+    --line: #333a48;
+    --signal: #ffc72c;
+    --signal-fg: #1e2433;
+    --ink: #e9ecf1;
+    --accent: #45c4a6;
+    --accent-fg: #062019;
     --warn-bg: #3a2e0f;
     --warn-fg: #ffd987;
     --warn-line: #6a5418;
-    --hidden-bg: #1f201d;
+    --hidden-bg: #1a1f28;
     --via: #f59e0b;
     --via-fg: #1b1300;
     --paint: #a78bfa;
@@ -50,6 +72,9 @@
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-signal: var(--signal);
+  --color-signal-fg: var(--signal-fg);
+  --color-ink: var(--ink);
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
   --color-warn-bg: var(--warn-bg);
@@ -60,12 +85,42 @@
   --color-via-fg: var(--via-fg);
   --color-paint: var(--paint);
   --color-paint-fg: var(--paint-fg);
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  /* Body: built for legibility (distinct I/l/1, 0/O), for reading on the move. */
+  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  /* Display: condensed signage face for the wordmark, headings, line numbers and timetable times. */
+  --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
   background: var(--bg);
   color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  h1 {
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+  h2 {
+    font-size: 1.2rem;
+    line-height: 1.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 dialog::backdrop {
