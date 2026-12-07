@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { rememberMapUrl } from '#lib/client/last-trip.ts';
 	import {
 		decodePolyline,
 		describeReason,
@@ -25,6 +27,7 @@
 	import { clock, prefsState } from '#lib/client/prefs.svelte.ts';
 	import { safetyState } from '#lib/client/safety.svelte.ts';
 	import { paintSettings } from '#lib/client/paint.svelte.ts';
+	import { layersState } from '#lib/client/layers.svelte.ts';
 	import { healthState, queryTiming } from '#lib/client/health.svelte.ts';
 	import { localInputValue, toBaIso } from '#lib/client/format.ts';
 	import { compareColors, type HoverLeg } from '#lib/client/compare.ts';
@@ -34,6 +37,7 @@
 	import ItineraryDetail from '#lib/components/ItineraryDetail.svelte';
 	import RouteCompare from '#lib/components/RouteCompare.svelte';
 	import PaintedRoute from '#lib/components/PaintedRoute.svelte';
+	import RouteBuilder from '#lib/components/RouteBuilder.svelte';
 	import InfoTip from '#lib/components/InfoTip.svelte';
 	import { HELP } from '#lib/client/help.ts';
 
@@ -110,6 +114,9 @@
 			q.set('time', whenLocal);
 		}
 		const next = q.size ? `?${q}` : '/';
+		// While Preferences is open over the map the URL is /preferences; leave it alone.
+		if (page.state.preferences) return;
+		rememberMapUrl(next.startsWith('?') ? `/${next}` : next);
 		if (location.search !== (q.size ? `?${q}` : '')) {
 			goto(next, { replace: true, shallow: true, reset: false });
 		}
@@ -282,9 +289,9 @@
 				: (ev?.groups.slice(0, 5).map((g) => g.best) ?? [])
 	);
 
-	// The safety grid is only needed once a route has been painted.
+	// The safety grid is fetched once the hotspots layer is on, or a painted route needs its street-safety figures.
 	$effect(() => {
-		if (drawing) safetyState.load();
+		if (drawing || layersState.visible('safety')) safetyState.load();
 	});
 
 	function startPainting() {
@@ -299,6 +306,7 @@
 	const round5 = (pts: LatLon[]) => pts.map(([a, b]) => [Math.round(a * 1e5) / 1e5, Math.round(b * 1e5) / 1e5] as LatLon);
 	function useDrawing(pts: LatLon[]) {
 		drawing = pts;
+		layersState.set('safety', true);
 		const [a, b] = [pts[0]!, pts.at(-1)!];
 		from = { lat: a[0], lon: a[1], label: 'Start of your painted route' };
 		to = { lat: b[0], lon: b[1], label: 'End of your painted route' };
@@ -525,6 +533,7 @@
 		</form>
 
 		<div class="space-y-3 p-4">
+			<RouteBuilder {from} {to} />
 			{#if status !== 'idle'}
 				<p class="text-xs text-muted tabular-nums" data-testid="query-timer" aria-live="off">
 					{status === 'loading' ? 'Searching' : 'Loading more'}… {(elapsedMs / 1000).toFixed(1)} s
@@ -752,7 +761,7 @@
 			paintAssist={paintSettings.assisted}
 			{drawing}
 			onpainted={painted}
-			safety={drawing && safetyState.grid && view !== 'list'
+			safety={safetyState.grid
 				? { grid: safetyState.grid, night: isNight(selected?.start ?? new Date().toISOString()) }
 				: null}
 		/>

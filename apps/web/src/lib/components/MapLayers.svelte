@@ -1,12 +1,14 @@
 <script lang="ts">
-	import { LAYER_INFO, layersState, type LayerId } from '#lib/client/layers.svelte.ts';
+	import { LAYER_INFO, OPT_IN, layersState, type LayerId } from '#lib/client/layers.svelte.ts';
+	import { safetyState } from '#lib/client/safety.svelte.ts';
 	import { HELP, LAYER_HELP } from '#lib/client/help.ts';
 	import InfoTip from './InfoTip.svelte';
 
 	/** Collapsible layer switcher over the map. Lists only the layers that have something to show. */
 	let { ids }: { ids: LayerId[] } = $props();
 	let open = $state(true);
-	const hiddenCount = $derived(ids.filter((id) => !layersState.visible(id)).length);
+	// Opt-in layers are off by default, so they don't count as "hidden".
+	const hiddenCount = $derived(ids.filter((id) => !OPT_IN.includes(id) && !layersState.visible(id)).length);
 </script>
 
 <div class="rounded-lg border border-line bg-surface/95 text-xs shadow-md backdrop-blur">
@@ -31,6 +33,10 @@
 						<input type="checkbox" checked={layersState.visible(id)} onchange={() => layersState.toggle(id)} />
 						<span class="w-4 text-center" aria-hidden="true">{LAYER_INFO[id].icon}</span>
 						{LAYER_INFO[id].label}
+						{#if id === 'safety' && layersState.visible(id)}
+							{#if safetyState.status === 'loading'}<span class="text-muted">loading…</span>
+							{:else if safetyState.status === 'missing'}<span class="text-warn-fg">unavailable</span>{/if}
+						{/if}
 					</label>
 					<InfoTip text={LAYER_HELP[id]} label={LAYER_INFO[id].label} />
 				</li>

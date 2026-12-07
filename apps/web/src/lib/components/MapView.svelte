@@ -19,6 +19,8 @@
 	import type { PlaceValue } from './PlaceInput.svelte';
 	import { LEG_KINDS, layersState, legKind, type LayerId } from '#lib/client/layers.svelte.ts';
 	import MapLayers from './MapLayers.svelte';
+	import LineOverlay from './LineOverlay.svelte';
+	import LinesPanel from './LinesPanel.svelte';
 	import { describeLeg, type HoverLeg } from '#lib/client/compare.ts';
 	import { hhmm, minutes } from '#lib/client/format.ts';
 
@@ -90,6 +92,7 @@
 	const STYLE = 'https://tiles.openfreemap.org/styles/positron';
 	const WALK = '#5b5d57';
 	const BIKE = '#0b6e5f';
+	const CAR = '#b45309';
 	const EMPTY = { type: 'FeatureCollection' as const, features: [] };
 	let el: HTMLDivElement;
 	let map = $state<MlMap | null>(null);
@@ -97,7 +100,7 @@
 
 	const decode = (l: Leg) =>
 		l.geometry ? polyline.decode(l.geometry).map(([lat, lon]) => [lon, lat] as [number, number]) : null;
-	const legColor = (l: Leg) => l.route?.color ?? (l.mode === 'BICYCLE' ? BIKE : WALK);
+	const legColor = (l: Leg) => l.route?.color ?? (l.mode === 'BICYCLE' ? BIKE : l.mode === 'CAR' ? CAR : WALK);
 
 	function lineFeatures(it: Itinerary) {
 		return it.legs.flatMap((l) => {
@@ -106,7 +109,8 @@
 			return [
 				{
 					type: 'Feature' as const,
-					properties: { id: it.id, transit: l.transit, kind: legKind(l), color: legColor(l) },
+					// solid: rides and car legs are drawn solid, walking and cycling dotted.
+					properties: { id: it.id, transit: l.transit, solid: l.transit || l.mode === 'CAR', kind: legKind(l), color: legColor(l) },
 					geometry: { type: 'LineString' as const, coordinates: coords }
 				}
 			];
@@ -146,7 +150,8 @@
 		if (itinerary?.legs.some((l) => l.transit)) ids.push('stops');
 		if (others.length) ids.push('alternatives');
 		if (drawing?.length) ids.push('drawing');
-		if (safety) ids.push('safety');
+		// Hotspots are a background layer: always offered, whatever is planned.
+		ids.push('safety');
 		return ids;
 	});
 
@@ -168,6 +173,8 @@
 		const hover = new Popup({ closeButton: false, closeOnClick: false, offset: 8 });
 		m.on('click', (e) => {
 			if (paintMode) return;
+			// A stop of a line shown on the map opens its own popup (LineOverlay) instead of placing a point.
+			if (m.getLayer('jt-line-stops') && m.queryRenderedFeatures(e.point, { layers: ['jt-line-stops'] }).length) return;
 			// Clicking a dimmed alternative selects it instead of placing a point.
 			const hit = m.getLayer('alt-hit') ? m.queryRenderedFeatures(e.point, { layers: ['alt-hit'] })[0] : undefined;
 			if (hit && onselect) return onselect(String(hit.properties.id));
@@ -250,8 +257,8 @@
 				paint: {
 					'line-color': ['get', 'color'],
 					'line-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.75, 0.3],
-					'line-width': ['case', ['get', 'transit'], 4, 2],
-					'line-dasharray': ['case', ['get', 'transit'], ['literal', [1, 0]], ['literal', [1, 1.5]]]
+					'line-width': ['case', ['get', 'solid'], 4, 2],
+					'line-dasharray': ['case', ['get', 'solid'], ['literal', [1, 0]], ['literal', [1, 1.5]]]
 				},
 				layout: { 'line-cap': 'round', 'line-join': 'round' }
 			});
@@ -276,8 +283,8 @@
 				source: 'route',
 				paint: {
 					'line-color': ['get', 'color'],
-					'line-width': ['case', ['get', 'transit'], 5, 3],
-					'line-dasharray': ['case', ['get', 'transit'], ['literal', [1, 0]], ['literal', [1, 1.5]]]
+					'line-width': ['case', ['get', 'solid'], 5, 3],
+					'line-dasharray': ['case', ['get', 'solid'], ['literal', [1, 0]], ['literal', [1, 1.5]]]
 				},
 				layout: { 'line-cap': 'round', 'line-join': 'round' }
 			});
@@ -586,3 +593,7 @@
 		<MapLayers ids={present} />
 	</div>
 {/if}
+{#if map}<LineOverlay {map} />{/if}
+<div class="absolute bottom-8 left-2 z-10">
+	<LinesPanel />
+</div>

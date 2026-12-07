@@ -163,6 +163,7 @@ export function normalizePlan(
         durationS: e.node.duration,
         walkDistanceM: sum((l) => l.mode === "WALK"),
         bikeDistanceM: sum((l) => l.mode === "BICYCLE"),
+        carDistanceM: sum((l) => l.mode === "CAR"),
         transfers: transfersOf(e.node.numberOfTransfers, legs),
         waitingS: e.node.waitingTime ?? 0,
         generalizedCost: e.node.generalizedCost ?? e.node.duration,
@@ -180,4 +181,22 @@ export function normalizePlan(
     routingErrors: pc.routingErrors,
     approximateFeeds: [...approximateFeeds].sort(),
   };
+}
+
+/**
+ * One result from the main search and the extra ones (OtpRequest.extraSearches): itineraries of all, without
+ * duplicates; paging (the cursor) and the routing errors of the main search, which is the one "load more" continues.
+ * An extra search's errors only matter when nothing was found at all, e.g. NO_DIRECT_MODE_CONNECTION for a car
+ * trip next to transit results is not worth showing.
+ */
+export function mergePlans(main: NormalizedPlan, extras: readonly NormalizedPlan[]): NormalizedPlan {
+  const seen = new Set<string>();
+  const itineraries = [main, ...extras]
+    .flatMap((p) => p.itineraries)
+    .filter((i) => (seen.has(i.id) ? false : (seen.add(i.id), true)));
+  const codes = new Set(main.routingErrors.map((e) => e.code));
+  const routingErrors = itineraries.length
+    ? main.routingErrors
+    : [...main.routingErrors, ...extras.flatMap((p) => p.routingErrors.filter((e) => !codes.has(e.code) && (codes.add(e.code), true)))];
+  return { ...main, itineraries, routingErrors };
 }

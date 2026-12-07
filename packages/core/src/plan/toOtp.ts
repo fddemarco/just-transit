@@ -1,4 +1,4 @@
-import type { Prefs, TransitModeKey, LineRef } from "../prefs/schema.ts";
+import type { Prefs, TransitModeKey, LineRef, VehicleKind } from "../prefs/schema.ts";
 import { splitUnavailable } from "../prefs/unavailable.ts";
 import { MAX_VIA_STOPS, type PlanQuery, type ViaStop } from "./types.ts";
 
@@ -35,12 +35,101 @@ export const MODE_LABEL: Record<TransitModeKey, string> = {
   tram: "Tram",
 };
 
+export const VEHICLE_LABEL: Record<VehicleKind, string> = { ...MODE_LABEL, car: "Car" };
+
 const kmh = (v: number) => `${v.toLocaleString("en")} km/h`;
 const lineList = (ls: LineRef[]) => ls.map((l) => l.label).join(", ");
 
 export interface OtpRequest {
+  /** The main search: transit plus walking (or the only search when no transit mode is usable). */
   variables: Record<string, unknown>;
+  /**
+   * More searches to run next to the main one, each with the same variables but these `modes`, and merged into one
+   * result (see mergePlans). OTP takes one direct street mode per search, so cycling or driving the whole way is a
+   * search of its own, and a transit leg's access or egress takes at most two modes (WALK + one), so a car next to a
+   * bike gets its own transit search. Not used for "load more": a cursor only continues the main search.
+   */
+  extraSearches: ExtraSearch[];
   applied: Applied[];
+}
+
+export interface ExtraSearch {
+  name: "bike" | "car" | "carTransit";
+  modes: Record<string, unknown>;
+}
+
+const BIKE_DIRECT = { own: "BICYCLE", ecobici: "BICYCLE_RENTAL" } as const;
+const BIKE_ACCESS = { own: ["BICYCLE_PARKING"], ecobici: ["BICYCLE_RENTAL"] } as const;
+const BIKE_EGRESS = { own: [], ecobici: ["BICYCLE_RENTAL"] } as const;
+/**
+ * Ride: dropped off at the first stop / picked up at the last. Own car: no park-and-ride (CAR_PARKING): the CABA graph
+ * has a single car park tagged park_ride in OSM, so every such route drove to it, and it crowded out the plain transit
+ * routes. Driving the whole way is the "car" direct search.
+ */
+const CAR_ACCESS = { own: [], ride: ["CAR_DROP_OFF"] } as const;
+const CAR_EGRESS = { own: [], ride: ["CAR_PICKUP"] } as const;
+
+/**
+ * The OTP searches for these preferences: the main one first (transit + walking, or walking only), then the extra
+ * ones. Keeps to what OTP 2.10 accepts at run time, which the GraphQL schema doesn't say (checkOtpModes).
+ */
+export function planSearches(
+  prefs: Prefs,
+  modeKeys: TransitModeKey[],
+): Array<{ name: "main" | ExtraSearch["name"]; modes: Record<string, unknown> }> {
+  const bike = prefs.bike.kind;
+  const car = prefs.car.kind;
+  const transit = modeKeys.flatMap((m) => OTP_TRANSIT_MODES[m]).map((mode) => ({ mode }));
+  const transitModes = (access: readonly string[], egress: readonly string[]) => ({
+    access: ["WALK", ...access],
+    egress: ["WALK", ...egress],
+    transfer: ["WALK"],
+    transit,
+  });
+  const bikeAccess = bike === "none" ? [] : BIKE_ACCESS[bike];
+  const bikeEgress = bike === "none" ? [] : BIKE_EGRESS[bike];
+  const carAccess = car === "none" ? [] : CAR_ACCESS[car];
+  const carEgress = car === "none" ? [] : CAR_EGRESS[car];
+  // WALK + one more mode per leg: the bike takes the main search, and a car that needs a transit search of its own
+  // (taxi to / from the stops) gets one.
+  const carInMain = bike === "none";
+
+  const out: ReturnType<typeof planSearches> = [];
+  if (modeKeys.length === 0) {
+    out.push({ name: "main", modes: { directOnly: true, direct: ["WALK"] } });
+  } else {
+    out.push({
+      name: "main",
+      modes: {
+        direct: ["WALK"],
+        transit: carInMain ? transitModes(carAccess, carEgress) : transitModes(bikeAccess, bikeEgress),
+      },
+    });
+  }
+  if (bike !== "none") out.push({ name: "bike", modes: { directOnly: true, direct: [BIKE_DIRECT[bike]] } });
+  if (car !== "none") {
+    out.push({ name: "car", modes: { directOnly: true, direct: ["CAR"] } });
+    if (!carInMain && carAccess.length && modeKeys.length) {
+      out.push({ name: "carTransit", modes: { transitOnly: true, transit: transitModes(carAccess, carEgress) } });
+    }
+  }
+  return out;
+}
+
+/**
+ * Rules OTP 2.10 enforces when it runs a search (BadRequestError), beyond the GraphQL schema. Returns the problems.
+ */
+export function checkOtpModes(modes: Record<string, any>): string[] {
+  const out: string[] = [];
+  const direct: string[] = modes.direct ?? [];
+  if (direct.length > 1) out.push(`only one direct mode per search, got ${direct.join(", ")}`);
+  for (const leg of ["access", "egress", "transfer"] as const) {
+    const ms: string[] = modes.transit?.[leg] ?? [];
+    if (ms.length > 2) out.push(`at most two ${leg} modes, got ${ms.join(", ")}`);
+    if (ms.length === 2 && !ms.includes("WALK")) out.push(`${leg} modes must include WALK: ${ms.join(", ")}`);
+    if (ms.includes("CAR_PICKUP") && !ms.includes("WALK")) out.push("CAR_PICKUP needs WALK");
+  }
+  return out;
 }
 
 export function toOtp(prefs: Prefs, q: PlanQuery, now: Date): OtpRequest {
@@ -76,19 +165,8 @@ export function toOtp(prefs: Prefs, q: PlanQuery, now: Date): OtpRequest {
     });
   }
 
-  /* Street modes for access/egress/direct, depending on the bike setting. */
-  const access = ["WALK"];
-  const egress = ["WALK"];
-  const direct = ["WALK"];
-  if (prefs.bike.kind === "own") {
-    // Own bike: ride to a station and park it (bikes generally can't ride colectivos), or ride all the way.
-    access.push("BICYCLE_PARKING");
-    direct.push("BICYCLE");
-  } else if (prefs.bike.kind === "ecobici") {
-    access.push("BICYCLE_RENTAL");
-    egress.push("BICYCLE_RENTAL");
-    direct.push("BICYCLE_RENTAL");
-  }
+  /* Street modes: walking always; bike and car add their own access/egress and direct searches (planSearches). */
+  const searches = planSearches(prefs, modeKeys);
   if (prefs.bike.kind !== "none") {
     applied.push({
       where: "router",
@@ -101,25 +179,25 @@ export function toOtp(prefs: Prefs, q: PlanQuery, now: Date): OtpRequest {
       otpField: "modes.transit.access / egress, modes.direct",
     });
   }
-
-  const modes: Record<string, unknown> =
-    modeKeys.length === 0
-      ? { directOnly: true, direct }
-      : {
-          direct,
-          transit: {
-            access,
-            egress,
-            transfer: ["WALK"],
-            transit: modeKeys.flatMap((m) => OTP_TRANSIT_MODES[m]).map((mode) => ({ mode })),
-          },
-        };
+  if (prefs.car.kind !== "none") {
+    applied.push({
+      where: "router",
+      pref: "car.kind",
+      label: "Car",
+      value:
+        prefs.car.kind === "own"
+          ? "Own car: drive the whole way"
+          : "Taxi, remis or a lift: the whole way, or dropped off at the first stop / picked up at the last",
+      otpField: "modes.transit.access / egress, modes.direct",
+    });
+  }
+  const modes = searches[0]!.modes;
   if (modeKeys.length === 0) {
     applied.push({
       where: "router",
       pref: "modes",
       label: "No public transport",
-      value: "All modes are disabled or unavailable: only walking or cycling trips are searched",
+      value: "All modes are disabled or unavailable: only walking, cycling or driving trips are searched",
       otpField: "modes.directOnly",
     });
   }
@@ -195,6 +273,17 @@ export function toOtp(prefs: Prefs, q: PlanQuery, now: Date): OtpRequest {
     );
   }
 
+  if (prefs.car.kind !== "none") {
+    street.car = { reluctance: prefs.car.reluctance };
+    applied.push({
+      where: "router",
+      pref: "car.reluctance",
+      label: "Car reluctance",
+      value: `×${prefs.car.reluctance}`,
+      otpField: "preferences.street.car.reluctance",
+    });
+  }
+
   const transit: Record<string, unknown> = {
     transfer: { cost: prefs.transfers.costSeconds },
   };
@@ -234,7 +323,8 @@ export function toOtp(prefs: Prefs, q: PlanQuery, now: Date): OtpRequest {
   if (q.after) variables.after = q.after;
   if (q.via?.length) variables.via = toOtpVia(q.via);
 
-  return { variables, applied };
+  const extraSearches = searches.slice(1) as ExtraSearch[];
+  return { variables, extraSearches, applied };
 }
 
 /**
@@ -268,6 +358,7 @@ export function routerKey(prefs: Prefs, now: Date): string {
     to: { lat: 0, lon: 0 },
     dateTime: { type: "depart", at: "1970-01-01T00:00:00Z" },
   };
-  const { modes, preferences, first } = toOtp(prefs, probe, now).variables;
-  return JSON.stringify({ modes, preferences, first });
+  const { variables, extraSearches } = toOtp(prefs, probe, now);
+  const { modes, preferences, first } = variables;
+  return JSON.stringify({ modes, preferences, first, extra: extraSearches });
 }
