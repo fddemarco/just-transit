@@ -164,6 +164,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: gcp
+    env:
+      # Turning things off must never be blocked by a missing app setting. Terraform validates every variable, even
+      # when destroying, but these values don't matter then: the sign-in list is deleted along with the app.
+      TF_VAR_web_allowed_emails: ${{ vars.WEB_ALLOWED_EMAILS || 'unset@example.invalid' }}
     steps:
       - name: Confirm
         env:
