@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import { z } from 'zod';
 import { MAX_VIA_STOPS, Prefs, mergePaintResults, paintSearchPrefs, toOtp } from '@just-transit/core';
 import { OtpUnavailableError, plan } from '#lib/server/otp.ts';
+import { log } from '#lib/server/telemetry.ts';
 import type { RequestHandler } from './$types';
 
 const Coord = z.object({
@@ -68,7 +69,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		return json({ ...(await plan(variables)), applied });
 	} catch (e) {
 		if (e instanceof OtpUnavailableError) return json({ error: e.message }, { status: 503 });
-		console.error('plan failed', e);
+		log('ERROR', `plan failed: ${(e as Error).message}`, { stack: (e as Error).stack });
 		return json({ error: 'The trip planner returned an error.' }, { status: 502 });
 	}
 };

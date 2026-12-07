@@ -136,3 +136,16 @@ export const ROUTES_QUERY = /* GraphQL */ `
     }
   }
 `;
+
+/**
+ * Health probe: the cheapest query that needs a loaded graph. OTP only answers GraphQL once the graph is loaded, and
+ * the range says whether the timetables still cover today (an expired range plans walking-only trips).
+ */
+export const HEALTH_QUERY = /* GraphQL */ `
+  query Health {
+    serviceTimeRange {
+      start
+      end
+    }
+  }
+`;
