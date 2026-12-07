@@ -7,6 +7,8 @@
 </script>
 
 <script lang="ts">
+	import { locate } from '#lib/client/geolocate.ts';
+
 	interface GeoResult extends PlaceValue {
 		detail: string;
 		source: string;
@@ -35,6 +37,7 @@
 
 	function oninput() {
 		typed = true;
+		locError = null;
 		if (!text) value = null;
 		clearTimeout(timer);
 		ctl?.abort();
@@ -57,6 +60,20 @@
 	function pick(r: PlaceValue) {
 		value = { label: r.label, lat: r.lat, lon: r.lon };
 		open = false;
+		locError = null;
+	}
+
+	let locating = $state(false);
+	let locError = $state<string | null>(null);
+
+	async function useMyLocation() {
+		if (locating) return;
+		locating = true;
+		locError = null;
+		const r = await locate();
+		locating = false;
+		if (r.ok) pick({ label: 'My location', lat: r.lat, lon: r.lon });
+		else locError = r.message;
 	}
 </script>
 
@@ -78,15 +95,16 @@
 					type="button"
 					title="Use my location"
 					aria-label="Use my location"
-					class="rounded-md border border-line px-2 text-sm hover:bg-surface-2"
-					onclick={() =>
-						navigator.geolocation?.getCurrentPosition((p) =>
-							pick({ label: 'My location', lat: p.coords.latitude, lon: p.coords.longitude })
-						)}>◎</button
+					aria-busy={locating}
+					disabled={locating}
+					class={['rounded-md border border-line px-2 text-sm hover:bg-surface-2', locating && 'animate-pulse']}
+					onclick={useMyLocation}>◎</button
 				>
 			{/if}
 	</div>
 	{#if busy}<span class="absolute top-8 right-12 text-xs text-muted">searching…</span>{/if}
+	{#if locating}<p class="mt-1 text-xs text-muted" role="status">Finding your location…</p>{/if}
+	{#if locError}<p class="mt-1 text-xs text-warn-fg" role="alert">{locError}</p>{/if}
 	{#if open && results.length}
 		<ul class="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-md border border-line bg-surface shadow-lg">
 			{#each results as r (`${r.lat},${r.lon}`)}

@@ -2,6 +2,7 @@
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import UnavailableBar from '#lib/components/UnavailableBar.svelte';
+	import StatusIndicator from '#lib/components/StatusIndicator.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -21,7 +22,8 @@
 		<a href="/" class="font-semibold tracking-tight">just transit</a>
 		<!-- Always visible on every screen: what the user declared as not running. -->
 		<UnavailableBar />
-		<nav class="ml-auto text-sm">
+		<nav class="ml-auto flex items-center gap-1 text-sm">
+			<StatusIndicator />
 			<a href="/preferences" class="rounded px-2 py-1 text-muted hover:bg-surface-2 hover:text-fg">
 				Preferences
 			</a>
