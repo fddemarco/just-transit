@@ -27,6 +27,7 @@
 	import { paintSettings } from '#lib/client/paint.svelte.ts';
 	import { healthState, queryTiming } from '#lib/client/health.svelte.ts';
 	import { localInputValue, toBaIso } from '#lib/client/format.ts';
+	import { compareColors, type HoverLeg } from '#lib/client/compare.ts';
 	import PlaceInput, { type PlaceValue } from '#lib/components/PlaceInput.svelte';
 	import MapView from '#lib/components/MapView.svelte';
 	import ItinerarySummary from '#lib/components/ItinerarySummary.svelte';
@@ -243,13 +244,6 @@
 			: []
 	);
 
-	const selected = $derived<Ranked | null>(
-		all.find((i) => i.id === selectedId) ??
-			(view === 'paint' ? yourMatch?.itinerary : null) ??
-			ev?.groups[0]?.best ??
-			null
-	);
-
 	const rankOf = (id: string) => {
 		const i = ev?.groups.findIndex((g) => g.best.id === id || g.similar.some((s) => s.id === id)) ?? -1;
 		return i >= 0 ? i + 1 : null;
@@ -260,14 +254,29 @@
 			: compareIds.flatMap((id) => all.filter((i) => i.id === id))
 	);
 	const isCompared = (id: string) => compared.some((c) => c.id === id);
+	// In compare view the selection is always one of the compared routes.
+	const selected = $derived<Ranked | null>(
+		all.find((i) => i.id === selectedId && (view !== 'compare' || isCompared(i.id))) ??
+			(view === 'paint' ? yourMatch?.itinerary : null) ??
+			(view === 'compare' ? compared[0] : null) ??
+			ev?.groups[0]?.best ??
+			null
+	);
+
 	function toggleCompare(id: string) {
 		const ids = compared.map((c) => c.id);
 		compareIds = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id].slice(-MAX_COMPARE);
 	}
-	/** Dimmed on the map: the compared routes in compare view, the other options' best departures in the list. */
+	const compareLabel = (id: string) => (id === yourMatch?.itinerary.id ? '✎ Yours' : null);
+	const compareName = (id: string) => compareLabel(id) ?? `#${rankOf(id) ?? '–'}`;
+	/** One color per compared route (map, timeline and table). */
+	const compareColor = $derived(compareColors(compared.map((c) => c.id), rankOf));
+	/** The leg under the pointer in the comparison (list or map). */
+	let hoverLeg = $state<HoverLeg | null>(null);
+	/** Dimmed on the map: the other options' best departures in the list. Compare view draws its own. */
 	const mapAlternatives = $derived(
 		view === 'compare'
-			? compared
+			? []
 			: view === 'paint'
 				? [...(yourMatch ? [yourMatch.itinerary] : []), ...suggested]
 				: (ev?.groups.slice(0, 5).map((g) => g.best) ?? [])
@@ -584,10 +593,13 @@
 						<RouteCompare
 							routes={compared}
 							{rankOf}
-							labelOf={(id) => (id === yourMatch?.itinerary.id ? '✎ Yours' : null)}
+							labelOf={compareLabel}
 							selectedId={selected?.id ?? null}
 							onselect={(id) => (selectedId = id)}
 							onremove={toggleCompare}
+							colors={compareColor}
+							{hoverLeg}
+							onhoverleg={(h) => (hoverLeg = h)}
 						/>
 					{:else}
 						<p class="text-sm text-muted">Nothing to compare yet. Tick “Compare” on routes in the list.</p>
@@ -727,8 +739,13 @@
 			{from}
 			{to}
 			viaStops={filledStops.map((s) => s.place)}
-			itinerary={selected}
+			itinerary={view === 'compare' ? null : selected}
 			alternatives={mapAlternatives}
+			compare={view === 'compare'
+				? { routes: compared, colors: compareColor, label: compareName, selectedId: selected?.id ?? null }
+				: null}
+			{hoverLeg}
+			onhoverleg={(h) => (hoverLeg = h)}
 			onpick={pickOnMap}
 			onselect={(id) => (selectedId = id)}
 			paintMode={painting}
