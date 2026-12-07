@@ -7,6 +7,8 @@ import {
   score,
   type Ranked,
   type Reason,
+  countTransfers,
+  walkingTransfers,
 } from "./rules.ts";
 import type { Applied } from "./toOtp.ts";
 import type { Itinerary } from "./types.ts";
@@ -96,6 +98,8 @@ export function evaluatePlan(itineraries: Itinerary[], prefs: Prefs): Evaluation
     }
     const ranked: Ranked = {
       ...it,
+      transfers: countTransfers(it, prefs),
+      walkingTransfers: walkingTransfers(it),
       score: score(it, prefs),
       similarToOther: otpReasons.some((r) => r.kind === "otp" && r.category === "similar"),
     };

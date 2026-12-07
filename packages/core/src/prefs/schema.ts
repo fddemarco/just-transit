@@ -91,6 +91,14 @@ export const Prefs = z.object({
      * 1 = single mode (e.g. bus only, any number of buses). Defaulted for older saved profiles.
      */
     maxVehicleTypes: z.number().int().min(1).max(VEHICLE_KINDS.length).nullable().default(null),
+    /**
+     * Whether walking between two stops counts as a transfer of its own. Off (default): a transfer is a change of
+     * vehicle, so bus → walk → bus is 1 transfer, the same as changing buses at one stop. On: that walk is one more
+     * transfer (bus → walk → bus = 2), in the transfer limit, the "fewest transfers" order, the cost per transfer and
+     * the counts shown. Walks to the first stop, from the last stop and to/from an intermediate stop never count.
+     * Applied after searching (not sent to OTP). Defaulted for older saved profiles.
+     */
+    countWalking: z.boolean().default(false),
   }),
   bike: z.object({
     /** none: no bike. own: ride your bike (park at a station or ride all the way). ecobici: rent. */
@@ -134,7 +142,7 @@ export const DEFAULT_PREFS: Prefs = {
   modes: { bus: true, subway: true, train: true, tram: true },
   lines: { preferred: [], avoided: [], banned: [] },
   walk: { speedKmh: 4.8, reluctance: 2, maxTotalMeters: null, maxPerTransferMeters: null },
-  transfers: { costSeconds: 300, max: null, maxVehicleTypes: null },
+  transfers: { costSeconds: 300, max: null, maxVehicleTypes: null, countWalking: false },
   bike: { kind: "none", speedKmh: 15, reluctance: 2, maxTotalMeters: null },
   car: { kind: "none", reluctance: 2 },
   accessibility: { wheelchair: false },

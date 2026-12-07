@@ -94,6 +94,7 @@
 		<ul class="mt-1 space-y-0.5 pl-4">
 			<li>Router cost (time weighted by walking and transfers): {minutes(it.score.base)}</li>
 			{#if it.score.preferredBonus > 0}<li>Preferred-line bonus: −{minutes(it.score.preferredBonus)}</li>{/if}
+			{#if it.score.walkingTransferPenalty > 0}<li>Walking between stops counted as {it.walkingTransfers === 1 ? 'a transfer' : `${it.walkingTransfers} transfers`}: +{minutes(it.score.walkingTransferPenalty)}</li>{/if}
 			{#if it.score.avoidedPenalty > 0}<li>Avoided-line penalty: +{minutes(it.score.avoidedPenalty)}</li>{/if}
 			<li>Final score: {minutes(it.score.adjusted)}</li>
 		</ul>

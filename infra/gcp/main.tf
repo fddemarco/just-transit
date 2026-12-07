@@ -1,14 +1,17 @@
 # Just Transit on Google Cloud: the web app on Cloud Run, and the routing server (OTP) on a free e2-micro VM that
 # accepts no traffic from the internet.
 #
-#   browser ──HTTPS──▶ Cloud Run "just-transit" (SvelteKit) ──Direct VPC egress──▶ VM 10.10.0.10:8080 (OTP, no public IP)
+#   browser ──HTTPS + Google sign-in (IAP)──▶ Cloud Run "just-transit" (SvelteKit) ──Direct VPC egress──▶ VM :8080 (OTP)
 #
+# Only the Google accounts in var.web_allowed_emails get past IAP; everyone else is turned away by Google before the
+# app runs.
 # Only addresses in the private subnet (the VM and the web app's VPC egress) may reach OTP. The VM reaches the internet
 # (apt, Docker Hub, GitHub releases) through Cloud NAT, outbound only.
 
 data "google_project" "this" {}
 
 locals {
+  web_members = [for e in split(",", var.web_allowed_emails) : "user:${trimspace(e)}" if trimspace(e) != ""]
   services = [
     "compute.googleapis.com",
     "run.googleapis.com",
@@ -206,11 +209,11 @@ resource "google_service_account" "web" {
 }
 
 resource "google_cloud_run_v2_service" "web" {
-  name                 = "just-transit"
-  location             = var.region
-  ingress              = "INGRESS_TRAFFIC_ALL"
-  invoker_iam_disabled = true # a public website: anyone may load it, no Google sign-in
-  deletion_protection  = false
+  name                = "just-transit"
+  location            = var.region
+  ingress             = "INGRESS_TRAFFIC_ALL" # reachable, but IAP admits only signed-in, allowed Google accounts
+  iap_enabled         = true
+  deletion_protection = false
 
   template {
     service_account                  = google_service_account.web.email
@@ -260,4 +263,20 @@ resource "google_cloud_run_v2_service" "web" {
   }
 
   depends_on = [google_project_service.this]
+}
+
+# IAP checks the visitor's Google account, then calls the service as its own service agent.
+resource "google_cloud_run_v2_service_iam_member" "iap_invoker" {
+  name     = google_cloud_run_v2_service.web.name
+  location = google_cloud_run_v2_service.web.location
+  role     = "roles/run.invoker"
+  member   = "serviceAccount:service-${data.google_project.this.number}@gcp-sa-iap.iam.gserviceaccount.com"
+}
+
+# Who may open the app. Authoritative: anyone not in the list loses access on the next apply.
+resource "google_iap_web_cloud_run_service_iam_binding" "web_users" {
+  cloud_run_service_name = google_cloud_run_v2_service.web.name
+  location               = google_cloud_run_v2_service.web.location
+  role                   = "roles/iap.httpsResourceAccessor"
+  members                = local.web_members
 }

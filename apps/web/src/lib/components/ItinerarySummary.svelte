@@ -8,6 +8,8 @@
 	const bike = $derived(it.legs.some((l) => l.mode === 'BICYCLE'));
 	const car = $derived(it.legs.some((l) => l.mode === 'CAR'));
 	const approx = $derived(it.legs.some((l) => l.approximateTimes));
+	/** Set on evaluated itineraries (Ranked): transfers that include walking between stops. */
+	const walking = $derived('walkingTransfers' in it && typeof it.walkingTransfers === 'number' ? it.walkingTransfers : 0);
 	const stops = $derived(it.legs.slice(0, -1).filter((l) => l.to.via).length);
 </script>
 
@@ -32,5 +34,9 @@
 	{#if it.bikeDistanceM > 0}<span>🚲 {meters(it.bikeDistanceM)}</span>{/if}
 	{#if it.carDistanceM > 0}<span>🚗 {meters(it.carDistanceM)}</span>{/if}
 	{#if stops}<span>📍 {stops} {stops === 1 ? 'stop' : 'stops'}</span>{/if}
-	<span>{it.transfers === 0 ? 'no transfers' : `${it.transfers} transfer${it.transfers > 1 ? 's' : ''}`}</span>
+	<span title={walking ? `${walking} of the transfers ${walking === 1 ? 'includes' : 'include'} walking between stops` : undefined}
+		>{it.transfers === 0 ? 'no transfers' : `${it.transfers} transfer${it.transfers > 1 ? 's' : ''}`}{walking
+			? ` (${walking} on foot)`
+			: ''}</span
+	>
 </span>
