@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Runs as root on every boot (GCE startup script, rendered by Terraform). Idempotent: first boot installs and starts
+# everything; later boots only make sure OTP is up. Logs: `sudo journalctl -u google-startup-scripts` on the VM.
+set -euo pipefail
+
+REPO_URL='${repo_url}'
+GIT_REF='${git_ref}'
+OTP_HEAP='${otp_heap}'
+SWAP_GB='${swap_gb}'
+APP=/opt/just-transit
+
+# 1. Swap: on a 1 GB VM, OTP (~0.65 GB) + Docker (~0.14 GB) + the OS sit right at the limit.
+if [ "$SWAP_GB" -gt 0 ] && ! swapon --show=NAME --noheadings | grep -qx /swapfile; then
+  if [ ! -f /swapfile ]; then
+    fallocate -l "$${SWAP_GB}G" /swapfile
+    chmod 600 /swapfile
+    mkswap /swapfile
+  fi
+  swapon /swapfile
+  grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  echo 'vm.swappiness=10' > /etc/sysctl.d/99-just-transit.conf
+  sysctl -q -p /etc/sysctl.d/99-just-transit.conf
+fi
+
+# 2. Docker Engine + Compose from Docker's official apt repository, and the tools download-graph.sh uses.
+if ! command -v docker >/dev/null || ! docker compose version >/dev/null 2>&1; then
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -q
+  apt-get install -y -q ca-certificates curl git zstd python3
+  install -m 0755 -d /etc/apt/keyrings
+  curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+  chmod a+r /etc/apt/keyrings/docker.asc
+  codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+  printf 'Types: deb\nURIs: https://download.docker.com/linux/debian\nSuites: %s\nComponents: stable\nSigned-By: /etc/apt/keyrings/docker.asc\n' \
+    "$codename" > /etc/apt/sources.list.d/docker.sources
+  apt-get update -q
+  apt-get install -y -q docker-ce docker-ce-cli containerd.io docker-compose-plugin
+  systemctl enable --now docker
+fi
+
+# 3. The repo (compose.yaml, the pinned OTP image and the graph scripts). Not pulled on boot, so a reboot never
+#    changes what runs; the monthly refresh below pulls.
+if [ ! -d "$APP/.git" ]; then
+  git clone --depth 1 --branch "$GIT_REF" "$REPO_URL" "$APP"
+fi
+# Compose reads OTP_HEAP from the .env next to compose.yaml.
+echo "OTP_HEAP=$OTP_HEAP" > "$APP/.env"
+
+# 4. Graph: downloaded once from the repo's otp-graph release; the refresh timer replaces it.
+[ -s "$APP/infra/otp/data/graph.obj" ] || "$APP/infra/otp/scripts/download-graph.sh"
+
+# 5. Monthly refresh: new code, the published graph, recreate OTP. Graphs change at most every few months.
+printf '%s\n' \
+  '[Unit]' \
+  'Description=Refresh the Just Transit OTP graph' \
+  'After=docker.service network-online.target' \
+  'Wants=network-online.target' \
+  '' \
+  '[Service]' \
+  'Type=oneshot' \
+  "WorkingDirectory=$APP" \
+  'ExecStart=/usr/bin/git pull -q --ff-only' \
+  "ExecStart=$APP/infra/otp/scripts/download-graph.sh" \
+  'ExecStart=/usr/bin/docker compose up -d --force-recreate otp' \
+  > /etc/systemd/system/just-transit-refresh.service
+printf '%s\n' \
+  '[Unit]' \
+  'Description=Monthly Just Transit graph refresh' \
+  '' \
+  '[Timer]' \
+  'OnCalendar=monthly' \
+  'RandomizedDelaySec=6h' \
+  'Persistent=true' \
+  '' \
+  '[Install]' \
+  'WantedBy=timers.target' \
+  > /etc/systemd/system/just-transit-refresh.timer
+systemctl daemon-reload
+systemctl enable --now just-transit-refresh.timer
+
+# 6. Start (or keep) OTP. `restart: unless-stopped` in compose.yaml brings it back after crashes and reboots.
+cd "$APP"
+docker compose up -d otp
+echo "just-transit: OTP starting on :8080 (ready in about a minute)"

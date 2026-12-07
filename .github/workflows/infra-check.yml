@@ -1,0 +1,51 @@
+# Offline checks of infra/gcp on pull requests: formatting, validation, the plan tests (mocked provider, no GCP
+# access) and a Checkov security scan. Read-only: no credentials, no deploys, nothing written to the repo.
+name: infra-check
+
+on:
+  pull_request:
+    paths:
+      - infra/gcp/**
+      - .github/workflows/infra*.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra/gcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "~1.17"
+          terraform_wrapper: false
+
+      - name: Format
+        run: terraform fmt -check -recursive
+
+      - name: Validate and test
+        run: |
+          terraform init -backend=false -lockfile=readonly
+          terraform validate
+          terraform test
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+
+      - name: Checkov
+        run: |
+          pip install --quiet checkov==3.4.14
+          checkov -d . --framework terraform --compact --quiet --skip-download
+
+      - name: Bootstrap script
+        run: bash -n bootstrap.sh
