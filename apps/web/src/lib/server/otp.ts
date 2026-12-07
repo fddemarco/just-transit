@@ -1,4 +1,9 @@
-import { OTP_URL } from '$app/env/private';
+import {
+	GCP_SERVICE_ACCOUNT_EMAIL,
+	GCP_WORKLOAD_IDENTITY_PROVIDER,
+	OTP_URL
+} from '$app/env/private';
+import { getRequestEvent } from '$app/server';
 import {
 	PLAN_QUERY,
 	ROUTES_QUERY,
@@ -12,6 +17,7 @@ import {
 	type OtpRoute
 } from '@just-transit/core';
 import { fixturePlan, fixtureRoutes } from './fixture.ts';
+import { createIdTokenSource } from './google-id-token.ts';
 
 export type Source = 'otp' | 'fixture';
 
@@ -21,6 +27,37 @@ function config(): { source: Source; url: string } {
 	if (!OTP_URL) throw new OtpUnavailableError('OTP_URL is not configured on the server.');
 	if (OTP_URL === 'fixture') return { source: 'fixture', url: OTP_URL };
 	return { source: 'otp', url: OTP_URL.replace(/\/$/, '') };
+}
+
+/** Authorization for the Cloud Run gateway, or none for a directly reachable OTP (local, or a private network). */
+let idToken: (() => Promise<string>) | null | undefined;
+function authorization(url: string): Promise<string> | null {
+	if (idToken === undefined) {
+		if (!GCP_WORKLOAD_IDENTITY_PROVIDER !== !GCP_SERVICE_ACCOUNT_EMAIL) {
+			throw new OtpUnavailableError(
+				'Set both GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_SERVICE_ACCOUNT_EMAIL, or neither.'
+			);
+		}
+		idToken =
+			GCP_WORKLOAD_IDENTITY_PROVIDER && GCP_SERVICE_ACCOUNT_EMAIL
+				? createIdTokenSource(
+						{
+							provider: GCP_WORKLOAD_IDENTITY_PROVIDER,
+							serviceAccount: GCP_SERVICE_ACCOUNT_EMAIL,
+							audience: url
+						},
+						{
+							fetch,
+							// Vercel puts the Function's OIDC token on each request; builds get VERCEL_OIDC_TOKEN.
+							subjectToken: () =>
+								getRequestEvent().request.headers.get('x-vercel-oidc-token') ??
+								process.env.VERCEL_OIDC_TOKEN,
+							now: Date.now
+						}
+					)
+				: null;
+	}
+	return idToken ? idToken().then((t) => `Bearer ${t}`) : null;
 }
 
 /**
@@ -34,11 +71,14 @@ async function gql<T>(
 	variables: Record<string, unknown>,
 	optional: readonly string[] = []
 ): Promise<T> {
+	const headers: Record<string, string> = { 'content-type': 'application/json', 'accept-language': 'en' };
 	let res: Response;
 	try {
+		const auth = authorization(url);
+		if (auth) headers.authorization = await auth;
 		res = await fetch(`${url}/otp/gtfs/v1`, {
 			method: 'POST',
-			headers: { 'content-type': 'application/json', 'accept-language': 'en' },
+			headers,
 			body: JSON.stringify({ query, variables }),
 			// Trips with stops take OTP 15–20 s on this network (4 vCPU); its own limit is 30 s (router-config.json).
 			signal: AbortSignal.timeout(35_000)

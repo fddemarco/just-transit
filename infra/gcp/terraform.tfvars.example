@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (git-ignored) and fill in. None of these are secrets.
+project_id       = "just-transit-123456"
+billing_account  = "000000-000000-000000" # gcloud billing accounts list
+vercel_team_slug = "your-team-slug"       # vercel.com/<this>
+
+# vercel_project_name = "just-transit"
+# machine_type        = "e2-small"        # faster, ~US$12/month; then otp_heap = "512m" and swap_gb = 0

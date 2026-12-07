@@ -1,0 +1,19 @@
+# Proposes update PRs for pinned GitHub Actions (commit SHAs) and the Terraform provider (lock file). Nothing updates
+# without a reviewed merge. Monthly, grouped, so it stays to a couple of PRs.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: terraform
+    directory: /infra/gcp
+    schedule:
+      interval: monthly
+    groups:
+      terraform:
+        patterns: ["*"]
