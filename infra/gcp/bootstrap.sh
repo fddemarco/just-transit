@@ -51,6 +51,7 @@ for role in \
   roles/iam.serviceAccountAdmin \
   roles/iam.serviceAccountUser \
   roles/artifactregistry.admin \
+  roles/iap.admin \
   roles/serviceusage.serviceUsageAdmin \
   roles/browser; do
   gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$SA" --role="$role" \
@@ -86,6 +87,7 @@ None of these are secrets. Add each one:
   GCP_WIF_PROVIDER     projects/$NUMBER/locations/global/workloadIdentityPools/$POOL/providers/$PROVIDER
   GCP_DEPLOYER_SA      $SA
   TF_STATE_BUCKET      $BUCKET
+  WEB_ALLOWED_EMAILS   <the Google accounts that may open the app, comma-separated, e.g. you@gmail.com>
 
 Then run the "infra" workflow (Actions → infra → Run workflow) to see the plan.
 EOF

@@ -62,15 +62,18 @@ runs on your computer and there are no keys or secrets anywhere: GitHub authenti
 tokens.
 
 ```
-browser ──HTTPS──▶ Cloud Run "just-transit" (SvelteKit, apps/web/Dockerfile) ──Direct VPC egress──▶ VM 10.10.0.10:8080 (OTP)
-                   public website, scales to zero                                                 no public IP; firewall admits
-                                                                                                  only the private subnet + IAP SSH
+browser ──HTTPS──▶ Google sign-in (IAP) ──▶ Cloud Run "just-transit" (SvelteKit) ──Direct VPC egress──▶ VM 10.10.0.10:8080 (OTP)
+                   only WEB_ALLOWED_EMAILS     scales to zero                                          no public IP; firewall admits
+                                                                                                       only the private subnet + IAP SSH
 ```
 
+- **Sign-in:** Identity-Aware Proxy (IAP) on the Cloud Run service. Opening the app's URL asks for a Google sign-in, and
+  only the accounts in the `WEB_ALLOWED_EMAILS` repository variable get through. Everyone else, bots included, is turned
+  away by Google before the app starts, so they cost nothing. IAP itself is free.
 - **Web app:** Cloud Run service `just-transit`, built from `apps/web/Dockerfile` (`adapter-node` on a distroless Node
   image, non-root). It reaches OTP over the VPC at its private address; `OTP_URL` is set by Terraform. It scales to zero
   (the first page after a pause takes a second or two more) and to at most `web_max_instances` (2), which caps the cost
-  of a traffic burst. Its service account has no roles. Images go to an Artifact Registry repository with immutable
+  even if something got through. Its service account has no roles. Images go to an Artifact Registry repository with immutable
   tags (the commit SHA), keeping the newest 3.
 - **OTP VM:** Always Free `e2-micro` (1 GB, 30 GB standard disk, `us-east1`), Debian, Docker, 2 GB swap,
   `OTP_HEAP=450m`. It has no public IP and accepts no traffic from the internet; it reaches out (apt, Docker Hub, the
@@ -96,7 +99,7 @@ deploy). A release of a commit that is already deployed changes nothing. Pull re
 and a build of the image that must serve pages). Dependabot proposes monthly PRs for the pinned actions, the Terraform
 provider and the base images.
 
-#### First-time setup (about 10 minutes, all in the browser)
+#### First-time setup (about 15 minutes, all in the browser)
 
 1. **Project.** In the [Google Cloud console](https://console.cloud.google.com/projectcreate), create a project, e.g.
    `just-transit`. Note its **project ID** (it can have a numeric suffix). Make sure it is linked to your free-trial
@@ -106,20 +109,32 @@ provider and the base images.
    ```sh
    git clone https://github.com/fddemarco/just-transit && just-transit/infra/gcp/bootstrap.sh <project-id>
    ```
-   It creates the state bucket, the deployer service account and the GitHub trust, and prints five repository
+   It creates the state bucket, the deployer service account and the GitHub trust, and prints six repository
    variables. It is safe to run again (`cd just-transit && git pull` first if you cloned it before).
-3. **GitHub variables.** In the repo: Settings → Secrets and variables → Actions → **Variables** tab. Add the five
+3. **GitHub variables.** In the repo: Settings → Secrets and variables → Actions → **Variables** tab. Add the six
    values it printed (`GCP_PROJECT_ID`, `GCP_BILLING_ACCOUNT`, `GCP_WIF_PROVIDER`, `GCP_DEPLOYER_SA`,
-   `TF_STATE_BUCKET`). None is a secret.
+   `TF_STATE_BUCKET`, and `WEB_ALLOWED_EMAILS`: your Google account, plus anyone else who may open the app, separated
+   by commas). None is a secret; the emails are hidden in the run logs.
 4. **Dry run.** Actions → **infra** → Run workflow. The run summary shows the plan (about 25 resources to add).
 5. **Deploy.** Publish a release (Releases → Draft a new release → new tag such as `v0.3.0` → Publish). The `infra`
    run builds and pushes the image and applies the plan in ~10 minutes; its summary shows the web app's URL
    (`https://just-transit-….run.app`). The same release also runs the graph and safety-grid checks, which do nothing
    unless their data is stale. The VM needs about 5 more minutes to install Docker, download the graph and start OTP.
-6. **Check.** `node --experimental-strip-types scripts/smoke-live.mts https://just-transit-….run.app`. To look at the
-   VM, open Cloud Shell and run `gcloud compute ssh just-transit-otp --zone us-east1-b --tunnel-through-iap`, then
+6. **Sign-in screen (once).** Google doesn't let code create the sign-in (OAuth) screen for a personal account, so
+   IAP needs one click-through in the console the first time. Open [Cloud Run](https://console.cloud.google.com/run) →
+   **just-transit** → **Security** tab → **Require authentication** → **Identity-Aware Proxy (IAP)** → Save, and accept
+   what it offers to set up. If it asks about the OAuth consent screen ("Google Auth Platform"): user type **External**,
+   app name `Just Transit`, your email as support and developer contact, and under **Audience** add every
+   `WEB_ALLOWED_EMAILS` address as a **test user** (leave it in "Testing"). If the first deploy's apply failed with an
+   IAP or OAuth error, do this step and then re-run the failed job (Actions → the run → Re-run failed jobs).
+7. **Check.** Open the URL: Google asks you to sign in, then the app loads. In a private window with another account
+   you get "You don't have access". To look at the VM, open Cloud Shell and run `gcloud compute ssh just-transit-otp --zone us-east1-b --tunnel-through-iap`, then
    `sudo journalctl -u google-startup-scripts` for the setup log and `cd /opt/just-transit && sudo docker compose logs otp`.
    The web app's logs are in the console under Cloud Run → just-transit → Logs.
+
+**Adding or removing a user.** Edit `WEB_ALLOWED_EMAILS` (Settings → Secrets and variables → Actions → Variables),
+add the address as a test user on the OAuth consent screen (Google Auth Platform → Audience), and publish a release.
+The list is authoritative: an address you remove loses access on that release.
 
 **Updates.** Merge to `main` and publish a release: the image for that commit is built and deployed. A new graph is
 picked up by the VM's monthly timer; to load it right away, SSH in and run `sudo systemctl start just-transit-refresh`.
