@@ -28,6 +28,8 @@ export function paintSearchPrefs(prefs: Prefs): Array<{ name: "yours" | "direct"
 /**
  * Each search's OTP cost uses its own weights, so they can't be compared. Merged results get one
  * cost with YOUR weights: duration + extra for walking (reluctance − 1) + cost per transfer.
+ * Like OTP's own cost, it charges changes of vehicle only: walking between stops counted as a transfer
+ * (transfers.countWalking) is added by score() in the browser, the same for every search.
  */
 export function uniformCost(it: Itinerary, prefs: Prefs): number {
   const walkS = it.legs.filter((l) => l.mode === "WALK").reduce((a, l) => a + l.durationS, 0);

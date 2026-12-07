@@ -3,7 +3,10 @@
 declare global {
 	namespace App {
 		// interface Error {}
-		// interface Locals {}
+		interface Locals {
+			/** Set for /api/* requests by hooks.server.ts. */
+			timing?: import('#lib/server/telemetry.ts').RequestTiming;
+		}
 		// interface PageData {}
 		interface PageState {
 			/** Preferences open as a panel over the map (shallow route to /preferences). */

@@ -62,15 +62,18 @@ runs on your computer and there are no keys or secrets anywhere: GitHub authenti
 tokens.
 
 ```
-browser ──HTTPS──▶ Cloud Run "just-transit" (SvelteKit, apps/web/Dockerfile) ──Direct VPC egress──▶ VM 10.10.0.10:8080 (OTP)
-                   public website, scales to zero                                                 no public IP; firewall admits
-                                                                                                  only the private subnet + IAP SSH
+browser ──HTTPS──▶ Google sign-in (IAP) ──▶ Cloud Run "just-transit" (SvelteKit) ──Direct VPC egress──▶ VM 10.10.0.10:8080 (OTP)
+                   only WEB_ALLOWED_EMAILS     scales to zero                                          no public IP; firewall admits
+                                                                                                       only the private subnet + IAP SSH
 ```
 
+- **Sign-in:** Identity-Aware Proxy (IAP) on the Cloud Run service. Opening the app's URL asks for a Google sign-in, and
+  only the accounts in the `WEB_ALLOWED_EMAILS` repository variable get through. Everyone else, bots included, is turned
+  away by Google before the app starts, so they cost nothing. IAP itself is free.
 - **Web app:** Cloud Run service `just-transit`, built from `apps/web/Dockerfile` (`adapter-node` on a distroless Node
   image, non-root). It reaches OTP over the VPC at its private address; `OTP_URL` is set by Terraform. It scales to zero
   (the first page after a pause takes a second or two more) and to at most `web_max_instances` (2), which caps the cost
-  of a traffic burst. Its service account has no roles. Images go to an Artifact Registry repository with immutable
+  even if something got through. Its service account has no roles. Images go to an Artifact Registry repository with immutable
   tags (the commit SHA), keeping the newest 3.
 - **OTP VM:** Always Free `e2-micro` (1 GB, 30 GB standard disk, `us-east1`), Debian, Docker, 2 GB swap,
   `OTP_HEAP=450m`. It has no public IP and accepts no traffic from the internet; it reaches out (apt, Docker Hub, the
@@ -88,7 +91,7 @@ US$3.65/month for its external IP, plus US$0.045/GB processed (a graph download 
 comes out of the credits; afterwards it is about US$5/month. If the e2-micro is too slow, set
 `machine_type = "e2-small"`, `otp_heap = "512m"` and `swap_gb = 0` in `variables.tf` (about US$12/month more).
 
-**When it runs.** A manual run of the `infra` workflow is a dry run: it builds the image and shows the Terraform plan,
+**When it runs.** A manual run of the `infra` workflow with the default action `plan` is a dry run: it builds the image and shows the Terraform plan,
 and pushes and changes nothing. Publishing an app release builds and pushes the image for that commit, then plans and
 applies, in the `gcp` environment (add yourself as a required reviewer in Settings → Environments → gcp to approve each
 deploy). A release of a commit that is already deployed changes nothing. Pull requests that touch the app or
@@ -96,7 +99,7 @@ deploy). A release of a commit that is already deployed changes nothing. Pull re
 and a build of the image that must serve pages). Dependabot proposes monthly PRs for the pinned actions, the Terraform
 provider and the base images.
 
-#### First-time setup (about 10 minutes, all in the browser)
+#### First-time setup (about 15 minutes, all in the browser)
 
 1. **Project.** In the [Google Cloud console](https://console.cloud.google.com/projectcreate), create a project, e.g.
    `just-transit`. Note its **project ID** (it can have a numeric suffix). Make sure it is linked to your free-trial
@@ -106,26 +109,51 @@ provider and the base images.
    ```sh
    git clone https://github.com/fddemarco/just-transit && just-transit/infra/gcp/bootstrap.sh <project-id>
    ```
-   It creates the state bucket, the deployer service account and the GitHub trust, and prints five repository
-   variables. It is safe to run again (`cd just-transit && git pull` first if you cloned it before).
-3. **GitHub variables.** In the repo: Settings → Secrets and variables → Actions → **Variables** tab. Add the five
+   It creates the state bucket, the deployer service account and the GitHub trust, removes the default network that
+   enabling Compute creates (its firewall admits SSH and RDP from anywhere) and disables the default compute service
+   account, and prints six repository variables. On a fresh project, run it once more after the first deploy, because
+   the default network only appears once Compute is enabled. It is safe to run again (`cd just-transit && git pull` first if you cloned it before).
+3. **GitHub variables.** In the repo: Settings → Secrets and variables → Actions → **Variables** tab. Add the six
    values it printed (`GCP_PROJECT_ID`, `GCP_BILLING_ACCOUNT`, `GCP_WIF_PROVIDER`, `GCP_DEPLOYER_SA`,
-   `TF_STATE_BUCKET`). None is a secret.
+   `TF_STATE_BUCKET`, and `WEB_ALLOWED_EMAILS`: your Google account, plus anyone else who may open the app, separated
+   by commas). None is a secret; the emails are hidden in the run logs.
 4. **Dry run.** Actions → **infra** → Run workflow. The run summary shows the plan (about 25 resources to add).
 5. **Deploy.** Publish a release (Releases → Draft a new release → new tag such as `v0.3.0` → Publish). The `infra`
    run builds and pushes the image and applies the plan in ~10 minutes; its summary shows the web app's URL
    (`https://just-transit-….run.app`). The same release also runs the graph and safety-grid checks, which do nothing
    unless their data is stale. The VM needs about 5 more minutes to install Docker, download the graph and start OTP.
-6. **Check.** `node --experimental-strip-types scripts/smoke-live.mts https://just-transit-….run.app`. To look at the
-   VM, open Cloud Shell and run `gcloud compute ssh just-transit-otp --zone us-east1-b --tunnel-through-iap`, then
+6. **Sign-in screen (once).** Google doesn't let code create the sign-in (OAuth) screen for a personal account, so
+   IAP needs one click-through in the console the first time. Open [Cloud Run](https://console.cloud.google.com/run) →
+   **just-transit** → **Security** tab → **Require authentication** → **Identity-Aware Proxy (IAP)** → Save, and accept
+   what it offers to set up. If it asks about the OAuth consent screen ("Google Auth Platform"): user type **External**,
+   app name `Just Transit`, your email as support and developer contact, and under **Audience** add every
+   `WEB_ALLOWED_EMAILS` address as a **test user** (leave it in "Testing"). If the first deploy's apply failed with an
+   IAP or OAuth error, do this step and then re-run the failed job (Actions → the run → Re-run failed jobs).
+7. **Check.** Open the URL: Google asks you to sign in, then the app loads. In a private window with another account
+   you get "You don't have access". To look at the VM, open Cloud Shell and run `gcloud compute ssh just-transit-otp --zone us-east1-b --tunnel-through-iap`, then
    `sudo journalctl -u google-startup-scripts` for the setup log and `cd /opt/just-transit && sudo docker compose logs otp`.
    The web app's logs are in the console under Cloud Run → just-transit → Logs.
+
+**Adding or removing a user.** Edit `WEB_ALLOWED_EMAILS` (Settings → Secrets and variables → Actions → Variables),
+add the address as a test user on the OAuth consent screen (Google Auth Platform → Audience), and publish a release.
+The list is authoritative: an address you remove loses access on that release.
 
 **Updates.** Merge to `main` and publish a release: the image for that commit is built and deployed. A new graph is
 picked up by the VM's monthly timer; to load it right away, SSH in and run `sudo systemctl start just-transit-refresh`.
 
-**Tear down:** shut down the project (IAM & Admin → Settings → Shut down). That removes everything, including the
-state bucket, and stops all charges.
+**Turning it off.** Actions → **infra** → Run workflow, pick an action, and type the project ID in **confirm**:
+
+| Action | Removes | Costs while off | Back on |
+|---|---|---|---|
+| `pause` | Cloud NAT and the OTP VM. The web app stays up (sign-in works) but can't plan trips. | Nothing | Publish a release (~15 min for the VM to set itself up) |
+| `clear-all` | Everything Terraform made: web app, images, VM, network, budget alert. | Nothing | Publish a release |
+
+Both keep what `bootstrap.sh` made (state bucket, deployer account, GitHub trust), which costs nothing, so a release
+rebuilds everything without redoing the setup. If `clear-all` reports that something is left, it is the subnet: Cloud
+Run holds its addresses for up to a couple of hours after the service is deleted. Run it again later to finish.
+
+To remove absolutely everything, including the bootstrap pieces, shut down the project (IAM & Admin → Settings → Shut
+down).
 
 ### Elsewhere
 
@@ -145,6 +173,22 @@ The web app image runs anywhere containers run: `docker build -f apps/web/Docker
 repo root, then run it with `OTP_URL` set (and optionally `SAFETY_GRID_URL`: by default the app reads the grid from
 this repo's `safety-grid` release and falls back to the copy bundled in `static/safety/`). It listens on `PORT`
 (8080). Trips with stops take up to ~20 s, so allow request timeouts of at least 60 s.
+
+## Health and query timing
+
+- **In the app:** the dot in the header shows whether the routing engine is ready (green), serving demo data (blue),
+  ready but with expired timetables (amber) or unreachable (red). Clicking it shows latencies, the timetable range and how
+  the last search's time splits between the routing engine, the web app and the network.
+- **`GET /api/health`:** the same as JSON. Always 200 while the web app serves (the body's `status` is `ok`, `degraded`
+  or `down`), so an OTP outage never restarts the web app if it is used as a probe. The OTP check is cached 15 s per
+  instance.
+- **Every `/api/*` response** has a `Server-Timing` header (`otp;dur=…`, `app;dur=…`, `total;dur=…`), visible in the
+  browser devtools' Network → Timing tab.
+- **Logs:** one JSON line per API request on stdout, which Cloud Logging parses. In Logs Explorer:
+  `resource.type="cloud_run_revision" jsonPayload.timing.totalMs>0`, or `jsonPayload.timing.otpMs>5000` for slow
+  routing. Fields: `timing.totalMs`, `timing.appMs`, `timing.otpMs`, `timing.upstreams[]` (calls, failures). Health checks
+  are logged only when they fail. Setting `GOOGLE_CLOUD_PROJECT` on the service groups each line under its request.
+  A line is about 0.5 KB, far inside the free 50 GiB/month.
 
 ## 3. Verification checklist
 

@@ -7,10 +7,13 @@ import {
   describeReason,
   describeRelax,
   hardRuleReasons,
+  countTransfers,
+  describeRules,
   transferWalksM,
   vehicleTypes,
+  walkingTransfers,
 } from "../src/plan/rules.ts";
-import { connection, itin, ride, walk } from "./helpers.ts";
+import { connection, itin, ride, walk, walkVia } from "./helpers.ts";
 
 const clone = () => structuredClone(DEFAULT_PREFS) as Prefs;
 const norm = (...items: Parameters<typeof connection>[0]) => normalizePlan(connection(items)).itineraries;
@@ -127,6 +130,7 @@ describe("profiles saved before these limits existed", () => {
     const old = structuredClone(DEFAULT_PREFS) as Record<string, any>;
     delete old.walk.maxPerTransferMeters;
     delete old.transfers.maxVehicleTypes;
+    delete old.transfers.countWalking;
     const res = parseProfileStore({
       version: PREFS_VERSION,
       activeId: "default",
@@ -135,6 +139,7 @@ describe("profiles saved before these limits existed", () => {
     expect(res.ok).toBe(true);
     expect(res.store.profiles[0]!.prefs.walk.maxPerTransferMeters).toBeNull();
     expect(res.store.profiles[0]!.prefs.transfers.maxVehicleTypes).toBeNull();
+    expect(res.store.profiles[0]!.prefs.transfers.countWalking).toBe(false);
   });
 
   it("reject out-of-range values", () => {
@@ -142,5 +147,59 @@ describe("profiles saved before these limits existed", () => {
     p.transfers.maxVehicleTypes = 0;
     const res = parseProfileStore({ version: PREFS_VERSION, activeId: "d", profiles: [{ id: "d", name: "D", prefs: p }] });
     expect(res.ok).toBe(false);
+  });
+});
+
+describe("transfers.countWalking", () => {
+  // bus → walk 150 m → subway, and bus → bus → bus at the same stops.
+  const [walked, sameStop] = [longEnds!, busOnly!];
+  const viaStop = norm(
+    itin([walk(100), ride("152", "BUS"), walkVia(300, "to"), walkVia(300, "from"), ride("39", "BUS"), walk(100)]),
+  )[0]!;
+
+  it("is off by default: a walk between stops is part of one transfer", () => {
+    expect(DEFAULT_PREFS.transfers.countWalking).toBe(false);
+    expect(countTransfers(walked, clone())).toBe(1);
+    expect(countTransfers(sameStop, clone())).toBe(2);
+  });
+
+  it("when on, each walk between two rides is one more transfer; end walks and intermediate stops never count", () => {
+    const p = clone();
+    p.transfers.countWalking = true;
+    expect(walkingTransfers(walked)).toBe(1);
+    expect(countTransfers(walked, p)).toBe(2);
+    expect(countTransfers(sameStop, p)).toBe(2);
+    expect(countTransfers(splitTransfer!, p)).toBe(2);
+    expect(walkingTransfers(viaStop)).toBe(0);
+    expect(countTransfers(viaStop, p)).toBe(0);
+  });
+
+  it("applies to the transfer limit, with the walking share in the reason", () => {
+    const p = clone();
+    p.transfers.max = 1;
+    expect(hardRuleReasons(walked, p)).toEqual([]);
+    p.transfers.countWalking = true;
+    const [r] = hardRuleReasons(walked, p);
+    expect(r).toEqual({ kind: "maxTransfers", limit: 1, actual: 2, walking: 1, relax: { pref: "transfers.max", value: 2 } });
+    expect(describeReason(r!)).toBe("2 transfers (1 walking between stops): your maximum is 1");
+  });
+
+  it("changes the shown count, the cost and the fewest-transfers order, without a new search", () => {
+    const p = clone();
+    p.ranking.optimizeFor = "fewestTransfers";
+    const items = [sameStop, walked];
+    const off = evaluatePlan(items, p).groups.map((g) => g.best);
+    expect(off.map((r) => [r.transfers, r.walkingTransfers, r.score.walkingTransferPenalty])).toEqual([
+      [1, 1, 0],
+      [2, 0, 0],
+    ]);
+    const on = { ...clone(), ranking: p.ranking, transfers: { ...p.transfers, countWalking: true } };
+    const ranked = evaluatePlan(items, on).groups.map((g) => g.best);
+    expect(ranked.map((r) => r.transfers)).toEqual([2, 2]);
+    const w = ranked.find((r) => r.id === walked.id)!;
+    expect(w.score.walkingTransferPenalty).toBe(on.transfers.costSeconds);
+    expect(w.score.adjusted).toBe(w.score.base + on.transfers.costSeconds);
+    expect(describeRules(on).some((a) => a.pref === "transfers.countWalking")).toBe(true);
+    expect(routerKey(on, new Date())).toBe(routerKey(clone(), new Date()));
   });
 });
