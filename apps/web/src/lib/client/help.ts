@@ -10,7 +10,7 @@ export const HELP = {
 	via: 'Places to visit on the way, in order. Routes go through each stop; drag them up or down with the arrows. Up to the maximum shown on the button.',
 	stay: 'How long you stay at this stop before continuing. “Just pass by” means no waiting: the trip continues as soon as you get there.',
 	when: '“Leave now” searches from the current time. “Leave at” finds routes departing after the time you pick. “Arrive by” finds routes that get you there before it.',
-	paint: 'Draw on the map the way you would like to go. We find the transit routes that follow your drawing, estimate their cost and suggest faster, cheaper or safer ones.',
+	paint: 'Draw on the map the way you would like to go. We find the transit routes that follow your drawing, estimate their cost and suggest faster, cheaper or safer ones. Assisted mode (the default) straightens your line into clean segments; Ctrl+Z after painting uses exactly what you drew.',
 
 	// Profiles
 	profile: 'A profile is a full set of preferences, such as “With bike” or “Night”. Switching profile changes every setting below at once.',

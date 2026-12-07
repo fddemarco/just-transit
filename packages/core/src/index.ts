@@ -12,6 +12,7 @@ export * from "./lines/detail.ts";
 export * from "./lines/compose.ts";
 export * from "./lines/nearby.ts";
 export * from "./paint/geometry.ts";
+export * from "./paint/assist.ts";
 export * from "./paint/fare.ts";
 export * from "./paint/enhance.ts";
 export * from "./paint/search.ts";
