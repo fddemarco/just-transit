@@ -174,6 +174,22 @@ repo root, then run it with `OTP_URL` set (and optionally `SAFETY_GRID_URL`: by 
 this repo's `safety-grid` release and falls back to the copy bundled in `static/safety/`). It listens on `PORT`
 (8080). Trips with stops take up to ~20 s, so allow request timeouts of at least 60 s.
 
+## Health and query timing
+
+- **In the app:** the dot in the header shows whether the routing engine is ready (green), serving demo data (blue),
+  ready but with expired timetables (amber) or unreachable (red). Clicking it shows latencies, the timetable range and how
+  the last search's time splits between the routing engine, the web app and the network.
+- **`GET /api/health`:** the same as JSON. Always 200 while the web app serves (the body's `status` is `ok`, `degraded`
+  or `down`), so an OTP outage never restarts the web app if it is used as a probe. The OTP check is cached 15 s per
+  instance.
+- **Every `/api/*` response** has a `Server-Timing` header (`otp;dur=…`, `app;dur=…`, `total;dur=…`), visible in the
+  browser devtools' Network → Timing tab.
+- **Logs:** one JSON line per API request on stdout, which Cloud Logging parses. In Logs Explorer:
+  `resource.type="cloud_run_revision" jsonPayload.timing.totalMs>0`, or `jsonPayload.timing.otpMs>5000` for slow
+  routing. Fields: `timing.totalMs`, `timing.appMs`, `timing.otpMs`, `timing.upstreams[]` (calls, failures). Health checks
+  are logged only when they fail. Setting `GOOGLE_CLOUD_PROJECT` on the service groups each line under its request.
+  A line is about 0.5 KB, far inside the free 50 GiB/month.
+
 ## 3. Verification checklist
 
 Automated: `pnpm test` (core), `pnpm test:e2e` (UI flows on fixture data), and `scripts/smoke-live.mts` (real graph).

@@ -4,7 +4,7 @@ import { getVariableValues } from "graphql/execution/values";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PREFS, type Prefs } from "../src/prefs/schema.ts";
 import { markUnavailable } from "../src/prefs/unavailable.ts";
-import { PLAN_QUERY, ROUTES_QUERY } from "../src/plan/query.ts";
+import { HEALTH_QUERY, PLAN_QUERY, ROUTES_QUERY } from "../src/plan/query.ts";
 import { toOtp } from "../src/plan/toOtp.ts";
 
 // Pinned to the OTP version we build and serve with (infra/otp/OTP_IMAGE).
@@ -29,6 +29,10 @@ function prefsWith(patch: (p: Prefs) => void): Prefs {
 describe("OTP 2.10 schema compatibility", () => {
   it("ROUTES_QUERY is valid", () => {
     expect(validate(schema, parse(ROUTES_QUERY)).map((e) => e.message)).toEqual([]);
+  });
+
+  it("HEALTH_QUERY is valid", () => {
+    expect(validate(schema, parse(HEALTH_QUERY)).map((e) => e.message)).toEqual([]);
   });
 
   it("PLAN_QUERY is valid", () => {

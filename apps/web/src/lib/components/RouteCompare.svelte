@@ -2,12 +2,13 @@
 	import { estimateFare, safetyExposure, stability, type Itinerary, type Ranked } from '@just-transit/core';
 	import { safetyState } from '#lib/client/safety.svelte.ts';
 	import { ars, hhmm, meters, minutes } from '#lib/client/format.ts';
-	import { LAYER_INFO, legKind } from '#lib/client/layers.svelte.ts';
+	import { describeLeg, type HoverLeg } from '#lib/client/compare.ts';
 	import LinePill from './LinePill.svelte';
 
 	/**
 	 * Side-by-side comparison of 2–3 routes: a shared timeline (when each one leaves, rides, walks
-	 * and arrives) and a table where the best value of each row is highlighted.
+	 * and arrives) and a table where the best value of each row is highlighted. Each route has its
+	 * own color, the same as on the map; hovering a leg (here or on the map) shows its time.
 	 */
 	let {
 		routes,
@@ -15,7 +16,10 @@
 		selectedId,
 		onselect,
 		onremove,
-		labelOf
+		labelOf,
+		colors,
+		hoverLeg = null,
+		onhoverleg
 	}: {
 		routes: Ranked[];
 		/** Position in the ranked list (1-based), shown as "#n". */
@@ -25,7 +29,15 @@
 		onremove: (id: string) => void;
 		/** Overrides "#n" for special routes (e.g. the painted one). */
 		labelOf?: (id: string) => string | null;
+		/** Each route's color, shared with the map. */
+		colors: Map<string, string>;
+		hoverLeg?: HoverLeg | null;
+		onhoverleg?: (h: HoverLeg | null) => void;
 	} = $props();
+	const colorOf = (id: string) => colors.get(id) ?? 'var(--muted)';
+	const isHovered = (id: string, i: number) => hoverLeg?.routeId === id && hoverLeg.leg === i;
+	const hover = (routeId: string, leg: number) => onhoverleg?.({ routeId, leg });
+	const unhover = () => onhoverleg?.(null);
 	const name = (id: string) => labelOf?.(id) ?? `#${rankOf(id) ?? '–'}`;
 
 	const t = (iso: string) => new Date(iso).getTime();
@@ -40,10 +52,9 @@
 		return out;
 	});
 
-	const segColor = (l: Itinerary['legs'][number]) =>
-		l.route?.color ?? (l.mode === 'BICYCLE' ? 'var(--accent)' : l.mode === 'CAR' ? '#b45309' : 'var(--muted)');
-
-	const modesOf = (it: Itinerary) => [...new Set(it.legs.map(legKind))];
+	/** Legs worth listing: drop zero-length walks between platforms. */
+	const shownLegs = (it: Itinerary) =>
+		it.legs.map((l, i) => ({ l, i })).filter(({ l }) => l.transit || l.durationS >= 30);
 
 	interface Row {
 		label: string;
@@ -100,15 +111,18 @@
 	<!-- Shared timeline -->
 	<div class="rounded-lg border border-line bg-surface p-3">
 		<h3 class="mb-2 text-xs font-medium text-muted">Timeline</h3>
-		<div class="relative mb-1 ml-8 h-4 text-[10px] text-muted">
+		<div class="relative mr-14 mb-1 ml-12 h-4 text-[10px] text-muted">
 			{#each ticks as x (x)}
 				<span class="absolute -translate-x-1/2" style:left="{pct(x)}%">{hhmm(new Date(x).toISOString())}</span>
 			{/each}
 		</div>
 		<ul class="space-y-1.5">
 			{#each routes as r (r.id)}
-				<li class="flex items-center gap-2">
-					<span class="min-w-6 text-right text-xs font-semibold whitespace-nowrap">{name(r.id)}</span>
+				<li class="flex items-center gap-2" data-testid="timeline-row">
+					<span class="flex min-w-6 items-center justify-end gap-1 text-xs font-semibold whitespace-nowrap">
+						<span class="inline-block size-2.5 rounded-full" style:background={colorOf(r.id)} aria-hidden="true"></span>
+						{name(r.id)}
+					</span>
 					<button
 						type="button"
 						class={[
@@ -116,18 +130,44 @@
 							selectedId === r.id ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface' : ''
 						]}
 						onclick={() => onselect(r.id)}
+						onmouseleave={unhover}
 						aria-label="Show route {name(r.id)} on the map"
 					>
 						{#each r.legs as l, i (i)}
+							{@const hovered = isHovered(r.id, i)}
 							<span
-								class={['absolute rounded-sm', l.transit ? 'top-0 h-full' : 'top-[35%] h-[30%] opacity-40']}
+								class={[
+									'absolute rounded-sm transition-[height,top]',
+									l.transit ? 'top-0 h-full' : hovered ? 'top-[25%] h-[50%]' : 'top-[35%] h-[30%] opacity-50',
+									hovered && 'z-10 outline-2 outline-fg'
+								]}
 								style:left="{pct(t(l.start))}%"
 								style:width="{Math.max(0.6, pct(t(l.end)) - pct(t(l.start)))}%"
-								style:background={segColor(l)}
-								title="{LAYER_INFO[legKind(l)].label}{l.route ? ` ${l.route.shortName}` : ''}: {hhmm(l.start)}–{hhmm(l.end)}"
+								style:background={colorOf(r.id)}
+								onmouseenter={() => hover(r.id, i)}
+								role="img"
+								aria-label="{describeLeg(l).label}, {minutes(l.durationS)}"
+								data-testid="timeline-leg"
 							></span>
 						{/each}
+						{#if hoverLeg?.routeId === r.id && r.legs[hoverLeg.leg]}
+							{@const l = r.legs[hoverLeg.leg]!}
+							{@const d = describeLeg(l)}
+							{@const mid = (pct(t(l.start)) + pct(t(l.end))) / 2}
+							<span
+								role="tooltip"
+								class={[
+									'pointer-events-none absolute bottom-full z-20 mb-1.5 rounded-md bg-fg px-2 py-1 text-left text-[11px] whitespace-nowrap text-bg shadow-lg',
+									mid < 25 ? 'translate-x-0' : mid > 75 ? '-translate-x-full' : '-translate-x-1/2'
+								]}
+								style:left="{mid < 25 ? pct(t(l.start)) : mid > 75 ? pct(t(l.end)) : mid}%"
+							>
+								<span class="font-semibold">{d.icon} {d.label}</span> · {minutes(l.durationS)}
+								<span class="opacity-75">({hhmm(l.start)}–{hhmm(l.end)})</span>
+							</span>
+						{/if}
 					</button>
+					<span class="w-12 text-right text-xs tabular-nums" title="Total time of route {name(r.id)}">{minutes(r.durationS)}</span>
 				</li>
 			{/each}
 		</ul>
@@ -145,6 +185,7 @@
 							class={['px-2 py-2 text-left align-top', selectedId === r.id ? 'bg-accent/10' : '']}
 						>
 							<div class="flex items-start gap-1">
+								<span class="mt-1 inline-block size-2.5 shrink-0 rounded-full" style:background={colorOf(r.id)} aria-hidden="true"></span>
 								<button
 									type="button"
 									class="font-semibold text-accent hover:underline"
@@ -168,26 +209,31 @@
 			</thead>
 			<tbody>
 				<tr class="border-b border-line">
-					<th scope="row" class="px-2 py-1.5 text-left font-normal text-muted">Lines</th>
+					<th scope="row" class="px-2 py-1.5 text-left align-top font-normal text-muted">Legs</th>
 					{#each routes as r (r.id)}
-						<td class={['px-2 py-1.5', selectedId === r.id ? 'bg-accent/10' : '']}>
-							<span class="flex flex-wrap gap-1">
-								{#each r.legs.filter((l) => l.transit && l.route) as l, i (i)}
-									<LinePill label={l.route!.shortName} mode={l.route!.modeKey} color={l.route!.color} textColor={l.route!.textColor} />
-								{:else}
-									<span class="text-muted">none</span>
+						<td class={['px-1 py-1 align-top', selectedId === r.id ? 'bg-accent/10' : '']}>
+							<ol class="space-y-0.5" aria-label="Legs of route {name(r.id)}">
+								{#each shownLegs(r) as { l, i } (i)}
+									{@const d = describeLeg(l)}
+									<li
+										class={[
+											'flex items-center gap-1 rounded border-l-3 px-1 py-0.5',
+											isHovered(r.id, i) ? 'bg-surface-2' : ''
+										]}
+										style:border-color={colorOf(r.id)}
+										onmouseenter={() => hover(r.id, i)}
+										onmouseleave={unhover}
+										data-testid="compare-leg"
+									>
+										{#if l.transit && l.route}
+											<LinePill label={l.route.shortName} mode={l.route.modeKey} color={l.route.color} textColor={l.route.textColor} />
+										{:else}
+											<span title={d.label} aria-label={d.label}>{d.icon}</span>
+										{/if}
+										<span class="ml-auto text-muted whitespace-nowrap tabular-nums">{minutes(l.durationS)}</span>
+									</li>
 								{/each}
-							</span>
-						</td>
-					{/each}
-				</tr>
-				<tr class="border-b border-line">
-					<th scope="row" class="px-2 py-1.5 text-left font-normal text-muted">Modes</th>
-					{#each routes as r (r.id)}
-						<td class={['px-2 py-1.5', selectedId === r.id ? 'bg-accent/10' : '']}>
-							{#each modesOf(r) as k (k)}
-								<span title={LAYER_INFO[k].label} class="mr-1">{LAYER_INFO[k].icon}</span>
-							{/each}
+							</ol>
 						</td>
 					{/each}
 				</tr>

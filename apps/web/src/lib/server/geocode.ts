@@ -1,3 +1,5 @@
+import { GRAPH_BBOX } from "#lib/area.ts";
+
 
 export interface GeoResult {
   label: string;
@@ -7,8 +9,6 @@ export interface GeoResult {
   source: "usig" | "photon";
 }
 
-/** The area the routing graph covers: CABA plus ~1.5 km (GRAPH_BBOX in infra/otp/scripts/_common.sh). Clips the fallback geocoder. */
-const GRAPH_BBOX = [-58.55, -34.72, -58.32, -34.51] as const;
 
 /** USIG (Gobierno de la Ciudad): the best source for CABA street addresses; also covers many AMBA partidos. */
 async function usig(q: string): Promise<GeoResult[]> {
