@@ -35,7 +35,7 @@ The graph covers CABA plus ~1.5 km (see `infra/otp/README.md`, "Area"). Measured
 
 ## 1. Run everything locally
 
-Needs Docker, Node 22 and pnpm.
+Needs Docker, Node 26 and pnpm.
 
 ```sh
 infra/otp/scripts/download-graph.sh            # graph.obj + router-config.serve.json into infra/otp/data
