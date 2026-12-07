@@ -91,7 +91,7 @@ US$3.65/month for its external IP, plus US$0.045/GB processed (a graph download 
 comes out of the credits; afterwards it is about US$5/month. If the e2-micro is too slow, set
 `machine_type = "e2-small"`, `otp_heap = "512m"` and `swap_gb = 0` in `variables.tf` (about US$12/month more).
 
-**When it runs.** A manual run of the `infra` workflow is a dry run: it builds the image and shows the Terraform plan,
+**When it runs.** A manual run of the `infra` workflow with the default action `plan` is a dry run: it builds the image and shows the Terraform plan,
 and pushes and changes nothing. Publishing an app release builds and pushes the image for that commit, then plans and
 applies, in the `gcp` environment (add yourself as a required reviewer in Settings → Environments → gcp to approve each
 deploy). A release of a commit that is already deployed changes nothing. Pull requests that touch the app or
@@ -141,8 +141,19 @@ The list is authoritative: an address you remove loses access on that release.
 **Updates.** Merge to `main` and publish a release: the image for that commit is built and deployed. A new graph is
 picked up by the VM's monthly timer; to load it right away, SSH in and run `sudo systemctl start just-transit-refresh`.
 
-**Tear down:** shut down the project (IAM & Admin → Settings → Shut down). That removes everything, including the
-state bucket, and stops all charges.
+**Turning it off.** Actions → **infra** → Run workflow, pick an action, and type the project ID in **confirm**:
+
+| Action | Removes | Costs while off | Back on |
+|---|---|---|---|
+| `pause` | Cloud NAT and the OTP VM. The web app stays up (sign-in works) but can't plan trips. | Nothing | Publish a release (~15 min for the VM to set itself up) |
+| `clear-all` | Everything Terraform made: web app, images, VM, network, budget alert. | Nothing | Publish a release |
+
+Both keep what `bootstrap.sh` made (state bucket, deployer account, GitHub trust), which costs nothing, so a release
+rebuilds everything without redoing the setup. If `clear-all` reports that something is left, it is the subnet: Cloud
+Run holds its addresses for up to a couple of hours after the service is deleted. Run it again later to finish.
+
+To remove absolutely everything, including the bootstrap pieces, shut down the project (IAM & Admin → Settings → Shut
+down).
 
 ### Elsewhere
 
