@@ -30,6 +30,10 @@
 		ranking: { text: 'order', title: 'Only changes the order of results' }
 	};
 
+	/** Also the tooltip text for this setting. */
+	const COUNT_WALKING_HELP =
+		'Off: a transfer is a change of vehicle, so getting off a bus and walking to another stop is 1 transfer. On: that walk counts as one more transfer, in the maximum transfers limit, the “fewest transfers” order, the cost per transfer and the counts shown. Walks to the first stop, from the last one and to an intermediate stop never count.';
+
 	type ListKey = 'preferred' | 'avoided' | 'banned';
 	const LISTS: Array<{ key: ListKey; title: string; where: Where; help: string }> = [
 		{ key: 'preferred', title: 'Preferred lines', where: 'ranking', help: 'Moved up the list.' },
@@ -238,6 +242,13 @@
 			<input type="range" min="0" max="1800" step="60" value={prefs.transfers.costSeconds} oninput={(e) => set((p) => void (p.transfers.costSeconds = num(e)))} class="w-full" />
 		</label>
 		{@render hardLimit('transfers.max', 'Maximum transfers', prefs.transfers.max, 'transfers', 1, 1, (v) => set((p) => void (p.transfers.max = v)))}
+		<div class="space-y-1 scroll-mt-4" id="transfers.countWalking">
+			{@render field('transfers.countWalking-label', 'Count walking between stops as a transfer', 'filter', COUNT_WALKING_HELP)}
+			<label class="flex items-center gap-1.5 text-sm" title={COUNT_WALKING_HELP}>
+				<input type="checkbox" checked={prefs.transfers.countWalking} onchange={(e) => set((p) => void (p.transfers.countWalking = e.currentTarget.checked))} />
+				{prefs.transfers.countWalking ? 'Bus → walk → bus = 2 transfers' : 'Bus → walk → bus = 1 transfer (off)'}
+			</label>
+		</div>
 		{@render hardLimit('transfers.maxVehicleTypes', 'Maximum kinds of vehicle per trip', prefs.transfers.maxVehicleTypes, `of ${TRANSIT_MODES.length} (bus, subway, train, tram)`, 1, 1, (v) => set((p) => void (p.transfers.maxVehicleTypes = v === null ? null : Math.min(TRANSIT_MODES.length, Math.max(1, v)))))}
 	</section>
 
