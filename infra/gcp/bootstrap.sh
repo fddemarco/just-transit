@@ -8,6 +8,7 @@
 #   - a versioned, private GCS bucket for the Terraform state;
 #   - a "terraform-deployer" service account with only the roles the Terraform in this folder needs;
 #   - a Workload Identity pool that trusts GitHub's OIDC tokens, but only from this repository's infra workflow;
+#   - removes the auto-created default network (open SSH/RDP firewall rules) and disables the default compute account;
 # and prints the repository variables to add in GitHub. Re-run it after pulling a newer version: it only adds what is
 # missing (for example a role the Terraform now needs).
 set -euo pipefail
@@ -51,6 +52,7 @@ for role in \
   roles/iam.serviceAccountAdmin \
   roles/iam.serviceAccountUser \
   roles/artifactregistry.admin \
+  roles/iap.admin \
   roles/serviceusage.serviceUsageAdmin \
   roles/browser; do
   gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$SA" --role="$role" \
@@ -61,6 +63,23 @@ gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" --member="serviceAc
 # The budget alert lives on the billing account.
 gcloud billing accounts add-iam-policy-binding "$BILLING" --member="serviceAccount:$SA" \
   --role=roles/billing.costsManager >/dev/null
+
+echo "== Hardening: the auto-created default network and default compute service account (Just Transit uses neither)"
+# Enabling Compute creates a "default" network in every region, with firewall rules that admit SSH, RDP and ICMP from
+# anywhere, and a default service account that may hold Editor. Nothing runs on them. If Compute wasn't enabled yet
+# (a fresh project), run this script again after the first deploy to remove them.
+if gcloud compute networks describe default >/dev/null 2>&1; then
+  for rule in $(gcloud compute firewall-rules list --filter="network ~ /global/networks/default$" --format="value(name)"); do
+    gcloud compute firewall-rules delete "$rule" --quiet
+  done
+  gcloud compute networks delete default --quiet
+fi
+DEFAULT_SA="$NUMBER-compute@developer.gserviceaccount.com"
+if gcloud iam service-accounts describe "$DEFAULT_SA" >/dev/null 2>&1; then
+  gcloud projects remove-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$DEFAULT_SA" --role=roles/editor \
+    --condition=None --quiet >/dev/null 2>&1 || true # not bound when the org enforces no automatic grants
+  gcloud iam service-accounts disable "$DEFAULT_SA" --quiet
+fi
 
 echo "== GitHub OIDC trust ($GITHUB_REPO, $WORKFLOW only)"
 gcloud iam workload-identity-pools describe "$POOL" --location=global >/dev/null 2>&1 ||
@@ -86,6 +105,7 @@ None of these are secrets. Add each one:
   GCP_WIF_PROVIDER     projects/$NUMBER/locations/global/workloadIdentityPools/$POOL/providers/$PROVIDER
   GCP_DEPLOYER_SA      $SA
   TF_STATE_BUCKET      $BUCKET
+  WEB_ALLOWED_EMAILS   <the Google accounts that may open the app, comma-separated, e.g. you@gmail.com>
 
 Then run the "infra" workflow (Actions → infra → Run workflow) to see the plan.
 EOF

@@ -11,8 +11,7 @@ export type LayerId = LegKind | 'stops' | 'alternatives' | 'drawing' | 'safety';
 
 export const LEG_KINDS: LegKind[] = ['walk', 'bike', 'bus', 'subway', 'train', 'tram'];
 
-/** hint: tooltip text for the layer's toggle. */
-export const LAYER_INFO: Record<LayerId, { label: string; icon: string; hint?: string }> = {
+export const LAYER_INFO: Record<LayerId, { label: string; icon: string }> = {
 	walk: { label: 'Walking', icon: '🚶' },
 	bike: { label: 'Bike', icon: '🚲' },
 	bus: { label: 'Bus', icon: '🚌' },
@@ -22,11 +21,7 @@ export const LAYER_INFO: Record<LayerId, { label: string; icon: string; hint?: s
 	stops: { label: 'Stops', icon: '●' },
 	alternatives: { label: 'Other routes (dimmed)', icon: '≋' },
 	drawing: { label: 'Your drawing', icon: '✎' },
-	safety: {
-		label: 'Street crime hotspots',
-		icon: '⚠',
-		hint: "Shades the blocks with the most reported street crime (the city's top 10%), by day or by night depending on the trip's departure. Source: the City's Mapa del Delito."
-	}
+	safety: { label: 'Street crime hotspots', icon: '⚠' }
 };
 
 /** Opt-in layers: always listed, but off until the user turns them on (or paints a route, for hotspots). */
