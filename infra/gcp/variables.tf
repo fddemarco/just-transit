@@ -10,7 +10,7 @@ variable "billing_account" {
 }
 
 variable "region" {
-  description = "Region. The Always Free e2-micro is only free in us-west1, us-central1 and us-east1. us-east1 is closest to Vercel's default function region (iad1)."
+  description = "Region. The Always Free e2-micro is only free in us-west1, us-central1 and us-east1. us-east1 has the lowest latency to Buenos Aires of the three."
   type        = string
   default     = "us-east1"
 }
@@ -69,27 +69,15 @@ variable "git_ref" {
   default     = "main"
 }
 
-variable "gateway_image" {
-  description = "Image for the Cloud Run gateway (the official Caddy image, pinned by digest)."
-  type        = string
-  default     = "docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0"
-}
-
-variable "vercel_team_slug" {
-  description = "Your Vercel team slug: the part after vercel.com/ in your dashboard URL (Hobby accounts have one too)."
+variable "web_image" {
+  description = "Web app image (Artifact Registry, tagged with the commit SHA). Set by the infra workflow."
   type        = string
 }
 
-variable "vercel_project_name" {
-  description = "The Vercel project name of the web app."
-  type        = string
-  default     = "just-transit"
-}
-
-variable "vercel_environments" {
-  description = "Vercel environments allowed to call the routing server."
-  type        = list(string)
-  default     = ["production", "preview"]
+variable "web_max_instances" {
+  description = "Upper bound on web app instances: caps cost if the site gets a burst of traffic."
+  type        = number
+  default     = 2
 }
 
 variable "budget_amount_usd" {

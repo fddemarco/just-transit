@@ -8,7 +8,8 @@
 #   - a versioned, private GCS bucket for the Terraform state;
 #   - a "terraform-deployer" service account with only the roles the Terraform in this folder needs;
 #   - a Workload Identity pool that trusts GitHub's OIDC tokens, but only from this repository's infra workflow;
-# and prints the repository variables to add in GitHub.
+# and prints the repository variables to add in GitHub. Re-run it after pulling a newer version: it only adds what is
+# missing (for example a role the Terraform now needs).
 set -euo pipefail
 
 PROJECT_ID="${1:?usage: bootstrap.sh <project-id> [region]}"
@@ -49,7 +50,7 @@ for role in \
   roles/run.admin \
   roles/iam.serviceAccountAdmin \
   roles/iam.serviceAccountUser \
-  roles/iam.workloadIdentityPoolAdmin \
+  roles/artifactregistry.admin \
   roles/serviceusage.serviceUsageAdmin \
   roles/browser; do
   gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$SA" --role="$role" \
@@ -85,7 +86,6 @@ None of these are secrets. Add each one:
   GCP_WIF_PROVIDER     projects/$NUMBER/locations/global/workloadIdentityPools/$POOL/providers/$PROVIDER
   GCP_DEPLOYER_SA      $SA
   TF_STATE_BUCKET      $BUCKET
-  VERCEL_TEAM_SLUG     <your Vercel team slug: the part after vercel.com/ in your dashboard URL>
 
 Then run the "infra" workflow (Actions → infra → Run workflow) to see the plan.
 EOF

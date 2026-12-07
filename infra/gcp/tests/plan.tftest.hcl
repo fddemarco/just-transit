@@ -8,9 +8,9 @@ mock_provider "google" {
 }
 
 variables {
-  project_id       = "just-transit-test"
-  billing_account  = "000000-000000-000000"
-  vercel_team_slug = "acme"
+  project_id      = "just-transit-test"
+  billing_account = "000000-000000-000000"
+  web_image       = "us-east1-docker.pkg.dev/just-transit-test/just-transit/web:abc123"
 }
 
 run "vm_is_private_and_free_tier" {
@@ -32,18 +32,23 @@ run "vm_is_private_and_free_tier" {
   }
 
   assert {
-    condition     = google_compute_firewall.otp_from_gateway.source_ranges == toset(["10.10.0.0/24"]) && google_compute_firewall.ssh_from_iap.source_ranges == toset(["35.235.240.0/20"])
-    error_message = "Ingress must stay limited to the gateway subnet and IAP."
+    condition     = google_compute_firewall.otp_from_web.source_ranges == toset(["10.10.0.0/24"]) && google_compute_firewall.ssh_from_iap.source_ranges == toset(["35.235.240.0/20"])
+    error_message = "Ingress must stay limited to the private subnet and IAP."
   }
 
   assert {
-    condition     = google_iam_workload_identity_pool_provider.vercel.attribute_condition == "assertion.sub.startsWith('owner:acme:project:just-transit:environment:')"
-    error_message = "Only the Vercel project may federate."
+    condition     = one([for e in google_cloud_run_v2_service.web.template[0].containers[0].env : e.value if e.name == "OTP_URL"]) == "http://10.10.0.10:8080"
+    error_message = "The web app must reach OTP at the VM's internal address."
   }
 
   assert {
-    condition     = google_cloud_run_v2_service.gateway.template[0].containers[0].args[4] == "http://10.10.0.10:8080"
-    error_message = "The gateway must proxy to the VM's internal address."
+    condition     = google_cloud_run_v2_service.web.template[0].vpc_access[0].egress == "PRIVATE_RANGES_ONLY"
+    error_message = "The web app must reach the private subnet through Direct VPC egress."
+  }
+
+  assert {
+    condition     = google_artifact_registry_repository.web.docker_config[0].immutable_tags
+    error_message = "Image tags must be immutable."
   }
 }
 

@@ -1,4 +1,5 @@
-# Proposes update PRs for pinned GitHub Actions (commit SHAs) and the Terraform provider (lock file). Nothing updates
+# Proposes update PRs for pinned GitHub Actions (commit SHAs), the Terraform provider (lock file) and the web app's base
+# images (digests). Nothing updates
 # without a reviewed merge. Monthly, grouped, so it stays to a couple of PRs.
 version: 2
 updates:
@@ -16,4 +17,12 @@ updates:
       interval: monthly
     groups:
       terraform:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /apps/web
+    schedule:
+      interval: monthly
+    groups:
+      images:
         patterns: ["*"]

@@ -6,7 +6,7 @@ Every preference is visible and editable. Every route that gets dropped is still
 | Path | What |
 |---|---|
 | `packages/core` | Pure TS: prefs schema, user-declared unavailability, prefs → OTP query, rules/ranking/grouping. Tests validate against the pinned OTP GraphQL schema. |
-| `apps/web` | SvelteKit 3 UI and API endpoints (Vercel). |
+| `apps/web` | SvelteKit 3 UI and API endpoints (Node server on Cloud Run). |
 | `infra/otp` | OpenTripPlanner 2.10: two-stage graph build (street graph on a laptop, occasionally; transit graph daily) and serving. |
 
 ```sh
