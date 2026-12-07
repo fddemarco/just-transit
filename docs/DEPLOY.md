@@ -4,7 +4,7 @@ Two pieces run in production:
 
 | Piece | What | Where |
 |---|---|---|
-| OTP 2.10 | Routing server. Serves the graph that CI publishes as `graph.obj.zst` on the `otp-graph-<version>` release. | A VM with Docker and at least 6 GB of RAM |
+| OTP 2.10 | Routing server. Serves the graph that CI publishes as `graph.obj.zst` on the `otp-graph-<version>` release. | A VM with Docker and at least 2 GB of RAM |
 
 ## How the graph gets rebuilt
 
@@ -21,13 +21,15 @@ next rebuilt. To force it before the 180 days are up:
    (~20–30 min).
 3. On the serving host, run `download-graph.sh` and recreate the OTP container (below).
 
-Alternatively build it yourself (`build-street.sh` then `build-transit.sh`, needs ~13 GB of heap for the transit stage:
-`OTP_HEAP=13g`) and serve that `graph.obj` directly.
+Alternatively build it yourself (`build-street.sh` then `build-transit.sh`; the CABA transit stage built with an 8 GB
+heap, `OTP_HEAP=8g`, and AMBA needs ~12 GB) and serve that `graph.obj` directly.
 | `apps/web` | SvelteKit UI and `/api/*` endpoints (`adapter-vercel`). Talks to OTP through `OTP_URL`. | Vercel (Hobby is free) |
 
-Measured on the full AMBA graph (4 vCPU, Dec 2026): the graph download is 104 MB and unpacks to 515 MB. OTP loads it in
-about 40–60 s and uses ~3.3 GB of RAM with a 3 GB heap. A trip without stops answers in 0.5–1.5 s, a trip with one stop
-in 12–18 s, and a trip with two stops in about 21 s.
+The graph covers CABA plus ~1.5 km (see `infra/otp/README.md`, "Area"). Measured on it (4 vCPU, Dec 2026): the download
+is 41 MB and unpacks to 259 MB. OTP loads it in ~15 s, needs about 0.8 GB of live heap, and runs with a 1 GB heap
+(~1.25 GB resident) one query at a time; the default `OTP_HEAP` of 1.5 GB (~1.8 GB resident) leaves room for a few
+concurrent searches. A trip without stops inside CABA answers in 0.4–1.7 s. The previous AMBA graph needed a 2 GB heap
+(~2.3 GB resident).
 
 ## 1. Run everything locally
 
@@ -53,9 +55,9 @@ there is no Ecobici.
 
 ### OTP on an Oracle Cloud Always Free VM
 
-Oracle's Always Free Ampere A1 allowance is 2 OCPU and 12 GB of RAM in total, which is the only free tier with enough
-memory for OTP. The OTP image is multi-arch (amd64 and arm64), so it runs on Ampere. Other free tiers (Render, Fly,
-Google e2-micro) give 1 GB or less, which is not enough. Any paid VM with 6–8 GB works the same way.
+Oracle's Always Free Ampere A1 allowance is 2 OCPU and 12 GB of RAM in total. The OTP image is multi-arch (amd64 and
+arm64), so it runs on Ampere. Free tiers with 1 GB or less (Render, Google e2-micro) are still too tight even for the
+CABA graph. Any VM with 2 GB or more works the same way.
 
 1. Create a `VM.Standard.A1.Flex` instance (2 OCPU, 12 GB, Ubuntu). Open port 8080 (or 443, see step 4) in the
    subnet's security list **and** in the VM firewall (`sudo iptables -I INPUT -p tcp --dport 8080 -j ACCEPT`).
@@ -63,7 +65,7 @@ Google e2-micro) give 1 GB or less, which is not enough. Any paid VM with 6–8 
    ```sh
    git clone https://github.com/fddemarco/just-transit && cd just-transit
    infra/otp/scripts/download-graph.sh
-   OTP_HEAP=6g docker compose up -d otp
+   docker compose up -d otp              # OTP_HEAP defaults to 1536m; set e.g. OTP_HEAP=3g for an AMBA graph
    ```
 3. After a new graph is published (see "How the graph gets rebuilt"), refresh it on the VM:
    ```sh

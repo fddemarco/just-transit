@@ -451,6 +451,11 @@
 			{#if error}
 				<p class="rounded-md border border-warn-line bg-warn-bg px-3 py-2 text-sm text-warn-fg" role="alert">{error}</p>
 			{/if}
+			{#if loaded?.routingErrors.some((e) => e.code === 'OUTSIDE_BOUNDS')}
+				<p class="rounded-md border border-warn-line bg-warn-bg px-3 py-2 text-sm text-warn-fg" role="alert">
+					This trip starts or ends outside the area the planner covers: the City of Buenos Aires and its edge.
+				</p>
+			{/if}
 
 			{#if ev && loaded}
 				<div class="flex rounded-md border border-line bg-surface p-0.5 text-sm" role="tablist" aria-label="Results view">

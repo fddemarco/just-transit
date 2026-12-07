@@ -19,3 +19,4 @@ test-results
 playwright-report
 __pycache__
 infra/safety/data/
+infra/otp/data/*.log

@@ -1,6 +1,6 @@
 # just transit
 
-An open trip planner for Buenos Aires (CABA + AMBA): colectivo, subte, tren, premetro, bike and walking.
+An open trip planner for the City of Buenos Aires (CABA): colectivo, subte, tren, premetro, bike and walking.
 Every preference is visible and editable. Every route that gets dropped is still shown, together with the reason.
 
 | Path | What |

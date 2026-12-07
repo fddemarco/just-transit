@@ -7,8 +7,8 @@ export interface GeoResult {
   source: "usig" | "photon";
 }
 
-/** Rough AMBA bounding box (lon/lat), used to bias and clip the fallback geocoder. */
-const AMBA_BBOX = [-59.3, -35.2, -57.8, -34.1] as const;
+/** The area the routing graph covers: CABA plus ~1.5 km (GRAPH_BBOX in infra/otp/scripts/_common.sh). Clips the fallback geocoder. */
+const GRAPH_BBOX = [-58.55, -34.72, -58.32, -34.51] as const;
 
 /** USIG (Gobierno de la Ciudad): the best source for CABA street addresses; also covers many AMBA partidos. */
 async function usig(q: string): Promise<GeoResult[]> {
@@ -46,7 +46,7 @@ async function photon(q: string): Promise<GeoResult[]> {
   const url = new URL("https://photon.komoot.io/api/");
   url.searchParams.set("q", q);
   url.searchParams.set("limit", "6");
-  url.searchParams.set("bbox", AMBA_BBOX.join(","));
+  url.searchParams.set("bbox", GRAPH_BBOX.join(","));
   url.searchParams.set("lat", "-34.60");
   url.searchParams.set("lon", "-58.44");
   const res = await fetch(url, {

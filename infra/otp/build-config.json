@@ -10,5 +10,5 @@
     { "type": "gtfs", "feedId": "TRE", "source": "trenes-gtfs.zip" },
     { "type": "gtfs", "feedId": "TT", "source": "timetables-gtfs.zip" }
   ],
-  "osm": [{ "source": "amba.osm.pbf" }]
+  "osm": [{ "source": "area.osm.pbf" }]
 }
