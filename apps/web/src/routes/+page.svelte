@@ -36,6 +36,7 @@
 	import ItineraryDetail from '#lib/components/ItineraryDetail.svelte';
 	import RouteCompare from '#lib/components/RouteCompare.svelte';
 	import PaintedRoute from '#lib/components/PaintedRoute.svelte';
+	import RouteBuilder from '#lib/components/RouteBuilder.svelte';
 	import InfoTip from '#lib/components/InfoTip.svelte';
 	import { HELP } from '#lib/client/help.ts';
 
@@ -486,6 +487,7 @@
 		</form>
 
 		<div class="space-y-3 p-4">
+			<RouteBuilder {from} {to} />
 			{#if status !== 'idle'}
 				<p class="text-xs text-muted tabular-nums" data-testid="query-timer" aria-live="off">
 					{status === 'loading' ? 'Searching' : 'Loading more'}… {(elapsedMs / 1000).toFixed(1)} s
