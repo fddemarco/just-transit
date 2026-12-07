@@ -64,7 +64,7 @@
 						</div>
 					{:else}
 						<div>
-							{l.mode === 'BICYCLE' ? (l.rentedBike ? '🚲 Ecobici' : '🚲 Bike') : '🚶 Walk'}
+							{l.mode === 'BICYCLE' ? (l.rentedBike ? '🚲 Ecobici' : '🚲 Bike') : l.mode === 'CAR' ? '🚗 Car' : '🚶 Walk'}
 							{meters(l.distanceM)}
 							<span class="text-muted"> · {minutes(l.durationS)} · to {l.to.name || 'destination'}</span>
 						</div>

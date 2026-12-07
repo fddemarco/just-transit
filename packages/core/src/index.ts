@@ -13,3 +13,4 @@ export * from "./paint/enhance.ts";
 export * from "./paint/search.ts";
 export * from "./paint/safety.ts";
 export * from "./paint/stability.ts";
+export * from "./plan/direct.ts";

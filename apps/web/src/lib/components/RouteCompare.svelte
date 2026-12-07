@@ -71,9 +71,11 @@
 		{ label: 'Walking', value: (it) => it.walkDistanceM, show: (it) => meters(it.walkDistanceM), best: true },
 		{ label: 'Waiting', value: (it) => it.waitingS, show: (it) => minutes(it.waitingS), best: true },
 		{
+			// SUBE fares only: a taxi or your own car's fuel and parking are not priced.
 			label: 'Fare (est.)',
-			value: (it) => estimateFare(it).total,
-			show: (it) => `~${ars(estimateFare(it).total)}`,
+			// A car route's real cost is unknown, so it is never marked as the cheapest.
+			value: (it) => (it.carDistanceM > 0 ? Infinity : estimateFare(it).total),
+			show: (it) => `~${ars(estimateFare(it).total)}${it.carDistanceM > 0 ? ' + car' : ''}`,
 			best: true
 		},
 		{
@@ -97,6 +99,9 @@
 				]
 			: ROWS
 	);
+	/** Only when one of the routes uses a car. */
+	const CAR_ROW: Row = { label: 'By car', value: (it) => it.carDistanceM, show: (it) => meters(it.carDistanceM) };
+	const shownRows = $derived(routes.some((r) => r.carDistanceM > 0) ? [...rows, CAR_ROW] : rows);
 	const isBest = (row: Row, it: Ranked) =>
 		!!row.best && routes.length > 1 && row.value(it) === Math.min(...routes.map(row.value)) &&
 		routes.some((r) => row.value(r) !== row.value(it));
@@ -232,7 +237,7 @@
 						</td>
 					{/each}
 				</tr>
-				{#each rows as row (row.label)}
+				{#each shownRows as row (row.label)}
 					<tr class="border-b border-line last:border-0">
 						<th scope="row" class="px-2 py-1.5 text-left font-normal text-muted">{row.label}</th>
 						{#each routes as r (r.id)}

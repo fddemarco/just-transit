@@ -117,6 +117,8 @@ export interface Itinerary {
   durationS: number;
   walkDistanceM: number;
   bikeDistanceM: number;
+  /** Driving, or riding in a taxi / lift (CAR legs). */
+  carDistanceM: number;
   transfers: number;
   waitingS: number;
   generalizedCost: number;

@@ -4,11 +4,15 @@ import {
 	PLAN_QUERY,
 	ROUTES_QUERY,
 	approximateFeedsOf,
+	directPartVariables,
+	joinDirectParts,
+	mergePlans,
 	normalizePlan,
 	toLineOptions,
 	type LineOption,
 	type NormalizedPlan,
 	type OtpFeed,
+	type OtpRequest,
 	type OtpPlanConnection,
 	type OtpRoute
 } from '@just-transit/core';
@@ -77,6 +81,34 @@ export async function plan(
 	);
 	// A graph built without API Transporte serves older open-data timetables; the feeds say which.
 	return { ...normalizePlan(data.planConnection, approximateFeedsOf(data.feeds)), source };
+}
+
+/**
+ * The main search plus its extra searches (driving or cycling the whole way, a car next to a bike), run together and
+ * merged (core mergePlans). With intermediate stops, a whole-way search runs once per part (core directPartVariables). "Load more" (a cursor) continues only the main search. An extra search that fails is
+ * left out rather than failing the whole plan.
+ */
+export async function planAll(
+	req: Pick<OtpRequest, 'variables' | 'extraSearches'>
+): Promise<NormalizedPlan & { source: Source }> {
+	const extras = req.variables.after ? [] : req.extraSearches;
+	const [main, ...rest] = await Promise.allSettled([
+		plan(req.variables),
+		...extras.map(async (e) => {
+			// OTP has no direct search through intermediate stops: one search per part, joined.
+			const parts = directPartVariables(req.variables, e.modes);
+			if (!parts) return plan({ ...req.variables, modes: e.modes });
+			const plans = await Promise.all(parts.map((v) => plan(v)));
+			return { ...joinDirectParts(plans, req.variables), source: plans[0]!.source };
+		})
+	]);
+	if (main!.status === 'rejected') throw main!.reason;
+	const ok = rest.flatMap((r, i) => {
+		if (r.status === 'fulfilled') return [r.value];
+		console.error(`extra search "${extras[i]!.name}" failed`, r.reason);
+		return [];
+	});
+	return { ...mergePlans(main!.value, ok), source: main!.value.source };
 }
 
 /** Lines change at most daily (graph rebuild); keep them per instance for an hour. */

@@ -3,6 +3,7 @@
 		DEFAULT_PREFS,
 		MODE_LABEL,
 		TRANSIT_MODES,
+		VEHICLE_KINDS,
 		splitUnavailable,
 		type LineRef,
 		type Prefs
@@ -252,7 +253,7 @@
 				{prefs.transfers.countWalking ? 'Bus → walk → bus = 2 transfers' : 'Bus → walk → bus = 1 transfer (off)'}
 			</label>
 		</div>
-		{@render hardLimit('transfers.maxVehicleTypes', 'Maximum kinds of vehicle per trip', prefs.transfers.maxVehicleTypes, `of ${TRANSIT_MODES.length} (bus, subway, train, tram)`, 1, 1, (v) => set((p) => void (p.transfers.maxVehicleTypes = v === null ? null : Math.min(TRANSIT_MODES.length, Math.max(1, v)))))}
+		{@render hardLimit('transfers.maxVehicleTypes', 'Maximum kinds of vehicle per trip', prefs.transfers.maxVehicleTypes, `of ${VEHICLE_KINDS.length} (bus, subway, train, tram, car)`, 1, 1, (v) => set((p) => void (p.transfers.maxVehicleTypes = v === null ? null : Math.min(VEHICLE_KINDS.length, Math.max(1, v)))))}
 	</section>
 
 	<section class="space-y-4 rounded-lg border border-line bg-surface p-4">
@@ -278,6 +279,27 @@
 				<input type="range" min="1" max="6" step="0.5" value={prefs.bike.reluctance} oninput={(e) => set((p) => void (p.bike.reluctance = num(e)))} class="w-full" />
 			</label>
 			{@render hardLimit('bike.maxTotalMeters', 'Maximum cycling', prefs.bike.maxTotalMeters, 'm', 5000, 500, (v) => set((p) => void (p.bike.maxTotalMeters = v)))}
+		{/if}
+	</section>
+
+	<section class="space-y-4 rounded-lg border border-line bg-surface p-4">
+		<h2 class="font-medium">Car</h2>
+		<div class="space-y-1 scroll-mt-4" id="car.kind">
+			{@render field('car.kind-label', 'Use a car', 'router', 'Drive the whole way yourself, or let a taxi, remis or a lift take you all the way or to and from the stops.', 'car.kind')}
+			<div class="flex flex-wrap gap-3 text-sm">
+				{#each [['none', 'No'], ['own', 'I drive'], ['ride', 'Taxi, remis or a lift']] as [v, l] (v)}
+					<label class="flex items-center gap-1.5">
+						<input type="radio" name="car" checked={prefs.car.kind === v} onchange={() => set((p) => void (p.car.kind = v as Prefs['car']['kind']))} />
+						{l}
+					</label>
+				{/each}
+			</div>
+		</div>
+		{#if prefs.car.kind !== 'none'}
+			<label class="block space-y-1 text-sm scroll-mt-4" id="car.reluctance">
+				{@render field('car.reluctance-label', `Car reluctance: ×${prefs.car.reluctance}`, 'router', undefined, 'car.reluctance')}
+				<input type="range" min="1" max="6" step="0.5" value={prefs.car.reluctance} oninput={(e) => set((p) => void (p.car.reluctance = num(e)))} class="w-full" />
+			</label>
 		{/if}
 	</section>
 

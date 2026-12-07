@@ -33,13 +33,17 @@ export const HELP = {
 	'walk.maxPerTransferMeters': 'The most you are willing to walk between getting off one vehicle and getting on the next. Walking to the first stop and from the last stop does not count.',
 	'transfers.costSeconds': 'How many extra minutes of travel you would accept to avoid one change of vehicle. Higher values favour direct routes.',
 	'transfers.max': 'The most changes of vehicle allowed in one trip. 0 means direct routes only. Routes with more are hidden, with a button to relax the limit.',
-	'transfers.maxVehicleTypes': 'The most different kinds of vehicle (bus, subway, train, tram) in one trip. For example 1 allows bus + bus, but not bus + subway.',
+	'transfers.maxVehicleTypes': 'The most different kinds of vehicle (bus, subway, train, tram, car) in one trip. For example 1 allows bus + bus, but not bus + subway or taxi + bus.',
 
 	// Bike
 	'bike.kind': 'Whether routes may include cycling. With your own bike, routes either ride to a station and park it, or go all the way by bike (bikes are not allowed on buses). Ecobici uses the city’s shared bikes and docks.',
 	'bike.speedKmh': 'How fast you usually ride. It changes how long cycling parts take.',
 	'bike.reluctance': 'How much you dislike cycling compared with riding transit. Higher values use the bike only when it saves a lot of time.',
 	'bike.maxTotalMeters': 'The most you are willing to cycle in one trip. Routes over it are hidden, with a button to relax the limit.',
+
+	// Car
+	'car.kind': '“I drive”: one option drives the whole way, next to the transit routes (park-and-ride is not offered: almost no car parks in the City are mapped for it). “Taxi, remis or a lift”: someone else drives, the whole way, or drops you at the first stop or picks you up at the last. Car trips are compared with transit in the same list; the fare estimate does not include the taxi or fuel and parking.',
+	'car.reluctance': 'How much you dislike the car compared with riding transit. At ×1 a minute in a car counts the same as a minute on board; higher values use the car only when it saves a lot of time.',
 
 	// Accessibility and results
 	'accessibility.wheelchair': 'Asks the planner for routes using stops, stations and trips marked as wheelchair accessible in the transit data.',
@@ -59,6 +63,7 @@ export type HelpKey = keyof typeof HELP;
 export const LAYER_HELP: Record<LayerId, string> = {
 	walk: 'Walking parts of the selected route (dotted).',
 	bike: 'Cycling parts of the selected route.',
+	car: 'Car parts of the selected route: driving, or a taxi or lift.',
 	bus: 'Bus rides of the selected route, in the line’s colour.',
 	subway: 'Subway rides of the selected route, in the line’s colour.',
 	train: 'Train rides of the selected route, in the line’s colour.',

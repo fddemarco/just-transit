@@ -6,14 +6,15 @@ import type { Leg, TransitModeKey } from '@just-transit/core';
  * the next visit. Layers only control what is drawn; they never change which routes are found.
  */
 
-export type LegKind = TransitModeKey | 'walk' | 'bike';
+export type LegKind = TransitModeKey | 'walk' | 'bike' | 'car';
 export type LayerId = LegKind | 'stops' | 'alternatives' | 'drawing' | 'safety';
 
-export const LEG_KINDS: LegKind[] = ['walk', 'bike', 'bus', 'subway', 'train', 'tram'];
+export const LEG_KINDS: LegKind[] = ['walk', 'bike', 'car', 'bus', 'subway', 'train', 'tram'];
 
 export const LAYER_INFO: Record<LayerId, { label: string; icon: string }> = {
 	walk: { label: 'Walking', icon: '🚶' },
 	bike: { label: 'Bike', icon: '🚲' },
+	car: { label: 'Car', icon: '🚗' },
 	bus: { label: 'Bus', icon: '🚌' },
 	subway: { label: 'Subway', icon: 'Ⓢ' },
 	train: { label: 'Train', icon: '🚆' },
@@ -29,7 +30,7 @@ export const OPT_IN: LayerId[] = ['safety'];
 
 export function legKind(l: Leg): LegKind {
 	if (l.transit) return l.route?.modeKey ?? 'bus';
-	return l.mode === 'BICYCLE' ? 'bike' : 'walk';
+	return l.mode === 'BICYCLE' ? 'bike' : l.mode === 'CAR' ? 'car' : 'walk';
 }
 
 // v2: opt-in layers start hidden. A v1 value (hidden list, everything else visible) is migrated by adding them.

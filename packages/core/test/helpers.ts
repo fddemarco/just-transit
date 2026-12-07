@@ -90,3 +90,8 @@ export function connection(items: OtpItinerary[], next: string | null = "c2"): O
     edges: items.map((node, i) => ({ cursor: `c${i}`, node })),
   };
 }
+
+/** A car leg: driving, or a taxi / lift (OTP mode CAR). */
+export function drive(meters: number, at = "2026-11-24T08:00:00-03:00"): OtpLeg {
+  return { ...walk(meters, at), mode: "CAR", duration: Math.round(meters / 8) };
+}
