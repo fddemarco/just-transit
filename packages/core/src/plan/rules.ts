@@ -17,7 +17,8 @@ export interface Relax {
 export type OtpNoticeCategory = "similar" | "worse" | "window";
 
 export type Reason =
-  | { kind: "maxTransfers"; limit: number; actual: number; relax: Relax }
+  /** walking = how many of `actual` are walks between stops (only when transfers.countWalking is on). */
+  | { kind: "maxTransfers"; limit: number; actual: number; walking?: number; relax: Relax }
   | { kind: "maxWalk"; limit: number; actual: number; relax: Relax }
   /** actual = the longest walk between two rides. */
   | { kind: "maxTransferWalk"; limit: number; actual: number; relax: Relax }
@@ -64,7 +65,9 @@ const OTP_TAG_TEXT: Record<string, string> = {
 export function describeReason(r: Reason): string {
   switch (r.kind) {
     case "maxTransfers":
-      return `${r.actual} transfers: your maximum is ${r.limit}`;
+      return r.walking
+        ? `${r.actual} transfers (${r.walking} walking between stops): your maximum is ${r.limit}`
+        : `${r.actual} transfers: your maximum is ${r.limit}`;
     case "maxWalk":
       return `${r.actual} m walking: your maximum is ${r.limit} m`;
     case "maxTransferWalk":
@@ -124,6 +127,23 @@ export function transferWalksM(it: Itinerary): number[] {
   return out;
 }
 
+/**
+ * Transfers that include walking between two stops (a walk leg longer than 0 m between two rides). Changing vehicle at
+ * the same stop, and walks to the first stop, from the last one or to/from an intermediate stop, are not counted.
+ */
+export function walkingTransfers(it: Itinerary): number {
+  return transferWalksM(it).filter((m) => m > 0).length;
+}
+
+/**
+ * Transfers as the user counts them. `it.transfers` is changes of vehicle (as OTP counts them, minus resuming after an
+ * intermediate stop); with transfers.countWalking each walk between stops adds one more.
+ * Expects a raw itinerary: evaluatePlan's results already carry the counted value.
+ */
+export function countTransfers(it: Itinerary, prefs: Prefs): number {
+  return it.transfers + (prefs.transfers.countWalking ? walkingTransfers(it) : 0);
+}
+
 /** Distinct kinds of vehicle (bus, subway, train, tram) ridden, in order of first use. */
 export function vehicleTypes(it: Itinerary): TransitModeKey[] {
   const out: TransitModeKey[] = [];
@@ -138,12 +158,15 @@ export function vehicleTypes(it: Itinerary): TransitModeKey[] {
 export function hardRuleReasons(it: Itinerary, prefs: Prefs): Reason[] {
   const out: Reason[] = [];
   const maxT = prefs.transfers.max;
-  if (maxT !== null && it.transfers > maxT) {
+  const transfers = countTransfers(it, prefs);
+  if (maxT !== null && transfers > maxT) {
+    const walking = prefs.transfers.countWalking ? walkingTransfers(it) : 0;
     out.push({
       kind: "maxTransfers",
       limit: maxT,
-      actual: it.transfers,
-      relax: { pref: "transfers.max", value: it.transfers },
+      actual: transfers,
+      ...(walking ? { walking } : {}),
+      relax: { pref: "transfers.max", value: transfers },
     });
   }
   const maxW = prefs.walk.maxTotalMeters;
@@ -197,6 +220,8 @@ export interface ScoreBreakdown {
   base: number;
   preferredBonus: number;
   avoidedPenalty: number;
+  /** Cost per transfer, once per walk between stops, when transfers.countWalking is on (the router already charged one per change of vehicle). */
+  walkingTransferPenalty: number;
   adjusted: number;
   preferredLines: string[];
   avoidedLines: string[];
@@ -214,17 +239,23 @@ export function score(it: Itinerary, prefs: Prefs): ScoreBreakdown {
   }
   const preferredBonus = preferredLines.length * prefs.ranking.preferredLineBonusSeconds;
   const avoidedPenalty = avoidedLines.length * prefs.ranking.avoidedLinePenaltySeconds;
+  const walkingTransferPenalty = prefs.transfers.countWalking ? walkingTransfers(it) * prefs.transfers.costSeconds : 0;
   return {
     base: it.generalizedCost,
     preferredBonus,
     avoidedPenalty,
-    adjusted: it.generalizedCost - preferredBonus + avoidedPenalty,
+    walkingTransferPenalty,
+    adjusted: it.generalizedCost - preferredBonus + avoidedPenalty + walkingTransferPenalty,
     preferredLines,
     avoidedLines,
   };
 }
 
-export type Ranked = Itinerary & { score: ScoreBreakdown; similarToOther: boolean };
+/**
+ * An evaluated itinerary. `transfers` is the counted value (see countTransfers); `walkingTransfers` says how many
+ * transfers include walking between stops, whether or not the setting counts them.
+ */
+export type Ranked = Itinerary & { score: ScoreBreakdown; similarToOther: boolean; walkingTransfers: number };
 
 export function compareRanked(prefs: Prefs) {
   const t = (s: string) => new Date(s).getTime();
@@ -250,6 +281,14 @@ export function describeRules(prefs: Prefs): Applied[] {
       pref: "transfers.max",
       label: "Maximum transfers",
       value: String(prefs.transfers.max),
+    });
+  }
+  if (prefs.transfers.countWalking) {
+    out.push({
+      where: prefs.transfers.max !== null ? "filter" : "ranking",
+      pref: "transfers.countWalking",
+      label: "Walking between stops counts as a transfer",
+      value: `Yes · +${Math.round(prefs.transfers.costSeconds / 60)} min each`,
     });
   }
   if (prefs.walk.maxTotalMeters !== null) {
