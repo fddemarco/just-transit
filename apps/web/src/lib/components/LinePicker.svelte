@@ -6,8 +6,17 @@
 	let {
 		onpick,
 		exclude = [],
-		placeholder = 'Search line (e.g. 152, D, Mitre)'
-	}: { onpick: (line: LineRef) => void; exclude?: string[]; placeholder?: string } = $props();
+		placeholder = 'Search line (e.g. 152, D, Mitre)',
+		up = false,
+		label = 'Search line'
+	}: {
+		onpick: (line: LineRef) => void;
+		exclude?: string[];
+		placeholder?: string;
+		/** Open the suggestions above the box (for a box near the bottom of the screen). */
+		up?: boolean;
+		label?: string;
+	} = $props();
 
 	let q = $state('');
 	linesState.ensure();
@@ -31,11 +40,16 @@
 		placeholder={linesState.loading ? 'Loading lines…' : placeholder}
 		disabled={linesState.loading}
 		class="w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm"
-		aria-label="Search line"
+		aria-label={label}
 	/>
 	{#if linesState.error}<p class="mt-1 text-xs text-warn-fg">{linesState.error}</p>{/if}
 	{#if matches.length}
-		<ul class="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-md border border-line bg-surface shadow-lg">
+		<ul
+			class={[
+				'absolute z-20 max-h-64 w-full overflow-auto rounded-md border border-line bg-surface shadow-lg',
+				up ? 'bottom-full mb-1' : 'mt-1'
+			]}
+		>
 			{#each matches as l (l.id)}
 				<li>
 					<button

@@ -19,6 +19,8 @@
 	import type { PlaceValue } from './PlaceInput.svelte';
 	import { LEG_KINDS, layersState, legKind, type LayerId } from '#lib/client/layers.svelte.ts';
 	import MapLayers from './MapLayers.svelte';
+	import LineOverlay from './LineOverlay.svelte';
+	import LinesPanel from './LinesPanel.svelte';
 
 	/**
 	 * MapLibre + OpenFreeMap tiles (free, no API key). Draws the selected itinerary in full color,
@@ -141,6 +143,8 @@
 		const hover = new Popup({ closeButton: false, closeOnClick: false, offset: 8 });
 		m.on('click', (e) => {
 			if (paintMode) return;
+			// A stop of a line shown on the map opens its own popup (LineOverlay) instead of placing a point.
+			if (m.getLayer('jt-line-stops') && m.queryRenderedFeatures(e.point, { layers: ['jt-line-stops'] }).length) return;
 			// Clicking a dimmed alternative selects it instead of placing a point.
 			const hit = m.getLayer('alt-hit') ? m.queryRenderedFeatures(e.point, { layers: ['alt-hit'] })[0] : undefined;
 			if (hit && onselect) return onselect(String(hit.properties.id));
@@ -420,3 +424,7 @@
 		<MapLayers ids={present} />
 	</div>
 {/if}
+{#if map}<LineOverlay {map} />{/if}
+<div class="absolute bottom-8 left-2 z-10">
+	<LinesPanel />
+</div>

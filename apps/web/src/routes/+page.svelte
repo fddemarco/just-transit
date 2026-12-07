@@ -31,6 +31,7 @@
 	import ItineraryDetail from '#lib/components/ItineraryDetail.svelte';
 	import RouteCompare from '#lib/components/RouteCompare.svelte';
 	import PaintedRoute from '#lib/components/PaintedRoute.svelte';
+	import RouteBuilder from '#lib/components/RouteBuilder.svelte';
 
 	interface Loaded {
 		itineraries: Itinerary[];
@@ -443,6 +444,7 @@
 		</form>
 
 		<div class="space-y-3 p-4">
+			<RouteBuilder {from} {to} />
 			{#if loaded?.source === 'fixture'}
 				<p class="rounded-md border border-warn-line bg-warn-bg px-3 py-2 text-xs text-warn-fg">
 					<strong>Demo data.</strong> These routes are synthetic: the real trip planner isn't connected yet.

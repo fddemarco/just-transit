@@ -17,7 +17,7 @@ export type Source = 'otp' | 'fixture';
 
 export class OtpUnavailableError extends Error {}
 
-function config(): { source: Source; url: string } {
+export function config(): { source: Source; url: string } {
 	if (!OTP_URL) throw new OtpUnavailableError('OTP_URL is not configured on the server.');
 	if (OTP_URL === 'fixture') return { source: 'fixture', url: OTP_URL };
 	return { source: 'otp', url: OTP_URL.replace(/\/$/, '') };
@@ -28,7 +28,7 @@ function config(): { source: Source; url: string } {
  * OTP 2.10 throws on `feeds { version }` for a feed without feed_info.txt (the operator timetables, the subte
  * feed); that must not fail the whole plan, since `version` only flags approximate times.
  */
-async function gql<T>(
+export async function gql<T>(
 	url: string,
 	query: string,
 	variables: Record<string, unknown>,
