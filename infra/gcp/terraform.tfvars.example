@@ -1,7 +1,6 @@
-# Copy to terraform.tfvars (git-ignored) and fill in. None of these are secrets.
-project_id       = "just-transit-123456"
-billing_account  = "000000-000000-000000" # gcloud billing accounts list
-vercel_team_slug = "your-team-slug"       # vercel.com/<this>
+# Only for running Terraform by hand; the infra workflow passes these from repository variables. None are secrets.
+project_id      = "just-transit-123456"
+billing_account = "000000-000000-000000" # gcloud billing accounts list
+web_image       = "us-east1-docker.pkg.dev/just-transit-123456/just-transit/web:<commit-sha>"
 
-# vercel_project_name = "just-transit"
-# machine_type        = "e2-small"        # faster, ~US$12/month; then otp_heap = "512m" and swap_gb = 0
+# machine_type = "e2-small" # faster, ~US$12/month; then otp_heap = "512m" and swap_gb = 0

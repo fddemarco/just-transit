@@ -1,11 +1,10 @@
-# Routing server (OTP) on a free e2-micro VM that accepts no traffic from the internet.
+# Just Transit on Google Cloud: the web app on Cloud Run, and the routing server (OTP) on a free e2-micro VM that
+# accepts no traffic from the internet.
 #
-#   Vercel function ──(Google ID token, from Vercel's OIDC identity)──▶ Cloud Run gateway (IAM: only Vercel may invoke)
-#                                                                         │ Direct VPC egress
-#                                                                         ▼
-#                                                       VM (no public IP) :8080, reachable only from the gateway subnet
+#   browser ──HTTPS──▶ Cloud Run "just-transit" (SvelteKit) ──Direct VPC egress──▶ VM 10.10.0.10:8080 (OTP, no public IP)
 #
-# The VM reaches the internet (apt, Docker Hub, GitHub releases) through Cloud NAT, outbound only.
+# Only addresses in the private subnet (the VM and the web app's VPC egress) may reach OTP. The VM reaches the internet
+# (apt, Docker Hub, GitHub releases) through Cloud NAT, outbound only.
 
 data "google_project" "this" {}
 
@@ -14,8 +13,7 @@ locals {
     "compute.googleapis.com",
     "run.googleapis.com",
     "iam.googleapis.com",
-    "iamcredentials.googleapis.com",
-    "sts.googleapis.com",
+    "artifactregistry.googleapis.com",
     "iap.googleapis.com",
     "oslogin.googleapis.com",
     "billingbudgets.googleapis.com",
@@ -44,7 +42,7 @@ resource "google_compute_subnetwork" "main" {
   name          = "just-transit-${var.region}"
   network       = google_compute_network.main.id
   region        = var.region
-  ip_cidr_range = "10.10.0.0/24" # the VM and the gateway's Direct VPC egress addresses
+  ip_cidr_range = "10.10.0.0/24" # the VM and the web app's Direct VPC egress addresses
 
   private_ip_google_access = true
 }
@@ -70,8 +68,8 @@ resource "google_compute_router_nat" "main" {
 }
 
 # VPC firewalls deny all ingress by default; these are the only two openings, both internal.
-resource "google_compute_firewall" "otp_from_gateway" {
-  name          = "just-transit-otp-from-gateway"
+resource "google_compute_firewall" "otp_from_web" {
+  name          = "just-transit-otp-from-web"
   network       = google_compute_network.main.id
   direction     = "INGRESS"
   source_ranges = [google_compute_subnetwork.main.ip_cidr_range]
@@ -166,110 +164,100 @@ resource "google_compute_instance" "otp" {
   depends_on = [google_compute_router_nat.main]
 }
 
-# ── Gateway: Cloud Run, invokable only by the Vercel service account ──────────────────────────────────────────────
+# ── Web app: Cloud Run, public, reaching OTP over the VPC ───────────────────────────────────────────────────────────
 
-resource "google_service_account" "gateway" {
-  account_id   = "otp-gateway"
-  display_name = "Just Transit Cloud Run gateway (no roles)"
-  depends_on   = [google_project_service.this]
-}
+# Images built by .github/workflows/infra.yml on a release, tagged with the commit SHA. Tags are immutable, so a tag
+# always means the same image; only the newest few are kept (the free tier covers 0.5 GB).
+resource "google_artifact_registry_repository" "web" {
+  # checkov:skip=CKV_GCP_84:Images hold only the public web app; Google-managed encryption.
+  repository_id = "just-transit"
+  location      = var.region
+  format        = "DOCKER"
+  description   = "Just Transit web app images"
 
-resource "google_cloud_run_v2_service" "gateway" {
-  name                = "otp-gateway"
-  location            = var.region
-  ingress             = "INGRESS_TRAFFIC_ALL" # reachable, but every request must carry an ID token allowed by IAM
-  deletion_protection = false
+  docker_config {
+    immutable_tags = true
+  }
 
-  template {
-    service_account                  = google_service_account.gateway.email
-    timeout                          = "60s" # trips with stops take OTP up to ~20 s
-    max_instance_request_concurrency = 20
-
-    scaling {
-      min_instance_count = 0 # scale to zero: free when idle; the proxy starts in ~1 s
-      max_instance_count = 1
+  cleanup_policy_dry_run = false
+  cleanup_policies {
+    id     = "keep-newest"
+    action = "KEEP"
+    most_recent_versions {
+      keep_count = 3
     }
-
-    vpc_access {
-      egress = "PRIVATE_RANGES_ONLY"
-      network_interfaces {
-        network    = google_compute_network.main.id
-        subnetwork = google_compute_subnetwork.main.id
-        tags       = ["otp-gateway"]
-      }
-    }
-
-    containers {
-      image   = var.gateway_image
-      command = ["caddy"]
-      args = [
-        "reverse-proxy",
-        "--from", ":8080",
-        "--to", "http://${google_compute_address.otp_internal.address}:${local.otp_port}",
-      ]
-
-      ports {
-        container_port = 8080
-      }
-
-      resources {
-        limits = {
-          cpu    = "1"
-          memory = "256Mi"
-        }
-        cpu_idle          = true # CPU only while handling requests: request-based billing
-        startup_cpu_boost = true
-      }
+  }
+  cleanup_policies {
+    id     = "delete-older"
+    action = "DELETE"
+    condition {
+      older_than = "0s"
     }
   }
 
   depends_on = [google_project_service.this]
 }
 
-# ── Vercel identity: Workload Identity Federation with Vercel's OIDC tokens (no keys or secrets) ────────────────────
-
-resource "google_iam_workload_identity_pool" "vercel" {
-  workload_identity_pool_id = "vercel"
-  display_name              = "Vercel"
-  description               = "OIDC tokens of the Just Transit Vercel project"
-  depends_on                = [google_project_service.this]
-}
-
-resource "google_iam_workload_identity_pool_provider" "vercel" {
-  workload_identity_pool_id          = google_iam_workload_identity_pool.vercel.workload_identity_pool_id
-  workload_identity_pool_provider_id = "vercel"
-  display_name                       = "Vercel"
-
-  attribute_mapping = {
-    "google.subject" = "assertion.sub" # owner:<team>:project:<project>:environment:<env>
-  }
-  # Reject tokens from any other Vercel project before IAM is even consulted.
-  attribute_condition = "assertion.sub.startsWith('owner:${var.vercel_team_slug}:project:${var.vercel_project_name}:environment:')"
-
-  oidc {
-    issuer_uri        = "https://oidc.vercel.com/${var.vercel_team_slug}"
-    allowed_audiences = ["https://vercel.com/${var.vercel_team_slug}"]
-  }
-}
-
-resource "google_service_account" "vercel" {
-  account_id   = "vercel-web"
-  display_name = "Just Transit web app on Vercel"
+# The web app needs no Google API access: an identity with no roles instead of the default compute account.
+resource "google_service_account" "web" {
+  account_id   = "web-app"
+  display_name = "Just Transit web app on Cloud Run (no roles)"
   depends_on   = [google_project_service.this]
 }
 
-# Each allowed Vercel environment may mint ID tokens for this account (and nothing else)...
-resource "google_service_account_iam_member" "vercel_id_tokens" {
-  for_each           = toset(var.vercel_environments)
-  service_account_id = google_service_account.vercel.name
-  role               = "roles/iam.serviceAccountOpenIdTokenCreator"
-  member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.vercel.name}/subject/owner:${var.vercel_team_slug}:project:${var.vercel_project_name}:environment:${each.value}"
-}
+resource "google_cloud_run_v2_service" "web" {
+  name                 = "just-transit"
+  location             = var.region
+  ingress              = "INGRESS_TRAFFIC_ALL"
+  invoker_iam_disabled = true # a public website: anyone may load it, no Google sign-in
+  deletion_protection  = false
 
-# ...and that account may only invoke the gateway.
-resource "google_cloud_run_v2_service_iam_member" "vercel_invoker" {
-  name     = google_cloud_run_v2_service.gateway.name
-  location = google_cloud_run_v2_service.gateway.location
-  role     = "roles/run.invoker"
-  member   = "serviceAccount:${google_service_account.vercel.email}"
+  template {
+    service_account                  = google_service_account.web.email
+    timeout                          = "60s" # trips with stops take OTP up to ~20 s
+    max_instance_request_concurrency = 40
+
+    scaling {
+      min_instance_count = 0 # scale to zero: free when idle; the first page after a pause takes ~1–2 s more
+      max_instance_count = var.web_max_instances
+    }
+
+    vpc_access {
+      egress = "PRIVATE_RANGES_ONLY" # OTP over the VPC; everything else (geocoding, safety grid) directly
+      network_interfaces {
+        network    = google_compute_network.main.id
+        subnetwork = google_compute_subnetwork.main.id
+      }
+    }
+
+    containers {
+      image = var.web_image
+
+      ports {
+        container_port = 8080
+      }
+
+      env {
+        name  = "OTP_URL"
+        value = "http://${google_compute_address.otp_internal.address}:${local.otp_port}"
+      }
+
+      resources {
+        limits = {
+          cpu    = "1"
+          memory = "512Mi"
+        }
+        cpu_idle          = true # CPU only while handling requests: request-based billing
+        startup_cpu_boost = true
+      }
+
+      startup_probe {
+        tcp_socket {
+          port = 8080
+        }
+      }
+    }
+  }
+
+  depends_on = [google_project_service.this]
 }

@@ -4,8 +4,8 @@ Two pieces run in production:
 
 | Piece | What | Where |
 |---|---|---|
-| OTP 2.10 | Routing server. Serves the graph that CI publishes as `graph.obj.zst` on the `otp-graph-<version>` release. | A VM with Docker: 1 GB with swap, 2 GB without. Deployed as a private Google Cloud VM (`infra/gcp`) |
-| `apps/web` | SvelteKit UI and `/api/*` endpoints (`adapter-vercel`). Talks to OTP through `OTP_URL`. | Vercel (Hobby is free) |
+| OTP 2.10 | Routing server. Serves the graph that CI publishes as `graph.obj.zst` on the `otp-graph-<version>` release. | A VM with Docker: 1 GB with swap, 2 GB without. Deployed as a private Google Cloud VM |
+| `apps/web` | SvelteKit UI and `/api/*` endpoints (`adapter-node`, `apps/web/Dockerfile`). Talks to OTP through `OTP_URL`. | Google Cloud Run, free tier |
 
 ## How the graph gets rebuilt
 
@@ -53,47 +53,50 @@ node --experimental-strip-types scripts/smoke-live.mts http://localhost:5173
 API Transporte credentials the graph uses the City's open-data feeds: bus times are approximate (shown with `~`), and
 there is no Ecobici.
 
-## 2. Deploy for free
+## 2. Deploy
 
-### OTP on Google Cloud (private, managed with Terraform)
+### Deploy on Google Cloud (managed with Terraform)
 
-`infra/gcp` describes the whole setup in Terraform, and `.github/workflows/infra.yml` applies it. Nothing runs on your
-computer and there are no keys or secrets anywhere: every link authenticates with short-lived OIDC tokens.
+`infra/gcp` describes the whole deployment in Terraform, and `.github/workflows/infra.yml` builds and applies it. Nothing
+runs on your computer and there are no keys or secrets anywhere: GitHub authenticates to Google with short-lived OIDC
+tokens.
 
 ```
-Vercel Function ──(Google ID token)──▶ Cloud Run gateway ──(VPC)──▶ VM :8080 (OTP)
-  Vercel OIDC → Workload Identity     IAM: only the Vercel           no public IP; firewall admits only
-  Federation → ID token                service account may call       the gateway subnet and IAP SSH
+browser ──HTTPS──▶ Cloud Run "just-transit" (SvelteKit, apps/web/Dockerfile) ──Direct VPC egress──▶ VM 10.10.0.10:8080 (OTP)
+                   public website, scales to zero                                                 no public IP; firewall admits
+                                                                                                  only the private subnet + IAP SSH
 ```
 
-- **VM:** Always Free `e2-micro` (1 GB, 30 GB standard disk, `us-east1`), Debian, Docker, 2 GB swap, `OTP_HEAP=450m`. It
-  has no public IP and accepts no traffic from the internet; it reaches out (apt, Docker Hub, the graph release) through
-  Cloud NAT. A startup script installs everything on first boot, downloads the graph, starts `docker compose up otp`, and
-  adds a monthly timer that pulls the repo, downloads the published graph and recreates OTP.
-- **Gateway:** a Cloud Run service running the official Caddy image as a reverse proxy to the VM. Only the `vercel-web`
-  service account may invoke it, so Google rejects bot traffic before it reaches anything of yours. It scales to zero
-  and starts in about a second.
-- **Vercel → Google:** Workload Identity Federation trusts Vercel's OIDC tokens, but only for this Vercel project's
-  `production` and `preview` environments. The app exchanges the token for a one-hour ID token
-  (`apps/web/src/lib/server/google-id-token.ts`).
+- **Web app:** Cloud Run service `just-transit`, built from `apps/web/Dockerfile` (`adapter-node` on a distroless Node
+  image, non-root). It reaches OTP over the VPC at its private address; `OTP_URL` is set by Terraform. It scales to zero
+  (the first page after a pause takes a second or two more) and to at most `web_max_instances` (2), which caps the cost
+  of a traffic burst. Its service account has no roles. Images go to an Artifact Registry repository with immutable
+  tags (the commit SHA), keeping the newest 3.
+- **OTP VM:** Always Free `e2-micro` (1 GB, 30 GB standard disk, `us-east1`), Debian, Docker, 2 GB swap,
+  `OTP_HEAP=450m`. It has no public IP and accepts no traffic from the internet; it reaches out (apt, Docker Hub, the
+  graph release) through Cloud NAT. A startup script installs everything on first boot, downloads the graph, starts
+  `docker compose up otp`, and adds a monthly timer that pulls the repo, downloads the published graph and recreates OTP.
 - **GitHub → Google:** Workload Identity Federation trusts GitHub's OIDC tokens, but only from this repo's `infra.yml`.
   The `terraform-deployer` service account has a fixed list of roles (no Owner or Editor). The state lives in a private,
   versioned GCS bucket.
 - **Budget alert:** emails you at 50%, 90% and 100% of `budget_amount_usd` (US$10 by default), counting usage paid with
   free-trial credits. It alerts; it doesn't stop anything.
 
-**Cost.** The VM, its disk and the gateway fit the Always Free tier. Cloud NAT is not free: about US$1/month for the
-gateway plus US$3.65/month for its external IP, plus US$0.045/GB processed (a graph download is ~40 MB). During the
-free trial this comes out of the credits; afterwards it is about US$5/month. If the e2-micro is too slow, set
-`machine_type = "e2-small"`, `otp_heap = "512m"` and `swap_gb = 0` (about US$12/month more).
+**Cost.** The VM, its disk, the web app (Cloud Run's free tier: 2 million requests, 180,000 vCPU-seconds a month) and
+the image storage (under 0.5 GB) fit the Always Free tier. Cloud NAT is not free: about US$1/month for the gateway plus
+US$3.65/month for its external IP, plus US$0.045/GB processed (a graph download is ~40 MB). During the free trial this
+comes out of the credits; afterwards it is about US$5/month. If the e2-micro is too slow, set
+`machine_type = "e2-small"`, `otp_heap = "512m"` and `swap_gb = 0` in `variables.tf` (about US$12/month more).
 
-**When it runs.** A manual run of the `infra` workflow is a dry run: it shows the Terraform plan and changes nothing.
-Publishing an app release plans and then applies, in the `gcp` environment (add yourself as a required reviewer in
-Settings → Environments → gcp to approve each apply). A release with no infra changes applies nothing. Pull requests
-that touch `infra/gcp` get offline checks (`infra-check.yml`: fmt, validate, the mocked plan tests in
-`infra/gcp/tests`, Checkov). Dependabot proposes monthly PRs for the pinned actions and the Terraform provider.
+**When it runs.** A manual run of the `infra` workflow is a dry run: it builds the image and shows the Terraform plan,
+and pushes and changes nothing. Publishing an app release builds and pushes the image for that commit, then plans and
+applies, in the `gcp` environment (add yourself as a required reviewer in Settings → Environments → gcp to approve each
+deploy). A release of a commit that is already deployed changes nothing. Pull requests that touch the app or
+`infra/gcp` get offline checks (`infra-check.yml`: fmt, validate, the mocked plan tests in `infra/gcp/tests`, Checkov,
+and a build of the image that must serve pages). Dependabot proposes monthly PRs for the pinned actions, the Terraform
+provider and the base images.
 
-#### First-time setup (about 15 minutes, all in the browser)
+#### First-time setup (about 10 minutes, all in the browser)
 
 1. **Project.** In the [Google Cloud console](https://console.cloud.google.com/projectcreate), create a project, e.g.
    `just-transit`. Note its **project ID** (it can have a numeric suffix). Make sure it is linked to your free-trial
@@ -103,56 +106,45 @@ that touch `infra/gcp` get offline checks (`infra-check.yml`: fmt, validate, the
    ```sh
    git clone https://github.com/fddemarco/just-transit && just-transit/infra/gcp/bootstrap.sh <project-id>
    ```
-   It creates the state bucket, the deployer service account and the GitHub trust, and prints six repository variables.
-   It is safe to run again.
-3. **GitHub variables.** In the repo: Settings → Secrets and variables → Actions → **Variables** tab. Add the six values
-   it printed (`GCP_PROJECT_ID`, `GCP_BILLING_ACCOUNT`, `GCP_WIF_PROVIDER`, `GCP_DEPLOYER_SA`, `TF_STATE_BUCKET`,
-   `VERCEL_TEAM_SLUG`). None is a secret. If the Vercel project isn't named `just-transit`, also add
-   `VERCEL_PROJECT_NAME`.
-4. **Vercel OIDC.** In the Vercel project: Settings → Security → **Secure backend access with OIDC federation**: make
-   sure it is enabled and the issuer mode is **Team**. Your team slug is the part after `vercel.com/` in the dashboard
-   URL.
-5. **Dry run.** Actions → **infra** → Run workflow. The run summary shows the plan (about 25 resources to add).
-6. **Apply.** Publish a release (Releases → Draft a new release → new tag such as `v0.3.0` → Publish). The `infra` run
-   applies the plan in ~5 minutes and prints the three Vercel values in its summary. The same release also runs the
-   graph and safety-grid checks, which do nothing unless their data is stale.
-7. **Vercel variables.** Add `OTP_URL`, `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_SERVICE_ACCOUNT_EMAIL` from that
-   summary to the Vercel project (Production and Preview), and redeploy. The VM needs about 5 minutes after the apply to
-   install Docker, download the graph and start OTP.
-8. **Check.** `node --experimental-strip-types scripts/smoke-live.mts https://<your-app>.vercel.app`. To look at the VM,
-   use the `ssh` command from the run summary in Cloud Shell
-   (`gcloud compute ssh just-transit-otp --zone us-east1-b --tunnel-through-iap`), then
+   It creates the state bucket, the deployer service account and the GitHub trust, and prints five repository
+   variables. It is safe to run again (`cd just-transit && git pull` first if you cloned it before).
+3. **GitHub variables.** In the repo: Settings → Secrets and variables → Actions → **Variables** tab. Add the five
+   values it printed (`GCP_PROJECT_ID`, `GCP_BILLING_ACCOUNT`, `GCP_WIF_PROVIDER`, `GCP_DEPLOYER_SA`,
+   `TF_STATE_BUCKET`). None is a secret.
+4. **Dry run.** Actions → **infra** → Run workflow. The run summary shows the plan (about 25 resources to add).
+5. **Deploy.** Publish a release (Releases → Draft a new release → new tag such as `v0.3.0` → Publish). The `infra`
+   run builds and pushes the image and applies the plan in ~10 minutes; its summary shows the web app's URL
+   (`https://just-transit-….run.app`). The same release also runs the graph and safety-grid checks, which do nothing
+   unless their data is stale. The VM needs about 5 more minutes to install Docker, download the graph and start OTP.
+6. **Check.** `node --experimental-strip-types scripts/smoke-live.mts https://just-transit-….run.app`. To look at the
+   VM, open Cloud Shell and run `gcloud compute ssh just-transit-otp --zone us-east1-b --tunnel-through-iap`, then
    `sudo journalctl -u google-startup-scripts` for the setup log and `cd /opt/just-transit && sudo docker compose logs otp`.
+   The web app's logs are in the console under Cloud Run → just-transit → Logs.
 
-**A new graph** is picked up by the monthly timer. To load it right away, SSH in and run
-`sudo systemctl start just-transit-refresh`.
+**Updates.** Merge to `main` and publish a release: the image for that commit is built and deployed. A new graph is
+picked up by the VM's monthly timer; to load it right away, SSH in and run `sudo systemctl start just-transit-refresh`.
 
 **Tear down:** shut down the project (IAM & Admin → Settings → Shut down). That removes everything, including the
 state bucket, and stops all charges.
 
-### OTP on any other VM
+### Elsewhere
 
-Any VM with Docker works the same way. On 1 GB use `OTP_HEAP=450m` **and a swap file** (1–2 GB): OTP takes ~0.65 GB,
-Docker's daemons ~0.14 GB and the OS the rest, so without swap it is right at the limit and the kernel may kill OTP.
-With 2 GB or more, no swap is needed. Install Docker, `zstd`, `git` and `python3`, then
+Any VM with Docker runs OTP the same way. On 1 GB use `OTP_HEAP=450m` **and a swap file** (1–2 GB): OTP takes
+~0.65 GB, Docker's daemons ~0.14 GB and the OS the rest, so without swap it is right at the limit and the kernel may
+kill OTP. With 2 GB or more, no swap is needed. Install Docker, `zstd`, `git` and `python3`, then
 ```sh
 git clone https://github.com/fddemarco/just-transit && cd just-transit
 infra/otp/scripts/download-graph.sh
 docker compose up -d otp              # OTP_HEAP defaults to 512m; 450m on a 1 GB VM, ~2.5g for an AMBA graph
 ```
 and refresh after a new graph is published with
-`git pull -q && infra/otp/scripts/download-graph.sh && docker compose up -d --force-recreate otp`. Expose it only behind
-HTTPS and some form of authentication; `OTP_URL` without the `GCP_*` variables sends plain requests.
+`git pull -q && infra/otp/scripts/download-graph.sh && docker compose up -d --force-recreate otp`. OTP has no
+authentication of its own, so keep port 8080 reachable only from the web app.
 
-### Web app on Vercel
-
-1. Import the repo in Vercel and set **Root Directory** to `apps/web`. The framework (SvelteKit) and pnpm are detected.
-2. Add the environment variables for Production and Preview: the three values from the `infra` run summary
-   (`OTP_URL`, `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_SERVICE_ACCOUNT_EMAIL`; see above).
-   `SAFETY_GRID_URL` is optional: by default the app reads the grid from this repo's `safety-grid` release and falls
-   back to the copy bundled in `static/safety/`.
-3. Deploy. Trips with stops take up to ~20 s, which fits Hobby's 300 s function limit.
-4. Run the smoke test against it: `node --experimental-strip-types scripts/smoke-live.mts https://<your-app>.vercel.app`
+The web app image runs anywhere containers run: `docker build -f apps/web/Dockerfile -t just-transit-web .` at the
+repo root, then run it with `OTP_URL` set (and optionally `SAFETY_GRID_URL`: by default the app reads the grid from
+this repo's `safety-grid` release and falls back to the copy bundled in `static/safety/`). It listens on `PORT`
+(8080). Trips with stops take up to ~20 s, so allow request timeouts of at least 60 s.
 
 ## 3. Verification checklist
 
