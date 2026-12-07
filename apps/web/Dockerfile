@@ -4,7 +4,7 @@
 # adapter-node bundles every package (they are all devDependencies), so the runtime image holds only the build output.
 # Both base images are pinned by digest; Dependabot proposes updates.
 
-FROM node:22.23.5-trixie-slim@sha256:f0960f8dc047f358e3fb428f36ccba21732194fa5f0cac849f401e63e62fb9e6 AS build
+FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
 WORKDIR /src
 RUN corepack enable
 # Dependencies first, so source changes reuse the install layer.
