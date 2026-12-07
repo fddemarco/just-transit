@@ -9,17 +9,20 @@ Two pieces run in production:
 ## How the graph gets rebuilt
 
 `.github/workflows/otp-graph.yml` runs only when an app release is published (and manually, as a dry run that never
-publishes). It rebuilds only when the published graph for the pinned OTP version is **missing or older than 180 days**;
-otherwise the run is a no-op. Merging a PR never rebuilds anything, and workflows never commit to the repo.
+publishes). It rebuilds only when the published graph for the pinned OTP version is **missing, older than 180 days, or
+built from different inputs**; otherwise the run is a no-op. Merging a PR never rebuilds anything, and workflows never
+commit to the repo.
 
-So a change to the build inputs (GTFS scripts, `build-config.json`, timetables) reaches users only when the graph is
-next rebuilt. To force it before the 180 days are up:
+"Different inputs" means the `graph.inputs` fingerprint published next to the graph no longer matches
+`infra/ci/inputs-fingerprint.sh` on the release's commit: it covers `OTP_IMAGE`, `build-config.json`, the fetch, crop and
+build scripts, and the committed timetables. So after merging a change to any of them:
 
-1. Delete the `graph.obj.zst` asset from the `otp-graph-<version>` release (Releases → edit → delete the asset).
-   The serving host keeps its downloaded copy, so nothing goes down meanwhile.
-2. Publish an app release (e.g. tag `v0.2.0`). The check finds the graph missing and builds and publishes a new one
-   (~20–30 min).
-3. On the serving host, run `download-graph.sh` and recreate the OTP container (below).
+1. Publish an app release (e.g. tag `v0.2.0`). The check sees the changed inputs and builds and publishes a new graph
+   (~20–30 min). The serving host keeps its downloaded copy meanwhile, so nothing goes down.
+2. On the serving host, run `download-graph.sh` and recreate the OTP container (below).
+
+Fresh upstream data (new GTFS or OSM with no change in the repo) still waits for the 180 days. To refresh it sooner,
+delete the `graph.obj.zst` asset from the `otp-graph-<version>` release before publishing the app release.
 
 Alternatively build it yourself (`build-street.sh` then `build-transit.sh`; the CABA transit stage built with an 8 GB
 heap, `OTP_HEAP=8g`, and AMBA needs ~12 GB) and serve that `graph.obj` directly.
