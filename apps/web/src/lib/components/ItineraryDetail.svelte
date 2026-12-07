@@ -53,6 +53,9 @@
 						<div class="mt-0.5">{l.from.name} → {l.to.name}</div>
 						<div class="text-xs text-muted">
 							{minutes(l.durationS)} · {l.route.modeKey ? MODE_LABEL[l.route.modeKey] : l.mode}
+							{#if l.runsEvery && l.headwayS}
+								· <span data-testid="headway">every {Math.max(1, Math.round(l.headwayS / 60))} min</span>
+							{/if}
 							{#if l.approximateTimes}
 								· <span class="text-warn-fg underline decoration-dotted" title={APPROX_HINT}>approximate times</span>
 							{:else if l.scheduled}

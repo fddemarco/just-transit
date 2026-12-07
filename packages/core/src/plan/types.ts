@@ -39,6 +39,8 @@ export interface OtpLeg {
   legGeometry: { points: string } | null;
   /** The next departures of the same leg (same stops), to know the headway. Transit legs only. */
   nextLegs?: Array<{ start: OtpLegTime }> | null;
+  /** tripShortName is "headway:<seconds>" on trips the build stored as frequencies (see HEADWAY_PREFIX). */
+  trip?: { tripShortName: string | null } | null;
 }
 
 export interface OtpItinerary {
@@ -103,6 +105,8 @@ export interface Leg {
   rentedBike: boolean;
   /** Seconds until the next departure of the same leg, from the timetable; null if unknown. */
   headwayS: number | null;
+  /** The line runs at that headway around this time (a frequency in the timetable), so show "every N min". */
+  runsEvery: boolean;
 }
 
 export interface Itinerary {

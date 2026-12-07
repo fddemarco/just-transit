@@ -231,6 +231,25 @@ describe("stability", () => {
     expect(tight.sdS).toBeGreaterThan(relaxed.sdS);
   });
 
+  it("reads a bus run's headway from its frequency tag, not from nextLegs", () => {
+    const l = leg("BUS", OBELISCO, PLAZA_ITALIA, 30, { line: "152", startAt: at("08:00") });
+    l.trip = { tripShortName: "headway:450" };
+    // OTP's nextLegs skips frequency departures and can point hours ahead.
+    l.nextLegs = [{ start: { scheduledTime: new Date(at("20:00")).toISOString(), estimated: null } }];
+    const out = normalizePlan(connection([trip([l])])).itineraries[0]!.legs[0]!;
+    expect(out.headwayS).toBe(450);
+    expect(out.runsEvery).toBe(true);
+  });
+
+  it("ignores trip short names that aren't a headway tag", () => {
+    const l = leg("RAIL", OBELISCO, PLAZA_ITALIA, 30, { line: "Mitre", startAt: at("08:00") });
+    l.trip = { tripShortName: "3104" };
+    l.nextLegs = [{ start: { scheduledTime: new Date(at("08:15")).toISOString(), estimated: null } }];
+    const out = normalizePlan(connection([trip([l])])).itineraries[0]!.legs[0]!;
+    expect(out.headwayS).toBe(900);
+    expect(out.runsEvery).toBe(false);
+  });
+
   it("uses the timetable headway when the router gives one", () => {
     const l = leg("BUS", OBELISCO, PLAZA_ITALIA, 30, { line: "152", startAt: at("08:00") });
     l.nextLegs = [{ start: { scheduledTime: new Date(at("08:20")).toISOString(), estimated: null } }];

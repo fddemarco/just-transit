@@ -23,7 +23,8 @@ feeds, one query at a time):
 |---|---|---|---|---|---|
 | AMBA (`GRAPH_BBOX=-59.3,-35.2,-57.8,-34.1`) | 540 / 110 MB | 1.44 GB | 2 GB | 2.3 GB | 1.1 s / 2.9 s |
 | CABA | 259 / 41 MB | 0.78 GB | 1 GB | 1.25 GB | 0.76 s / 1.7 s |
-| CABA + merged trips + 15-min transfers (default) | 125 MB | 0.52 GB | 700 MB | 0.91 GB | 0.65 s / 1.4 s |
+| CABA + merged trips + 15-min transfers | 125 MB | 0.52 GB | 700 MB | 0.91 GB | 0.65 s / 1.4 s |
+| … + bus runs as frequencies (default) | 87 MB | 0.30 GB | 400 MB (G1) | 0.60–0.71 GB | 0.6 s / 1.1 s |
 
 Two more cuts, both in the default build:
 - `scripts/dedupe-gtfs.py` merges trips that only differ in their service days (the bus feed lists the same run once per
@@ -33,9 +34,19 @@ Two more cuts, both in the default build:
   rides is now at most ~1.2 km (15 min at OTP's 1.33 m/s); the walks to the first stop and from the last are not
   affected. Weekday, Saturday and Sunday test trips gave the same best times.
 
-Not adopted: storing buses as `frequencies.txt` (0.30 GB live heap, same best trips, but OTP's `nextLegs` skips
-frequency departures, which breaks the app's next-bus / headway estimate) and dropping shapes (~7 MB; straight lines
-on the map).
+- `scripts/freq-gtfs.py` stores each run of 3+ identical bus trips at a constant headway as one template trip plus a
+  `frequencies.txt` row with `exact_times=1`, so every departure keeps its exact time: 207k → 30k bus trips plus 17k
+  runs. OTP 2.10 keeps frequencies compact (it doesn't expand them back): live heap 0.52 → 0.30 GB. OTP's `nextLegs`
+  skips frequency departures, so each template's `trip_short_name` carries `headway:<seconds>`, which the app reads
+  (`HEADWAY_PREFIX` in `packages/core/src/plan/normalize.ts`) to show "every N min" on bus legs. Of 21 test searches
+  (weekday, Saturday, Sunday), 20 gave the same best time and one Saturday trip came out 1 min slower.
+
+Measured "resident" includes the JVM's ~150 MB beyond the heap (metaspace ~46 MB, G1 ~50 MB, code cache ~25 MB). Capping
+metaspace, code cache, thread stacks and compiler threads saved almost nothing, and class data sharing only covers the
+13 MB of JDK classes, so `compose.yaml` only sets the heap and forces G1.
+
+Not adopted: merging branches of a line whose stops are identical inside the box (1,514 → 1,068 patterns, but only
+10 MB less heap, and saved line preferences point at branch ids), and dropping shapes (~7 MB; straight lines on the map).
 
 A one-week timetable window instead of 200 days saved only ~0.16 GB more on CABA (0.62 GB live) and would make the
 app map every date onto the build week, so it was not adopted.

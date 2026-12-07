@@ -16,6 +16,8 @@ paths=(
   infra/otp/scripts/build-street.sh
   infra/otp/scripts/build-transit.sh
   infra/otp/scripts/clip-gtfs.py
+  infra/otp/scripts/dedupe-gtfs.py
+  infra/otp/scripts/freq-gtfs.py
   infra/otp/scripts/roll-gtfs-calendar.py
   infra/otp/timetables/pack.py
   infra/otp/timetables/lines.json

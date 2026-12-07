@@ -202,6 +202,8 @@ function segment(
       to: place(bLat, bLon, stopName(i + 1), !isWalk),
       route,
       legGeometry: { points: polyline.encode([[aLat, aLon], [bLat, bLon]]) },
+      // Buses carry their headway like the real graph's frequency runs (HEADWAY_PREFIX); rail uses nextLegs.
+      trip: route?.mode === "BUS" ? { tripShortName: `headway:${t.everyMin * 60}` } : null,
       nextLegs: isWalk
         ? null
         : [{ start: { scheduledTime: new Date(from.getTime() + t.everyMin * 60_000).toISOString(), estimated: null } }],

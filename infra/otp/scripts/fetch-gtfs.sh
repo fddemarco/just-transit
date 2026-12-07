@@ -60,4 +60,7 @@ python3 -I "$OTP_DIR/timetables/pack.py" "$DATA/timetables-gtfs.zip" TRE="$DATA/
 for f in "$DATA"/*-gtfs.zip; do python3 -I "$(dirname "$0")/clip-gtfs.py" "$f" "$GRAPH_BBOX"; done
 # One trip instead of a copy per day type (lossless; ~1/3 of the bus trips).
 for f in "$DATA"/*-gtfs.zip; do python3 -I "$(dirname "$0")/dedupe-gtfs.py" "$f"; done
+# Evenly spaced bus runs → frequencies.txt (exact times kept; ~40% less heap). Buses only: the app shows "every N min"
+# for them, while subte and trains keep their own timetables.
+python3 -I "$(dirname "$0")/freq-gtfs.py" "$DATA/colectivos-gtfs.zip"
 for f in "$DATA"/*-gtfs.zip; do unzip -tq "$f" >/dev/null && echo "ok  $(basename "$f") $(du -h "$f" | cut -f1)"; done
