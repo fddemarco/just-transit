@@ -25,7 +25,9 @@
 	import { clock, prefsState } from '#lib/client/prefs.svelte.ts';
 	import { safetyState } from '#lib/client/safety.svelte.ts';
 	import { layersState } from '#lib/client/layers.svelte.ts';
+	import { healthState, queryTiming } from '#lib/client/health.svelte.ts';
 	import { localInputValue, toBaIso } from '#lib/client/format.ts';
+	import { compareColors, type HoverLeg } from '#lib/client/compare.ts';
 	import PlaceInput, { type PlaceValue } from '#lib/components/PlaceInput.svelte';
 	import MapView from '#lib/components/MapView.svelte';
 	import ItinerarySummary from '#lib/components/ItinerarySummary.svelte';
@@ -115,6 +117,18 @@
 
 	let loaded = $state<Loaded | null>(null);
 	let status = $state<'idle' | 'loading' | 'more'>('idle');
+
+	/* Query timer: counts up live while a search runs, then shows the final time and its split (Server-Timing). */
+	let searchStart = $state(0);
+	let elapsedMs = $state(0);
+	$effect(() => {
+		if (status === 'idle') return;
+		searchStart = performance.now();
+		elapsedMs = 0;
+		const t = setInterval(() => (elapsedMs = performance.now() - searchStart), 100);
+		return () => clearInterval(t);
+	});
+	const secs = (ms: number) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
 	let error = $state<string | null>(null);
 	let selectedId = $state<string | null>(null);
 	let expanded = $state<Record<string, boolean>>({});
@@ -155,12 +169,16 @@
 	}
 
 	async function request(after?: string) {
+		const t0 = performance.now();
 		const res = await fetch('/api/plan', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ prefs: $state.snapshot(prefs), query: buildQuery(after), paint: !!drawing })
 		});
 		const body = await res.json();
+		healthState.lastQuery = queryTiming(res, performance.now() - t0);
+		// The routing engine failing is news for the status indicator too.
+		if (res.status === 503 || res.status === 502) void healthState.check();
 		if (!res.ok) throw new Error(body.error ?? `Error ${res.status}`);
 		return body as Loaded;
 	}
@@ -226,13 +244,6 @@
 			: []
 	);
 
-	const selected = $derived<Ranked | null>(
-		all.find((i) => i.id === selectedId) ??
-			(view === 'paint' ? yourMatch?.itinerary : null) ??
-			ev?.groups[0]?.best ??
-			null
-	);
-
 	const rankOf = (id: string) => {
 		const i = ev?.groups.findIndex((g) => g.best.id === id || g.similar.some((s) => s.id === id)) ?? -1;
 		return i >= 0 ? i + 1 : null;
@@ -243,14 +254,29 @@
 			: compareIds.flatMap((id) => all.filter((i) => i.id === id))
 	);
 	const isCompared = (id: string) => compared.some((c) => c.id === id);
+	// In compare view the selection is always one of the compared routes.
+	const selected = $derived<Ranked | null>(
+		all.find((i) => i.id === selectedId && (view !== 'compare' || isCompared(i.id))) ??
+			(view === 'paint' ? yourMatch?.itinerary : null) ??
+			(view === 'compare' ? compared[0] : null) ??
+			ev?.groups[0]?.best ??
+			null
+	);
+
 	function toggleCompare(id: string) {
 		const ids = compared.map((c) => c.id);
 		compareIds = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id].slice(-MAX_COMPARE);
 	}
-	/** Dimmed on the map: the compared routes in compare view, the other options' best departures in the list. */
+	const compareLabel = (id: string) => (id === yourMatch?.itinerary.id ? '✎ Yours' : null);
+	const compareName = (id: string) => compareLabel(id) ?? `#${rankOf(id) ?? '–'}`;
+	/** One color per compared route (map, timeline and table). */
+	const compareColor = $derived(compareColors(compared.map((c) => c.id), rankOf));
+	/** The leg under the pointer in the comparison (list or map). */
+	let hoverLeg = $state<HoverLeg | null>(null);
+	/** Dimmed on the map: the other options' best departures in the list. Compare view draws its own. */
 	const mapAlternatives = $derived(
 		view === 'compare'
-			? compared
+			? []
 			: view === 'paint'
 				? [...(yourMatch ? [yourMatch.itinerary] : []), ...suggested]
 				: (ev?.groups.slice(0, 5).map((g) => g.best) ?? [])
@@ -455,6 +481,17 @@
 		</form>
 
 		<div class="space-y-3 p-4">
+			{#if status !== 'idle'}
+				<p class="text-xs text-muted tabular-nums" data-testid="query-timer" aria-live="off">
+					{status === 'loading' ? 'Searching' : 'Loading more'}… {(elapsedMs / 1000).toFixed(1)} s
+				</p>
+			{:else if healthState.lastQuery && (loaded || error)}
+				{@const q = healthState.lastQuery}
+				<p class="text-xs text-muted tabular-nums" data-testid="query-timer">
+					{error ? 'Failed after' : 'Searched in'} <strong class="font-medium text-fg">{secs(q.clientMs)}</strong>{#if q.otpMs != null || q.appMs != null}{' '}·
+						routing engine {secs(q.otpMs ?? 0)}{q.otpCalls && q.otpCalls > 1 ? ` (${q.otpCalls} searches)` : ''} · web app {secs(q.appMs ?? 0)} · network {secs(Math.max(0, q.clientMs - (q.serverMs ?? q.clientMs)))}{/if}
+				</p>
+			{/if}
 			{#if loaded?.source === 'fixture'}
 				<p class="rounded-md border border-warn-line bg-warn-bg px-3 py-2 text-xs text-warn-fg">
 					<strong>Demo data.</strong> These routes are synthetic: the real trip planner isn't connected yet.
@@ -512,10 +549,13 @@
 						<RouteCompare
 							routes={compared}
 							{rankOf}
-							labelOf={(id) => (id === yourMatch?.itinerary.id ? '✎ Yours' : null)}
+							labelOf={compareLabel}
 							selectedId={selected?.id ?? null}
 							onselect={(id) => (selectedId = id)}
 							onremove={toggleCompare}
+							colors={compareColor}
+							{hoverLeg}
+							onhoverleg={(h) => (hoverLeg = h)}
 						/>
 					{:else}
 						<p class="text-sm text-muted">Nothing to compare yet. Tick “Compare” on routes in the list.</p>
@@ -655,8 +695,13 @@
 			{from}
 			{to}
 			viaStops={filledStops.map((s) => s.place)}
-			itinerary={selected}
+			itinerary={view === 'compare' ? null : selected}
 			alternatives={mapAlternatives}
+			compare={view === 'compare'
+				? { routes: compared, colors: compareColor, label: compareName, selectedId: selected?.id ?? null }
+				: null}
+			{hoverLeg}
+			onhoverleg={(h) => (hoverLeg = h)}
 			onpick={pickOnMap}
 			onselect={(id) => (selectedId = id)}
 			paintMode={painting}

@@ -36,6 +36,29 @@ test('compare the top routes side by side, add and remove one', async ({ page })
 	await expect(table.getByRole('button', { name: '#2', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('compared routes get their own colors, total times, and per-leg times on hover', async ({ page }) => {
+	await page.getByRole('tab', { name: /Compare/ }).click();
+	const table = page.getByRole('region', { name: 'Route comparison' });
+	const rows = table.getByTestId('timeline-row');
+	await expect(rows).toHaveCount(3);
+	// Matplotlib's tab10 order, by rank: #1 blue, #2 orange, #3 green.
+	const bar = (r: number) => rows.nth(r).getByTestId('timeline-leg').first();
+	await expect(bar(0)).toHaveCSS('background-color', 'rgb(31, 119, 180)');
+	await expect(bar(1)).toHaveCSS('background-color', 'rgb(255, 127, 14)');
+	await expect(bar(2)).toHaveCSS('background-color', 'rgb(44, 160, 44)');
+	await expect(rows.nth(0)).toContainText(/\d+ min$/);
+
+	// Hovering a leg in the timeline shows its mode, line and time, here and on the map.
+	await rows.nth(0).getByTestId('timeline-leg').nth(1).hover();
+	await expect(table.getByRole('tooltip')).toContainText(/Bus 152 · \d+ min/);
+	await expect(page.getByTestId('leg-popup')).toContainText(/#1 · .*Bus 152/);
+	await expect(page.getByTestId('leg-popup')).toContainText(/\d+ min of \d+ min/);
+
+	// Same from the legs list in the table.
+	await table.getByRole('list', { name: 'Legs of route #3' }).getByTestId('compare-leg').first().hover();
+	await expect(page.getByTestId('leg-popup')).toContainText(/#3 · .*Walk/);
+});
+
 test('map layers can be toggled and the choice is remembered', async ({ page }) => {
 	const layers = page.getByRole('group', { name: 'Map layers' });
 	await expect(layers.getByRole('checkbox', { name: /Walking/ })).toBeChecked();
