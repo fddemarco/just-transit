@@ -39,6 +39,8 @@ test('paint a route: it is matched, costed and enhanced; it survives a reload', 
 	await expect(costs).toContainText(/~\$\d/);
 	await expect(panel.getByTestId('painted-stability')).toContainText(/±\d+ min/);
 	await expect(panel.getByTestId('painted-safety')).toContainText(/typical/);
+	// Painting turns the hotspots layer on, as before; it can still be switched off.
+	await expect(page.getByRole('group', { name: 'Map layers' }).getByRole('checkbox', { name: /Street crime hotspots/ })).toBeChecked();
 	await expect(page).toHaveURL(/paint=/);
 
 	// At least one enhancement list, each suggestion says what it shares with your route.

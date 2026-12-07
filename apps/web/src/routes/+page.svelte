@@ -24,6 +24,7 @@
 	} from '@just-transit/core';
 	import { clock, prefsState } from '#lib/client/prefs.svelte.ts';
 	import { safetyState } from '#lib/client/safety.svelte.ts';
+	import { layersState } from '#lib/client/layers.svelte.ts';
 	import { localInputValue, toBaIso } from '#lib/client/format.ts';
 	import PlaceInput, { type PlaceValue } from '#lib/components/PlaceInput.svelte';
 	import MapView from '#lib/components/MapView.svelte';
@@ -253,9 +254,9 @@
 				: (ev?.groups.slice(0, 5).map((g) => g.best) ?? [])
 	);
 
-	// The safety grid is only needed once a route has been painted.
+	// The safety grid is fetched once the hotspots layer is on, or a painted route needs its street-safety figures.
 	$effect(() => {
-		if (drawing) safetyState.load();
+		if (drawing || layersState.visible('safety')) safetyState.load();
 	});
 
 	function startPainting() {
@@ -266,6 +267,7 @@
 		// Same precision as the ?paint= URL, so a reload gives exactly the same trip.
 		const pts = stroke.map(([a, b]) => [Math.round(a * 1e5) / 1e5, Math.round(b * 1e5) / 1e5] as LatLon);
 		drawing = pts;
+		layersState.set('safety', true);
 		const [a, b] = [pts[0]!, pts.at(-1)!];
 		from = { lat: a[0], lon: a[1], label: 'Start of your painted route' };
 		to = { lat: b[0], lon: b[1], label: 'End of your painted route' };
@@ -648,7 +650,7 @@
 			paintMode={painting}
 			{drawing}
 			onpainted={painted}
-			safety={drawing && safetyState.grid && view !== 'list'
+			safety={safetyState.grid
 				? { grid: safetyState.grid, night: isNight(selected?.start ?? new Date().toISOString()) }
 				: null}
 		/>

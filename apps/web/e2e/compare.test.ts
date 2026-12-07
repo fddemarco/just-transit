@@ -45,3 +45,16 @@ test('map layers can be toggled and the choice is remembered', async ({ page }) 
 	await page.reload();
 	await expect(page.getByRole('group', { name: 'Map layers' }).getByRole('checkbox', { name: /Walking/ })).not.toBeChecked();
 });
+
+test('crime hotspots are their own layer: off by default, on with a click, no painting needed', async ({ page }) => {
+	const layers = page.getByRole('group', { name: 'Map layers' });
+	const hotspots = layers.getByRole('checkbox', { name: /Street crime hotspots/ });
+	await expect(hotspots).not.toBeChecked();
+	// Off by default doesn't count as something the user hid.
+	await expect(page.getByRole('button', { name: /Layers/ })).not.toContainText('hidden');
+	const grid = page.waitForResponse((r) => r.url().endsWith('/api/safety-grid') && r.ok());
+	await hotspots.check();
+	await grid;
+	await page.reload();
+	await expect(page.getByRole('group', { name: 'Map layers' }).getByRole('checkbox', { name: /Street crime hotspots/ })).toBeChecked();
+});

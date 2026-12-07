@@ -119,7 +119,8 @@
 		if (itinerary?.legs.some((l) => l.transit)) ids.push('stops');
 		if (others.length) ids.push('alternatives');
 		if (drawing?.length) ids.push('drawing');
-		if (safety) ids.push('safety');
+		// Hotspots are a background layer: always offered, whatever is planned.
+		ids.push('safety');
 		return ids;
 	});
 
