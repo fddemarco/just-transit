@@ -63,6 +63,7 @@
 	const STYLE = 'https://tiles.openfreemap.org/styles/positron';
 	const WALK = '#5b5d57';
 	const BIKE = '#0b6e5f';
+	const CAR = '#b45309';
 	const EMPTY = { type: 'FeatureCollection' as const, features: [] };
 	let el: HTMLDivElement;
 	let map = $state<MlMap | null>(null);
@@ -70,7 +71,7 @@
 
 	const decode = (l: Leg) =>
 		l.geometry ? polyline.decode(l.geometry).map(([lat, lon]) => [lon, lat] as [number, number]) : null;
-	const legColor = (l: Leg) => l.route?.color ?? (l.mode === 'BICYCLE' ? BIKE : WALK);
+	const legColor = (l: Leg) => l.route?.color ?? (l.mode === 'BICYCLE' ? BIKE : l.mode === 'CAR' ? CAR : WALK);
 
 	function lineFeatures(it: Itinerary) {
 		return it.legs.flatMap((l) => {
@@ -79,7 +80,8 @@
 			return [
 				{
 					type: 'Feature' as const,
-					properties: { id: it.id, transit: l.transit, kind: legKind(l), color: legColor(l) },
+					// solid: rides and car legs are drawn solid, walking and cycling dotted.
+					properties: { id: it.id, transit: l.transit, solid: l.transit || l.mode === 'CAR', kind: legKind(l), color: legColor(l) },
 					geometry: { type: 'LineString' as const, coordinates: coords }
 				}
 			];
@@ -211,8 +213,8 @@
 				paint: {
 					'line-color': ['get', 'color'],
 					'line-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.75, 0.3],
-					'line-width': ['case', ['get', 'transit'], 4, 2],
-					'line-dasharray': ['case', ['get', 'transit'], ['literal', [1, 0]], ['literal', [1, 1.5]]]
+					'line-width': ['case', ['get', 'solid'], 4, 2],
+					'line-dasharray': ['case', ['get', 'solid'], ['literal', [1, 0]], ['literal', [1, 1.5]]]
 				},
 				layout: { 'line-cap': 'round', 'line-join': 'round' }
 			});
@@ -237,8 +239,8 @@
 				source: 'route',
 				paint: {
 					'line-color': ['get', 'color'],
-					'line-width': ['case', ['get', 'transit'], 5, 3],
-					'line-dasharray': ['case', ['get', 'transit'], ['literal', [1, 0]], ['literal', [1, 1.5]]]
+					'line-width': ['case', ['get', 'solid'], 5, 3],
+					'line-dasharray': ['case', ['get', 'solid'], ['literal', [1, 0]], ['literal', [1, 1.5]]]
 				},
 				layout: { 'line-cap': 'round', 'line-join': 'round' }
 			});

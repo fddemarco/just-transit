@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { z } from 'zod';
 import { MAX_VIA_STOPS, Prefs, mergePaintResults, paintSearchPrefs, toOtp } from '@just-transit/core';
-import { OtpUnavailableError, plan } from '#lib/server/otp.ts';
+import { OtpUnavailableError, plan, planAll } from '#lib/server/otp.ts';
 import type { RequestHandler } from './$types';
 
 const Coord = z.object({
@@ -40,13 +40,14 @@ export const POST: RequestHandler = async ({ request }) => {
 		return json({ error: 'Invalid request', issues: parsed.error.issues }, { status: 400 });
 	}
 	const { prefs, query, paint } = parsed.data;
-	const { variables, applied } = toOtp(prefs, query, new Date());
+	const req = toOtp(prefs, query, new Date());
+	const { applied } = req;
 	try {
 		if (paint) {
 			// Load more pages only the "yours" search; the cursor of the others is not kept.
 			const others = query.after ? [] : paintSearchPrefs(prefs).slice(1);
 			const results = await Promise.all([
-				plan(variables),
+				planAll(req),
 				...others.map((v) => plan(toOtp(v.prefs, query, new Date()).variables))
 			]);
 			const first = results[0]!;
@@ -65,7 +66,7 @@ export const POST: RequestHandler = async ({ request }) => {
 				]
 			});
 		}
-		return json({ ...(await plan(variables)), applied });
+		return json({ ...(await planAll(req)), applied });
 	} catch (e) {
 		if (e instanceof OtpUnavailableError) return json({ error: e.message }, { status: 503 });
 		console.error('plan failed', e);

@@ -1,6 +1,6 @@
-import type { Prefs, TransitModeKey } from "../prefs/schema.ts";
+import type { Prefs, VehicleKind } from "../prefs/schema.ts";
 import { modeKeyOf } from "./normalize.ts";
-import { MODE_LABEL, type Applied } from "./toOtp.ts";
+import { VEHICLE_LABEL, type Applied } from "./toOtp.ts";
 import type { Itinerary } from "./types.ts";
 
 /** A one-click change to a preference that would make the itinerary pass. */
@@ -21,7 +21,7 @@ export type Reason =
   | { kind: "maxWalk"; limit: number; actual: number; relax: Relax }
   /** actual = the longest walk between two rides. */
   | { kind: "maxTransferWalk"; limit: number; actual: number; relax: Relax }
-  | { kind: "maxVehicleTypes"; limit: number; actual: number; types: TransitModeKey[]; relax: Relax }
+  | { kind: "maxVehicleTypes"; limit: number; actual: number; types: VehicleKind[]; relax: Relax }
   | { kind: "maxBike"; limit: number; actual: number; relax: Relax }
   | { kind: "otp"; tag: string; category: OtpNoticeCategory; text: string };
 
@@ -56,8 +56,8 @@ const OTP_TAG_TEXT: Record<string, string> = {
   "transit-vs-street-filter": "Walking or cycling is better than this combination",
   "transit-vs-walk-filter": "Walking the whole way is better than this combination",
   "bikerental-vs-walk-filter": "Almost all walking; the Ecobici leg barely helps",
-  "park-and-ride-vs-walk-filter": "Almost all walking; the bike leg barely helps",
-  "remove-itineraries-with-short-street-leg": "Includes a bike leg that is too short",
+  "park-and-ride-vs-walk-filter": "Almost all walking; the bike or car leg barely helps",
+  "remove-itineraries-with-short-street-leg": "Includes a bike or car leg that is too short",
   "remove-walk-only-filter": "Walking only",
 };
 
@@ -70,7 +70,7 @@ export function describeReason(r: Reason): string {
     case "maxTransferWalk":
       return `${r.actual} m walking at one transfer: your maximum per transfer is ${r.limit} m`;
     case "maxVehicleTypes":
-      return `Uses ${r.actual} kinds of vehicle (${r.types.map((t) => MODE_LABEL[t].toLowerCase()).join(", ")}): your maximum is ${r.limit}`;
+      return `Uses ${r.actual} kinds of vehicle (${r.types.map((t) => VEHICLE_LABEL[t].toLowerCase()).join(", ")}): your maximum is ${r.limit}`;
     case "maxBike":
       return `${r.actual} m cycling: your maximum is ${r.limit} m`;
     case "otp":
@@ -124,12 +124,12 @@ export function transferWalksM(it: Itinerary): number[] {
   return out;
 }
 
-/** Distinct kinds of vehicle (bus, subway, train, tram) ridden, in order of first use. */
-export function vehicleTypes(it: Itinerary): TransitModeKey[] {
-  const out: TransitModeKey[] = [];
+/** Distinct kinds of vehicle (bus, subway, train, tram, car) ridden, in order of first use. */
+export function vehicleTypes(it: Itinerary): VehicleKind[] {
+  const out: VehicleKind[] = [];
   for (const l of it.legs) {
-    if (!l.transit) continue;
-    const k = l.route?.modeKey ?? modeKeyOf(l.mode);
+    const k: VehicleKind | null =
+      l.mode === "CAR" ? "car" : l.transit ? (l.route?.modeKey ?? modeKeyOf(l.mode)) : null;
     if (k && !out.includes(k)) out.push(k);
   }
   return out;

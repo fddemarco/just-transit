@@ -52,6 +52,9 @@ export function groupKey(it: Itinerary): { key: string; label: string[] } {
     } else if (l.mode === "BICYCLE") {
       k = l.rentedBike ? "ECOBICI" : "BICYCLE";
       lbl = l.rentedBike ? "Ecobici" : "Bici";
+    } else if (l.mode === "CAR") {
+      k = "CAR";
+      lbl = "Car";
     }
     if (k && (parts.at(-1) !== k || stopBefore)) {
       if (stopBefore && parts.length) {

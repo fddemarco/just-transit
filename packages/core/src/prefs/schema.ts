@@ -13,6 +13,13 @@ export const TRANSIT_MODES = ["bus", "subway", "train", "tram"] as const;
 export const TransitModeKey = z.enum(TRANSIT_MODES);
 export type TransitModeKey = z.infer<typeof TransitModeKey>;
 
+/**
+ * Kinds of vehicle a trip can ride, for the "maximum kinds of vehicle" limit: the transit modes plus a car (driving
+ * your own, or a taxi, remis, app ride or lift). Bikes and walking don't count.
+ */
+export const VEHICLE_KINDS = [...TRANSIT_MODES, "car"] as const;
+export type VehicleKind = (typeof VEHICLE_KINDS)[number];
+
 /** A transit line as identified by OTP (`feedId:routeId`) plus what we show to the user. */
 export const LineRef = z.object({
   id: z.string().min(1),
@@ -83,7 +90,7 @@ export const Prefs = z.object({
      * Hard limit on how many different kinds of vehicle (bus, subway, train, tram) one trip uses.
      * 1 = single mode (e.g. bus only, any number of buses). Defaulted for older saved profiles.
      */
-    maxVehicleTypes: z.number().int().min(1).max(TRANSIT_MODES.length).nullable().default(null),
+    maxVehicleTypes: z.number().int().min(1).max(VEHICLE_KINDS.length).nullable().default(null),
   }),
   bike: z.object({
     /** none: no bike. own: ride your bike (park at a station or ride all the way). ecobici: rent. */
@@ -92,6 +99,18 @@ export const Prefs = z.object({
     reluctance: z.number().min(1).max(10),
     maxTotalMeters: hardLimit,
   }),
+  /**
+   * none: no car. own: drive your own car the whole way (no park-and-ride: the graph has almost no mapped car parks).
+   * ride: someone else drives (taxi, remis, app ride, a lift): the whole way, or dropped off at a stop / picked up at
+   * the last one. Defaulted so profiles saved before this existed still load.
+   */
+  car: z
+    .object({
+      kind: z.enum(["none", "own", "ride"]),
+      /** 1 = a minute in a car is as good as a minute on transit; higher = use the car only when it saves a lot. */
+      reluctance: z.number().min(1).max(10),
+    })
+    .default({ kind: "none", reluctance: 2 }),
   accessibility: z.object({
     wheelchair: z.boolean(),
   }),
@@ -117,6 +136,7 @@ export const DEFAULT_PREFS: Prefs = {
   walk: { speedKmh: 4.8, reluctance: 2, maxTotalMeters: null, maxPerTransferMeters: null },
   transfers: { costSeconds: 300, max: null, maxVehicleTypes: null },
   bike: { kind: "none", speedKmh: 15, reluctance: 2, maxTotalMeters: null },
+  car: { kind: "none", reluctance: 2 },
   accessibility: { wheelchair: false },
   ranking: {
     optimizeFor: "balanced",

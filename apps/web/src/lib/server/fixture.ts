@@ -81,6 +81,18 @@ export function fixturePlan(v: Record<string, any>): OtpPlanConnection {
   const base = new Date(v.dateTime?.earliestDeparture ?? v.dateTime?.latestArrival ?? Date.now());
   const windowStart = new Date(base.getTime() + (arrive ? -60 : 0) * 60_000 + page * 30 * 60_000);
 
+  // Driving or cycling the whole way (a search of its own, see core planSearches): one trip along the chain.
+  const directMode: string | undefined = v.modes?.directOnly ? v.modes.direct?.[0] : undefined;
+  if (directMode === "CAR" || directMode === "BICYCLE" || directMode === "BICYCLE_RENTAL") {
+    const it = direct(directMode, windowStart, chain, stays, v.preferences?.street);
+    return {
+      searchDateTime: windowStart.toISOString(),
+      routingErrors: [],
+      pageInfo: { endCursor: null, hasNextPage: false, searchWindowUsed: "PT30M" },
+      edges: [{ cursor: "fx-direct", node: it }],
+    };
+  }
+
   const usable = TEMPLATES.filter((t) =>
     t.steps.every((s) => {
       if (!("ride" in s)) return true;
@@ -209,4 +221,64 @@ function segment(
         : [{ start: { scheduledTime: new Date(from.getTime() + t.everyMin * 60_000).toISOString(), estimated: null } }],
     };
   });
+}
+
+/** Street speed in the demo: a car in city traffic ~22 km/h, a bike at the user's speed. */
+function direct(
+  mode: "CAR" | "BICYCLE" | "BICYCLE_RENTAL",
+  start: Date,
+  chain: Coord[],
+  stays: number[],
+  street: Record<string, any> | undefined,
+): OtpItinerary {
+  const car = mode === "CAR";
+  const speed = car ? 22 / 3.6 : (street?.bicycle?.speed ?? 15 / 3.6);
+  const reluctance = car ? (street?.car?.reluctance ?? 2) : (street?.bicycle?.reluctance ?? 2);
+  let clock = start.getTime();
+  const legs: OtpLeg[] = [];
+  for (let k = 0; k + 1 < chain.length; k++) {
+    if (k > 0) clock += stays[k - 1]! * 1000;
+    const a = chain[k]!;
+    const b = chain[k + 1]!;
+    // Streets aren't straight: ~1.3× the straight-line distance.
+    const meters = Math.round(1.3 * 111_320 * Math.hypot(b.latitude - a.latitude, (b.longitude - a.longitude) * Math.cos((a.latitude * Math.PI) / 180)));
+    const duration = Math.round(meters / speed) + (car ? 120 : 0); // + parking / getting in
+    const from = new Date(clock);
+    clock += duration * 1000;
+    const place = (c: Coord, name: string, via: boolean) => ({
+      name,
+      lat: c.latitude,
+      lon: c.longitude,
+      viaLocationType: via ? ("VISIT" as const) : null,
+      stop: null,
+      vehicleRentalStation: null,
+    });
+    legs.push({
+      mode: car ? "CAR" : "BICYCLE",
+      transitLeg: false,
+      distance: meters,
+      duration,
+      headsign: null,
+      rentedBike: mode === "BICYCLE_RENTAL",
+      start: { scheduledTime: from.toISOString(), estimated: null },
+      end: { scheduledTime: new Date(clock).toISOString(), estimated: null },
+      from: place(a, k === 0 ? "Origin" : `Stop ${k}`, k > 0),
+      to: place(b, k + 2 === chain.length ? "Destination" : `Stop ${k + 1}`, k + 2 < chain.length),
+      route: null,
+      legGeometry: { points: polyline.encode([[a.latitude, a.longitude], [b.latitude, b.longitude]]) },
+      trip: null,
+      nextLegs: null,
+    });
+  }
+  const duration = Math.round((clock - start.getTime()) / 1000);
+  return {
+    start: legs[0]!.start.scheduledTime,
+    end: legs.at(-1)!.end.scheduledTime,
+    duration,
+    generalizedCost: Math.round(duration * reluctance),
+    numberOfTransfers: 0,
+    waitingTime: 0,
+    systemNotices: [],
+    legs,
+  };
 }

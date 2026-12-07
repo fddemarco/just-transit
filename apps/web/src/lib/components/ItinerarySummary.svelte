@@ -6,14 +6,16 @@
 	let { it }: { it: Itinerary } = $props();
 	const transit = $derived(it.legs.filter((l) => l.transit && l.route));
 	const bike = $derived(it.legs.some((l) => l.mode === 'BICYCLE'));
+	const car = $derived(it.legs.some((l) => l.mode === 'CAR'));
 	const approx = $derived(it.legs.some((l) => l.approximateTimes));
 	const stops = $derived(it.legs.slice(0, -1).filter((l) => l.to.via).length);
 </script>
 
 <span class="flex flex-wrap items-center gap-1">
 	{#if transit.length === 0}
-		<span class="text-sm font-medium">{bike ? '🚲 By bike' : '🚶 On foot'}</span>
+		<span class="text-sm font-medium">{car ? '🚗 By car' : bike ? '🚲 By bike' : '🚶 On foot'}</span>
 	{:else}
+		{#if car}<span title="Car leg">🚗</span>{/if}
 		{#if bike}<span title="Bike leg">🚲</span>{/if}
 		{#each transit as l, i (i)}
 			{#if i > 0}<span class="text-muted" aria-hidden="true">›</span>{/if}
@@ -28,6 +30,7 @@
 	>
 	<span>🚶 {meters(it.walkDistanceM)}</span>
 	{#if it.bikeDistanceM > 0}<span>🚲 {meters(it.bikeDistanceM)}</span>{/if}
+	{#if it.carDistanceM > 0}<span>🚗 {meters(it.carDistanceM)}</span>{/if}
 	{#if stops}<span>📍 {stops} {stops === 1 ? 'stop' : 'stops'}</span>{/if}
 	<span>{it.transfers === 0 ? 'no transfers' : `${it.transfers} transfer${it.transfers > 1 ? 's' : ''}`}</span>
 </span>
