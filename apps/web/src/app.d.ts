@@ -8,7 +8,10 @@ declare global {
 			timing?: import('#lib/server/telemetry.ts').RequestTiming;
 		}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** Preferences open as a panel over the map (shallow route to /preferences). */
+			preferences?: boolean;
+		}
 		// interface Platform {}
 	}
 }
