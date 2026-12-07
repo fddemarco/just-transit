@@ -86,6 +86,11 @@ export const PLAN_QUERY = /* GraphQL */ `
             legGeometry {
               points
             }
+            # Bus runs stored as frequencies carry their headway here ("headway:<s>", infra/otp/scripts/freq-gtfs.py):
+            # OTP's nextLegs skips frequency departures.
+            trip {
+              tripShortName
+            }
             # Next departures of the same leg: the headway, for the stability estimate.
             nextLegs(numberOfLegs: 1) {
               start {

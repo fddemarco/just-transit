@@ -59,8 +59,24 @@ function place(p: OtpPlace): Place {
   };
 }
 
-/** Gap to the next departure of the same leg, from OTP's nextLegs; null if there is none. */
+/**
+ * The graph build stores evenly spaced bus runs as GTFS frequencies and tags each run's trip with its headway in
+ * trip_short_name (infra/otp/scripts/freq-gtfs.py). OTP's nextLegs skips frequency departures, so this is the only
+ * source of the headway for those legs.
+ */
+export const HEADWAY_PREFIX = "headway:";
+
+function frequencyHeadwayOf(l: OtpLeg): number | null {
+  const name = l.trip?.tripShortName;
+  if (!l.transitLeg || !name?.startsWith(HEADWAY_PREFIX)) return null;
+  const s = Number(name.slice(HEADWAY_PREFIX.length));
+  return Number.isInteger(s) && s > 0 ? s : null;
+}
+
+/** Gap to the next departure of the same leg: the run's frequency, else OTP's nextLegs; null if there is none. */
 function headwayOf(l: OtpLeg): number | null {
+  const fromFrequency = frequencyHeadwayOf(l);
+  if (fromFrequency !== null) return fromFrequency;
   const next = l.nextLegs?.[0];
   if (!l.transitLeg || !next) return null;
   const s = (Date.parse(next.start.scheduledTime) - Date.parse(l.start.scheduledTime)) / 1000;
@@ -93,6 +109,7 @@ function leg(l: OtpLeg, approximateFeeds: ReadonlySet<string>): Leg {
     geometry: l.legGeometry?.points ?? null,
     rentedBike: !!l.rentedBike,
     headwayS: headwayOf(l),
+    runsEvery: frequencyHeadwayOf(l) !== null,
   };
 }
 

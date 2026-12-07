@@ -8,9 +8,11 @@ services:
     command: ["--load", "--serve"]
     ports: ["8080:8080"]
     environment:
-      # CABA graph: ~0.5 GB live, runs in a 700 MB heap (~0.9 GB resident) one query at a time. 1 GB leaves room for a
-      # few concurrent searches. An AMBA graph (GRAPH_BBOX) needs ~2.5g.
-      JAVA_TOOL_OPTIONS: -Xmx${OTP_HEAP:-1g}
+      # CABA graph: ~0.3 GB live. With a 512 MB heap it serves 4 concurrent searches on 2 CPUs at ~0.7 GB resident
+      # (~150 MB above the heap: metaspace, GC, code cache). G1 is forced because on a VM with < 2 CPUs or < 1.8 GB the
+      # JVM picks Serial GC, which needed 700m for the same load and ran ~5x slower near its limit.
+      # 1 GB VM (with swap): OTP_HEAP=450m. An AMBA graph (GRAPH_BBOX) needs ~2.5g.
+      JAVA_TOOL_OPTIONS: -Xmx${OTP_HEAP:-512m} -XX:+UseG1GC
       APITRANSPORTE_CLIENT_ID: ${APITRANSPORTE_CLIENT_ID:-}
       APITRANSPORTE_CLIENT_SECRET: ${APITRANSPORTE_CLIENT_SECRET:-}
     volumes:
