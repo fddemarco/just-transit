@@ -1,16 +1,12 @@
-# Offline checks on pull requests: infra/gcp formatting, validation, the plan tests (mocked provider, no GCP access) and
-# a Checkov security scan, and a build of the web app image. Read-only: no credentials, no deploys, nothing pushed or
-# written to the repo.
+# Offline checks of infra/gcp on pull requests that touch it: formatting, validation, the plan tests (mocked provider,
+# no GCP access) and a Checkov security scan. Read-only: no credentials, no deploys, nothing written to the repo.
+# Other PRs skip it. (The web app image has its own check: web-image-check.yml.)
 name: infra-check
 
 on:
   pull_request:
     paths:
       - infra/gcp/**
-      - apps/web/**
-      - packages/**
-      - pnpm-lock.yaml
-      - .dockerignore
       - .github/workflows/infra*.yml
   workflow_dispatch:
 
@@ -54,21 +50,3 @@ jobs:
 
       - name: Bootstrap script
         run: bash -n bootstrap.sh
-
-  web-image:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Build the web app image
-        run: docker build -f apps/web/Dockerfile -t just-transit-web .
-
-      - name: It serves pages
-        run: |
-          docker run -d --name web -p 8080:8080 -e OTP_URL=fixture just-transit-web
-          for i in $(seq 1 20); do curl -fsS -o /dev/null http://localhost:8080/ && break; sleep 1; done
-          curl -fsS -o /dev/null http://localhost:8080/
-          curl -fsS http://localhost:8080/api/lines | grep -q '"lines"'
