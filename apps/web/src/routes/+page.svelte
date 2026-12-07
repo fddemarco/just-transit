@@ -24,6 +24,7 @@
 	} from '@just-transit/core';
 	import { clock, prefsState } from '#lib/client/prefs.svelte.ts';
 	import { safetyState } from '#lib/client/safety.svelte.ts';
+	import { healthState, queryTiming } from '#lib/client/health.svelte.ts';
 	import { localInputValue, toBaIso } from '#lib/client/format.ts';
 	import PlaceInput, { type PlaceValue } from '#lib/components/PlaceInput.svelte';
 	import MapView from '#lib/components/MapView.svelte';
@@ -152,12 +153,16 @@
 	}
 
 	async function request(after?: string) {
+		const t0 = performance.now();
 		const res = await fetch('/api/plan', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ prefs: $state.snapshot(prefs), query: buildQuery(after), paint: !!drawing })
 		});
 		const body = await res.json();
+		healthState.lastQuery = queryTiming(res, performance.now() - t0);
+		// The routing engine failing is news for the status indicator too.
+		if (res.status === 503 || res.status === 502) void healthState.check();
 		if (!res.ok) throw new Error(body.error ?? `Error ${res.status}`);
 		return body as Loaded;
 	}
