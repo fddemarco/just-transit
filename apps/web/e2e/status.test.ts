@@ -20,6 +20,8 @@ test('header shows service status; the panel splits the last search time', async
 	await page.getByRole('textbox', { name: 'To', exact: true }).fill('Palermo');
 	await page.getByRole('button', { name: /Plaza Italia/ }).click();
 	await expect(page.getByRole('heading', { name: /\d+ options?$/ })).toBeVisible();
+	// Always-visible query timer next to the results.
+	await expect(page.getByTestId('query-timer')).toContainText(/Searched in \d+(\.\d)? m?s/);
 
 	await status.click();
 	const dialog = page.getByRole('dialog', { name: 'Service status' });

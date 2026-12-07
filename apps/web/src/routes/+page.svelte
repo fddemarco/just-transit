@@ -113,6 +113,18 @@
 
 	let loaded = $state<Loaded | null>(null);
 	let status = $state<'idle' | 'loading' | 'more'>('idle');
+
+	/* Query timer: counts up live while a search runs, then shows the final time and its split (Server-Timing). */
+	let searchStart = $state(0);
+	let elapsedMs = $state(0);
+	$effect(() => {
+		if (status === 'idle') return;
+		searchStart = performance.now();
+		elapsedMs = 0;
+		const t = setInterval(() => (elapsedMs = performance.now() - searchStart), 100);
+		return () => clearInterval(t);
+	});
+	const secs = (ms: number) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
 	let error = $state<string | null>(null);
 	let selectedId = $state<string | null>(null);
 	let expanded = $state<Record<string, boolean>>({});
@@ -448,6 +460,17 @@
 		</form>
 
 		<div class="space-y-3 p-4">
+			{#if status !== 'idle'}
+				<p class="text-xs text-muted tabular-nums" data-testid="query-timer" aria-live="off">
+					{status === 'loading' ? 'Searching' : 'Loading more'}… {(elapsedMs / 1000).toFixed(1)} s
+				</p>
+			{:else if healthState.lastQuery && (loaded || error)}
+				{@const q = healthState.lastQuery}
+				<p class="text-xs text-muted tabular-nums" data-testid="query-timer">
+					{error ? 'Failed after' : 'Searched in'} <strong class="font-medium text-fg">{secs(q.clientMs)}</strong>{#if q.otpMs != null || q.appMs != null}{' '}·
+						routing engine {secs(q.otpMs ?? 0)}{q.otpCalls && q.otpCalls > 1 ? ` (${q.otpCalls} searches)` : ''} · web app {secs(q.appMs ?? 0)} · network {secs(Math.max(0, q.clientMs - (q.serverMs ?? q.clientMs)))}{/if}
+				</p>
+			{/if}
 			{#if loaded?.source === 'fixture'}
 				<p class="rounded-md border border-warn-line bg-warn-bg px-3 py-2 text-xs text-warn-fg">
 					<strong>Demo data.</strong> These routes are synthetic: the real trip planner isn't connected yet.
