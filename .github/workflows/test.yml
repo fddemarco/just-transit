@@ -1,0 +1,46 @@
+# Runs the type checks, the core unit tests and the Playwright end-to-end suite on every pull request.
+# Read-only: no credentials, nothing pushed or written to the repo, nothing published.
+name: test
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Microsoft's Playwright image: Node plus the browsers and system libraries for this exact Playwright version.
+    # Keep the tag equal to @playwright/test in apps/web/package.json; pinned by digest.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Same as apps/web/Dockerfile: install the pnpm that package.json's "packageManager" names.
+      - name: Install pnpm
+        run: npm install -g "$(node -p 'require("./package.json").packageManager')"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type checks
+        run: pnpm check
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: End-to-end tests
+        run: pnpm test:e2e
+        env:
+          CI: "true"

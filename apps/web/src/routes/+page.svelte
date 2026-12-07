@@ -33,6 +33,7 @@
 	import { compareColors, type HoverLeg } from '#lib/client/compare.ts';
 	import PlaceInput, { type PlaceValue } from '#lib/components/PlaceInput.svelte';
 	import MapView from '#lib/components/MapView.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import ItinerarySummary from '#lib/components/ItinerarySummary.svelte';
 	import ItineraryDetail from '#lib/components/ItineraryDetail.svelte';
 	import RouteCompare from '#lib/components/RouteCompare.svelte';
@@ -389,6 +390,36 @@
 		};
 	}
 
+	// Phones: the map/results split snaps to three heights (percent of the screen).
+	const MAP_SNAPS = [16, 40, 72] as const;
+	let mapVh = $state<number>(40);
+	let sheetDrag = $state<{ y: number; vh: number; moved: boolean } | null>(null);
+	const snap = (vh: number) => MAP_SNAPS.reduce((best, s) => (Math.abs(s - vh) < Math.abs(best - vh) ? s : best));
+	function sheetDown(e: PointerEvent) {
+		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+		sheetDrag = { y: e.clientY, vh: mapVh, moved: false };
+	}
+	function sheetMove(e: PointerEvent) {
+		if (!sheetDrag) return;
+		const dy = e.clientY - sheetDrag.y;
+		if (Math.abs(dy) > 4) sheetDrag.moved = true;
+		mapVh = Math.min(85, Math.max(10, sheetDrag.vh + (dy / innerHeight) * 100));
+	}
+	function sheetUp() {
+		if (!sheetDrag) return;
+		// A tap cycles: default → more results → more map → default.
+		if (!sheetDrag.moved) mapVh = sheetDrag.vh === 40 ? 16 : sheetDrag.vh === 16 ? 72 : 40;
+		else mapVh = snap(mapVh);
+		sheetDrag = null;
+	}
+	function sheetKey(e: KeyboardEvent) {
+		const i = MAP_SNAPS.indexOf(snap(mapVh) as (typeof MAP_SNAPS)[number]);
+		if (e.key === 'ArrowUp' && i > 0) mapVh = MAP_SNAPS[i - 1]!;
+		else if (e.key === 'ArrowDown' && i < MAP_SNAPS.length - 1) mapVh = MAP_SNAPS[i + 1]!;
+		else return;
+		e.preventDefault();
+	}
+
 	function swap() {
 		[from, to] = [to, from];
 		stops = stops.toReversed();
@@ -448,8 +479,30 @@
 	</div>
 {/snippet}
 
-<main class="grid min-h-0 flex-1 grid-rows-[40vh_1fr] md:grid-cols-[minmax(22rem,28rem)_1fr] md:grid-rows-1">
+<main
+	class={[
+		'grid min-h-0 flex-1 grid-rows-[var(--map-h)_1fr] md:grid-cols-[minmax(22rem,28rem)_1fr] md:grid-rows-1',
+		!sheetDrag && 'transition-[grid-template-rows] duration-200 ease-out'
+	]}
+	style:--map-h="{mapVh}dvh"
+>
 	<div class="order-2 min-h-0 overflow-y-auto border-line bg-bg md:order-1 md:border-r">
+		<!-- Phones: drag (or tap, or arrow keys) to give the results more room or the map more room. -->
+		<button
+			type="button"
+			class="sticky top-0 z-20 flex w-full touch-none justify-center border-b border-line bg-surface py-2 md:hidden"
+			aria-label="Resize map and results"
+			aria-describedby="sheet-help"
+			data-testid="sheet-handle"
+			onpointerdown={sheetDown}
+			onpointermove={sheetMove}
+			onpointerup={sheetUp}
+			onpointercancel={sheetUp}
+			onkeydown={sheetKey}
+		>
+			<span class="h-1.5 w-10 rounded-full bg-muted/50" aria-hidden="true"></span>
+			<span id="sheet-help" class="sr-only">Map uses {mapVh}% of the screen. Up arrow shows more results, down arrow more map.</span>
+		</button>
 		<form class="space-y-3 border-b border-line bg-surface p-4" onsubmit={(e) => (e.preventDefault(), queryKey && search())}>
 			<PlaceInput label="From" bind:value={from} allowMyLocation />
 			{#each stops as stop, i (stop)}
@@ -490,7 +543,7 @@
 					title={paintSettings.assisted
 						? 'Assisted painting is on: your stroke is straightened into clean lines and corners, as if you meant to go straight most of the time. Ctrl+Z after painting uses exactly what you drew. Click for free painting.'
 						: 'Free painting: your stroke is used as drawn. Click to straighten it into clean lines and corners (assisted).'}
-				>{paintSettings.assisted ? '📐 Assisted' : '〰 Free'}</button>
+				>{#if paintSettings.assisted}<Icon name="assisted" /> Assisted{:else}<Icon name="free" /> Free{/if}</button>
 				<InfoTip text={HELP.paint} label="Route painting" />
 				</span>
 				<span class="flex items-center gap-1">
@@ -535,14 +588,20 @@
 		<div class="space-y-3 p-4">
 			<RouteBuilder {from} {to} />
 			{#if status !== 'idle'}
-				<p class="text-xs text-muted tabular-nums" data-testid="query-timer" aria-live="off">
+				<p class="text-[11px] text-muted tabular-nums" data-testid="query-timer" aria-live="off">
 					{status === 'loading' ? 'Searching' : 'Loading more'}… {(elapsedMs / 1000).toFixed(1)} s
 				</p>
 			{:else if healthState.lastQuery && (loaded || error)}
 				{@const q = healthState.lastQuery}
-				<p class="text-xs text-muted tabular-nums" data-testid="query-timer">
-					{error ? 'Failed after' : 'Searched in'} <strong class="font-medium text-fg">{secs(q.clientMs)}</strong>{#if q.otpMs != null || q.appMs != null}{' '}·
-						routing engine {secs(q.otpMs ?? 0)}{q.otpCalls && q.otpCalls > 1 ? ` (${q.otpCalls} searches)` : ''} · web app {secs(q.appMs ?? 0)} · network {secs(Math.max(0, q.clientMs - (q.serverMs ?? q.clientMs)))}{/if}
+				<!-- Just the total; the split (routing engine, web app, network) is in the title and in the status panel. -->
+				<p
+					class="text-[11px] text-muted tabular-nums"
+					data-testid="query-timer"
+					title={q.otpMs != null || q.appMs != null
+						? `Routing engine ${secs(q.otpMs ?? 0)}${q.otpCalls && q.otpCalls > 1 ? ` (${q.otpCalls} searches)` : ''} · web app ${secs(q.appMs ?? 0)} · network ${secs(Math.max(0, q.clientMs - (q.serverMs ?? q.clientMs)))}. More in the status panel (top right).`
+						: undefined}
+				>
+					{error ? 'Failed after' : 'Searched in'} {secs(q.clientMs)}
 				</p>
 			{/if}
 			{#if loaded?.source === 'fixture'}

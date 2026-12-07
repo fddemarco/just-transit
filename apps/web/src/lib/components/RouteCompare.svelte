@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '#lib/components/Icon.svelte';
 	import { estimateFare, safetyExposure, stability, type Itinerary, type Ranked } from '@just-transit/core';
 	import { safetyState } from '#lib/client/safety.svelte.ts';
 	import { ars, hhmm, meters, minutes } from '#lib/client/format.ts';
@@ -162,7 +163,7 @@
 								]}
 								style:left="{mid < 25 ? pct(t(l.start)) : mid > 75 ? pct(t(l.end)) : mid}%"
 							>
-								<span class="font-semibold">{d.icon} {d.label}</span> · {minutes(l.durationS)}
+								<span class="font-semibold">{#if d.icon}<Icon name={d.icon} />{/if} {d.label}</span> · {minutes(l.durationS)}
 								<span class="opacity-75">({hhmm(l.start)}–{hhmm(l.end)})</span>
 							</span>
 						{/if}
@@ -228,7 +229,7 @@
 										{#if l.transit && l.route}
 											<LinePill label={l.route.shortName} mode={l.route.modeKey} color={l.route.color} textColor={l.route.textColor} />
 										{:else}
-											<span title={d.label} aria-label={d.label}>{d.icon}</span>
+											{#if d.icon}<span title={d.label}><Icon name={d.icon} label={d.label} /></span>{:else}<span class="text-xs">{d.label}</span>{/if}
 										{/if}
 										<span class="ml-auto text-muted whitespace-nowrap tabular-nums">{minutes(l.durationS)}</span>
 									</li>

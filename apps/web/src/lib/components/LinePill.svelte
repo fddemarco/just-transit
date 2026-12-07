@@ -1,14 +1,17 @@
 <script lang="ts" module>
 	import type { TransitModeKey } from '@just-transit/core';
-	export const MODE_ICON: Record<TransitModeKey, string> = {
-		bus: '🚌',
-		subway: 'Ⓢ',
-		train: '🚆',
-		tram: '🚊'
+	import type { IconName } from '#lib/client/icons.ts';
+	export const MODE_ICON: Record<TransitModeKey, IconName> = {
+		bus: 'bus',
+		subway: 'subway',
+		train: 'train',
+		tram: 'tram'
 	};
 </script>
 
 <script lang="ts">
+	import Icon from '#lib/components/Icon.svelte';
+
 	let {
 		label,
 		mode = null,
@@ -27,6 +30,6 @@
 	style:background={color ?? 'var(--surface-2)'}
 	style:color={color ? (textColor ?? '#fff') : 'var(--fg)'}
 >
-	{#if mode}<span aria-hidden="true">{MODE_ICON[mode]}</span>{/if}
+	{#if mode}<Icon name={MODE_ICON[mode]} class="size-[1.05em]" />{/if}
 	{label}
 </span>

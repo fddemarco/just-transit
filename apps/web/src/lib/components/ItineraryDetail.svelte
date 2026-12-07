@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '#lib/components/Icon.svelte';
 	import { MODE_LABEL, type LineRef, type Ranked } from '@just-transit/core';
 	import { hhmm, meters, minutes } from '#lib/client/format.ts';
 	import LinePill from './LinePill.svelte';
@@ -64,7 +65,8 @@
 						</div>
 					{:else}
 						<div>
-							{l.mode === 'BICYCLE' ? (l.rentedBike ? '🚲 Ecobici' : '🚲 Bike') : l.mode === 'CAR' ? '🚗 Car' : '🚶 Walk'}
+							<Icon name={l.mode === 'BICYCLE' ? 'bike' : l.mode === 'CAR' ? 'car' : 'walk'} />
+							{l.mode === 'BICYCLE' ? (l.rentedBike ? 'Ecobici' : 'Bike') : l.mode === 'CAR' ? 'Car' : 'Walk'}
 							{meters(l.distanceM)}
 							<span class="text-muted"> · {minutes(l.durationS)} · to {l.to.name || 'destination'}</span>
 						</div>

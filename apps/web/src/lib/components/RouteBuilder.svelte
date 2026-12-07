@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Icon from '#lib/components/Icon.svelte';
 	import { untrack } from 'svelte';
 	import {
 		MAX_COMPOSED_LEGS,
@@ -169,7 +170,8 @@
 				{#if i > 0}
 					{@const w = walkBetween(i)}
 					<p class="pl-2 text-xs text-muted" data-testid="builder-walk">
-						{w === null ? '🚶 then walk to the next line' : w === 0 ? '↔ change at the same stop' : `🚶 walk about ${meters(w)}`}
+						{#if w !== 0}<Icon name="walk" />{/if}
+						{w === null ? 'then walk to the next line' : w === 0 ? '↔ change at the same stop' : `walk about ${meters(w)}`}
 					</p>
 				{/if}
 				<div
@@ -312,7 +314,7 @@
 										{l.from.name} → {l.to.name} <span class="text-muted">({minutes(l.durationS)}{l.approximateTimes ? ', approximate times' : ''})</span>
 									</span>
 								{:else}
-									<span class="text-muted">🚶 Walk {meters(l.distanceM)} ({minutes(l.durationS)})</span>
+									<span class="text-muted"><Icon name="walk" /> Walk {meters(l.distanceM)} ({minutes(l.durationS)})</span>
 								{/if}
 							</li>
 						{/each}

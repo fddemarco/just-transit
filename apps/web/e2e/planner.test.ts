@@ -120,7 +120,7 @@ test('add intermediate stops: they are visited in order, survive a reload, and c
 		{ lat: -34.6098, lon: -58.3925, label: 'Congreso', stayMinutes: 15 },
 		{ lat: -34.5875, lon: -58.3934, label: 'Cementerio de la Recoleta' }
 	]);
-	await expect(page.getByText('📍 2 stops').first()).toBeVisible();
+	await expect(page.getByText('2 stops', { exact: true }).first()).toBeVisible();
 	const visits = page.getByTestId('stop-visit');
 	await expect(visits).toHaveCount(2);
 	await expect(visits.nth(0)).toContainText('Congreso');
