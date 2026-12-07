@@ -70,7 +70,8 @@
 	class="flex items-center gap-1.5 rounded-full px-2 py-1 text-xs text-muted hover:bg-surface-2 hover:text-fg"
 >
 	<span class={['inline-block size-2 rounded-full', DOT[healthState.unreachable ? 'down' : level]]} aria-hidden="true"></span>
-	<span>{label}</span>
+	<!-- On phones the dot alone keeps the header on one row; the label stays for screen readers. -->
+	<span class="sr-only sm:not-sr-only">{label}</span>
 </button>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->

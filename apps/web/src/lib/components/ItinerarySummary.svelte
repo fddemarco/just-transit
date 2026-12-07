@@ -27,7 +27,7 @@
 </span>
 <span class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">
 	<span title={approx ? 'Includes a line with approximate times' : undefined}
-		><strong class="text-sm text-fg">{approx ? '~' : ''}{hhmm(it.start)} – {approx ? '~' : ''}{hhmm(it.end)}</strong> ·
+		><strong class="font-display text-lg leading-none font-semibold text-fg">{approx ? '~' : ''}{hhmm(it.start)} – {approx ? '~' : ''}{hhmm(it.end)}</strong> ·
 		{minutes(it.durationS)}</span
 	>
 	<span>🚶 {meters(it.walkDistanceM)}</span>

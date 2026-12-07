@@ -1,6 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
+	import Wordmark from '#lib/components/Wordmark.svelte';
 	import UnavailableBar from '#lib/components/UnavailableBar.svelte';
 	import StatusIndicator from '#lib/components/StatusIndicator.svelte';
 	import PreferencesDrawer from '#lib/components/PreferencesDrawer.svelte';
@@ -32,7 +33,9 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" href={favicon} type="image/svg+xml" />
+	<meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)" />
+	<meta name="theme-color" content="#151922" media="(prefers-color-scheme: dark)" />
 	<title>just transit · Buenos Aires</title>
 	<meta
 		name="description"
@@ -41,15 +44,15 @@
 </svelte:head>
 
 <div class="flex h-dvh flex-col">
-	<header class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface px-4 py-2">
+	<header class="flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-line bg-surface px-3 py-2 sm:gap-x-4 sm:px-4">
 		<a
 			href={onPrefsPage ? mapHref : '/'}
-			class="font-semibold tracking-tight"
+			class="rounded-md"
 			onclick={(e) => prefsOpen && (e.preventDefault(), closePrefs())}
-		>just transit</a>
+		><Wordmark /></a>
 		<!-- Always visible on every screen: what the user declared as not running. -->
 		<UnavailableBar />
-		<nav class="ml-auto flex items-center gap-1 text-sm">
+		<nav class="ml-auto flex items-center gap-0.5 text-sm whitespace-nowrap sm:gap-1">
 			<StatusIndicator />
 			{#if onPrefsPage}
 				<a href={mapHref} class="rounded px-2 py-1 text-accent hover:bg-surface-2">← Back to map</a>

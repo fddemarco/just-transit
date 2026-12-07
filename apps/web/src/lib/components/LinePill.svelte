@@ -23,7 +23,7 @@
 </script>
 
 <span
-	class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs leading-none font-semibold"
+	class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-display text-sm leading-none font-bold"
 	style:background={color ?? 'var(--surface-2)'}
 	style:color={color ? (textColor ?? '#fff') : 'var(--fg)'}
 >
