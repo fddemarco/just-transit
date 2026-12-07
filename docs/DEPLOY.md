@@ -94,9 +94,10 @@ comes out of the credits; afterwards it is about US$5/month. If the e2-micro is 
 **When it runs.** A manual run of the `infra` workflow with the default action `plan` is a dry run: it builds the image and shows the Terraform plan,
 and pushes and changes nothing. Publishing an app release builds and pushes the image for that commit, then plans and
 applies, in the `gcp` environment (add yourself as a required reviewer in Settings → Environments → gcp to approve each
-deploy). A release of a commit that is already deployed changes nothing. Pull requests that touch the app or
-`infra/gcp` get offline checks (`infra-check.yml`: fmt, validate, the mocked plan tests in `infra/gcp/tests`, Checkov,
-and a build of the image that must serve pages). Dependabot proposes monthly PRs for the pinned actions, the Terraform
+deploy). A release of a commit that is already deployed changes nothing. Pull requests that touch
+`infra/gcp` get offline checks (`infra-check.yml`: fmt, validate, the mocked plan tests in `infra/gcp/tests`, Checkov),
+and those that change the `Dockerfile`, `.dockerignore` or dependencies (`package.json`, `pnpm-lock.yaml`) get a build
+of the image that must serve pages (`web-image-check.yml`). Other pull requests run neither. Dependabot proposes monthly PRs for the pinned actions, the Terraform
 provider and the base images.
 
 #### First-time setup (about 15 minutes, all in the browser)
