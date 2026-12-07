@@ -1,5 +1,6 @@
 import { browser } from '$app/env';
 import type { Leg, TransitModeKey } from '@just-transit/core';
+import type { IconName } from '#lib/client/icons.ts';
 
 /**
  * Which map layers are visible. Kept in this browser (localStorage) so the map looks the same on
@@ -11,18 +12,18 @@ export type LayerId = LegKind | 'stops' | 'alternatives' | 'drawing' | 'safety';
 
 export const LEG_KINDS: LegKind[] = ['walk', 'bike', 'car', 'bus', 'subway', 'train', 'tram'];
 
-export const LAYER_INFO: Record<LayerId, { label: string; icon: string }> = {
-	walk: { label: 'Walking', icon: '🚶' },
-	bike: { label: 'Bike', icon: '🚲' },
-	car: { label: 'Car', icon: '🚗' },
-	bus: { label: 'Bus', icon: '🚌' },
-	subway: { label: 'Subway', icon: 'Ⓢ' },
-	train: { label: 'Train', icon: '🚆' },
-	tram: { label: 'Tram', icon: '🚊' },
-	stops: { label: 'Stops', icon: '●' },
-	alternatives: { label: 'Other routes (dimmed)', icon: '≋' },
-	drawing: { label: 'Your drawing', icon: '✎' },
-	safety: { label: 'Street crime hotspots', icon: '⚠' }
+export const LAYER_INFO: Record<LayerId, { label: string; icon: IconName }> = {
+	walk: { label: 'Walking', icon: 'walk' },
+	bike: { label: 'Bike', icon: 'bike' },
+	car: { label: 'Car', icon: 'car' },
+	bus: { label: 'Bus', icon: 'bus' },
+	subway: { label: 'Subway', icon: 'subway' },
+	train: { label: 'Train', icon: 'train' },
+	tram: { label: 'Tram', icon: 'tram' },
+	stops: { label: 'Stops', icon: 'stops' },
+	alternatives: { label: 'Other routes (dimmed)', icon: 'alternatives' },
+	drawing: { label: 'Your drawing', icon: 'pencil' },
+	safety: { label: 'Street crime hotspots', icon: 'warning' }
 };
 
 /** Opt-in layers: always listed, but off until the user turns them on (or paints a route, for hotspots). */

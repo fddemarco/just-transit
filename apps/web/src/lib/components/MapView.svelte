@@ -495,7 +495,7 @@
 		el.className = 'text-xs';
 		el.innerHTML = `<div class="flex items-center gap-1.5 font-semibold"><span class="inline-block size-2.5 rounded-full"></span><span></span></div><div class="text-[11px]"></div>`;
 		(el.querySelector('span') as HTMLElement).style.background = compare!.colors.get(it.id) ?? '#888';
-		el.querySelectorAll('span')[1]!.textContent = `${compare!.label(it.id)} · ${d.icon} ${d.label}`;
+		el.querySelectorAll('span')[1]!.textContent = `${compare!.label(it.id)} · ${d.label}`;
 		el.querySelector('div > div:last-child')!.textContent =
 			`${minutes(l.durationS)} of ${minutes(it.durationS)} · ${hhmm(l.start)}–${hhmm(l.end)}`;
 		el.setAttribute('data-testid', 'leg-popup');

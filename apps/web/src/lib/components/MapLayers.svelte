@@ -3,6 +3,7 @@
 	import { safetyState } from '#lib/client/safety.svelte.ts';
 	import { HELP, LAYER_HELP } from '#lib/client/help.ts';
 	import InfoTip from './InfoTip.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 
 	/** Collapsible layer switcher over the map. Lists only the layers that have something to show. */
 	let { ids }: { ids: LayerId[] } = $props();
@@ -32,7 +33,7 @@
 				<li class="flex items-center gap-2">
 					<label class="flex flex-1 cursor-pointer items-center gap-2 py-0.5">
 						<input type="checkbox" checked={layersState.visible(id)} onchange={() => layersState.toggle(id)} />
-						<span class="w-4 text-center" aria-hidden="true">{LAYER_INFO[id].icon}</span>
+						<span class="flex w-4 justify-center text-muted"><Icon name={LAYER_INFO[id].icon} /></span>
 						{LAYER_INFO[id].label}
 						{#if id === 'safety' && layersState.visible(id)}
 							{#if safetyState.status === 'loading'}<span class="text-muted">loading…</span>

@@ -27,12 +27,12 @@ test('choose a car in preferences and get a car trip next to transit, with its o
 	await page.getByRole('button', { name: /Plaza Italia/ }).click();
 	await expect(page.getByText('Demo data.')).toBeVisible();
 
-	await expect(page.getByText('🚗 By car').first()).toBeVisible();
+	await expect(page.getByText('By car', { exact: true }).first()).toBeVisible();
 	await expect(page.getByText(/WALK|Bus|Subway|›/).first()).toBeVisible();
 	await page.getByText('Why these routes?').click();
 	await expect(page.getByText('Own car: drive the whole way')).toBeVisible();
 
 	// Select the car trip: the Layers panel lists a Car layer.
-	await page.getByText('🚗 By car').first().click();
+	await page.getByText('By car', { exact: true }).first().click();
 	await expect(page.getByRole('group', { name: 'Map layers' }).getByRole('checkbox', { name: 'Car' })).toBeVisible();
 });

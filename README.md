@@ -2,6 +2,7 @@
 
 # just transit
 
+[![test](https://github.com/fddemarco/just-transit/actions/workflows/test.yml/badge.svg?event=pull_request)](https://github.com/fddemarco/just-transit/actions/workflows/test.yml)
 [![otp-graph](https://github.com/fddemarco/just-transit/actions/workflows/otp-graph.yml/badge.svg?event=release)](https://github.com/fddemarco/just-transit/actions/workflows/otp-graph.yml)
 [![safety-grid](https://github.com/fddemarco/just-transit/actions/workflows/safety-grid.yml/badge.svg?event=release)](https://github.com/fddemarco/just-transit/actions/workflows/safety-grid.yml)
 [![infra](https://github.com/fddemarco/just-transit/actions/workflows/infra.yml/badge.svg?event=release)](https://github.com/fddemarco/just-transit/actions/workflows/infra.yml)
@@ -31,6 +32,7 @@ pnpm test:e2e
 
 | Workflow | Runs on | Does |
 |---|---|---|
+| `test` | every pull request | Type checks, core unit tests and the Playwright end-to-end suite against demo data. |
 | `otp-graph` | published release, manual dry run | Rebuilds the OTP graph when it is missing, stale or built from other inputs; publishes it as a release asset. |
 | `safety-grid` | published release, manual dry run | Rebuilds the street-safety grid every 180 days; publishes it as a release asset. |
 | `infra` | published release, manual | Applies the GCP deployment. Manual `pause` / `clear-all` turn it off (project ID as confirmation). |

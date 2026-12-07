@@ -1,5 +1,6 @@
 import { MODE_LABEL, type Leg } from '@just-transit/core';
 import { MODE_ICON } from '#lib/components/LinePill.svelte';
+import type { IconName } from '#lib/client/icons.ts';
 
 /**
  * Colors and leg labels for the route comparison. Every compared route gets one color, used for
@@ -56,23 +57,23 @@ export interface HoverLeg {
  * Icon and name of a leg, for any mode: transit lines ("Bus 152", "Subway D"), walking, bike,
  * car or whatever else the planner returns.
  */
-export function describeLeg(l: Leg): { icon: string; label: string } {
+export function describeLeg(l: Leg): { icon: IconName | null; label: string } {
 	if (l.transit) {
 		const k = l.route?.modeKey;
 		const mode = k ? MODE_LABEL[k] : titleCase(l.mode);
-		return { icon: k ? MODE_ICON[k] : '🚍', label: l.route ? `${mode} ${l.route.shortName}` : mode };
+		return { icon: k ? MODE_ICON[k] : 'vehicle', label: l.route ? `${mode} ${l.route.shortName}` : mode };
 	}
 	switch (l.mode) {
 		case 'WALK':
-			return { icon: '🚶', label: 'Walk' };
+			return { icon: 'walk', label: 'Walk' };
 		case 'BICYCLE':
-			return { icon: '🚲', label: l.rentedBike ? 'Ecobici' : 'Bike' };
+			return { icon: 'bike', label: l.rentedBike ? 'Ecobici' : 'Bike' };
 		case 'CAR':
-			return { icon: '🚗', label: 'Car' };
+			return { icon: 'car', label: 'Car' };
 		case 'SCOOTER':
-			return { icon: '🛴', label: 'Scooter' };
+			return { icon: 'scooter', label: 'Scooter' };
 		default:
-			return { icon: '•', label: titleCase(l.mode) };
+			return { icon: null, label: titleCase(l.mode) };
 	}
 }
 
