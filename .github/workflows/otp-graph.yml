@@ -6,8 +6,9 @@
 name: otp-graph
 
 # When it runs: only on a published release of the app (plus manual runs). Pushes and pull requests never build.
-# Whether it builds: only when the published graph for this OTP version is missing or older than MAX_AGE_DAYS
-# (or a manual run sets force). Durable side effects (the graph and data-mirror release assets) happen only on a
+# Whether it builds: only when the published graph for this OTP version is missing, older than MAX_AGE_DAYS, or built
+# from other inputs than this commit's (the graph.inputs fingerprint, see infra/ci/inputs-fingerprint.sh), or a manual
+# run sets force. So a change to the build config, scripts or timetables reaches users on the next release by itself. Durable side effects (the graph and data-mirror release assets) happen only on a
 # release; a manual run is a dry run that builds and checks but publishes nothing.
 # Releases this workflow itself creates (otp-graph-*, data-mirror) are made with GITHUB_TOKEN, so they don't
 # re-trigger it; the job condition skips them anyway.
@@ -49,10 +50,14 @@ jobs:
         run: |
           version="$(sed -E 's/^[^:]+:([^@]+)@.*/\1/' infra/otp/OTP_IMAGE)"
           age="$(infra/ci/asset-age.sh "otp-graph-$version" graph.obj.zst)"
+          inputs="$(infra/ci/inputs-fingerprint.sh)"
+          # Missing (graphs published before the fingerprint existed) reads as different: one rebuild adds it.
+          published="$(infra/ci/asset-text.sh "otp-graph-$version" graph.inputs)"
           if [ "$FORCE" = true ]; then build=true; why="forced"
           elif ! [[ "$age" =~ ^[0-9]+$ ]]; then build=true; why="no published graph for OTP $version"
           elif [ "$age" -gt "$MAX_AGE_DAYS" ]; then build=true; why="graph is $age days old (> $MAX_AGE_DAYS)"
-          else build=false; why="graph is $age days old (<= $MAX_AGE_DAYS): nothing to do"; fi
+          elif [ "$published" != "$inputs" ]; then build=true; why="build inputs changed since the published graph (${published:-no fingerprint} -> $inputs)"
+          else build=false; why="graph is $age days old (<= $MAX_AGE_DAYS) and built from these inputs: nothing to do"; fi
           echo "$why"; echo "::notice::otp-graph: $why"
           echo "build=$build" >> "$GITHUB_OUTPUT"
 
@@ -111,6 +116,7 @@ jobs:
       - name: Compress graph
         run: |
           zstd -T0 -10 -q -f -o infra/otp/data/graph.obj.zst infra/otp/data/graph.obj
+          infra/ci/inputs-fingerprint.sh > infra/otp/data/graph.inputs
           ls -lh infra/otp/data/graph.obj.zst infra/otp/data/mirror/ || true
 
       - name: Hand the outputs to the publish job
@@ -122,6 +128,7 @@ jobs:
           compression-level: 0 # already compressed
           path: |
             infra/otp/data/graph.obj.zst
+            infra/otp/data/graph.inputs
             infra/otp/data/mirror/
 
   publish:
@@ -160,4 +167,6 @@ jobs:
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --prerelease \
             --title "OTP graph ($version)" \
             --notes "Prebuilt OpenTripPlanner graph for CABA (plus ~1.5 km), rebuilt when older than 180 days. The asset is replaced in place; check its timestamp."
+          # The fingerprint goes last: if the graph upload fails, the old fingerprint stays and the next release retries.
           infra/otp/scripts/publish-asset.sh "$tag" out/graph.obj.zst
+          infra/otp/scripts/publish-asset.sh "$tag" out/graph.inputs

@@ -80,7 +80,9 @@ Not modeled: holiday exceptions. Sunday service also runs on holidays, and per-t
 
 ## CI build (GitHub Actions)
 `.github/workflows/otp-graph.yml` rebuilds the whole graph (fresh OSM + GTFS) only when an app release is published, and
-only if the graph published for the pinned OTP version is missing or older than 180 days (`MAX_AGE_DAYS`). Pushes and
+only if the graph published for the pinned OTP version is missing, older than 180 days (`MAX_AGE_DAYS`), or built from
+different inputs: `infra/ci/inputs-fingerprint.sh` hashes the build config, the fetch/crop/build scripts and the committed
+timetables, and the build publishes that hash as `graph.inputs` next to the graph. Pushes and
 pull requests never build. A manual run (with `force` to skip the age check) is a dry run: it builds and checks but
 publishes nothing. Only a release publishes `graph.obj.zst` to the release `otp-graph-<version>` (public URL, never
 expires, free on a public repo) and refreshes the `data-mirror` assets. Bumping `OTP_IMAGE` makes the next release build,
