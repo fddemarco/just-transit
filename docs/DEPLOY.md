@@ -109,8 +109,10 @@ provider and the base images.
    ```sh
    git clone https://github.com/fddemarco/just-transit && just-transit/infra/gcp/bootstrap.sh <project-id>
    ```
-   It creates the state bucket, the deployer service account and the GitHub trust, and prints six repository
-   variables. It is safe to run again (`cd just-transit && git pull` first if you cloned it before).
+   It creates the state bucket, the deployer service account and the GitHub trust, removes the default network that
+   enabling Compute creates (its firewall admits SSH and RDP from anywhere) and disables the default compute service
+   account, and prints six repository variables. On a fresh project, run it once more after the first deploy, because
+   the default network only appears once Compute is enabled. It is safe to run again (`cd just-transit && git pull` first if you cloned it before).
 3. **GitHub variables.** In the repo: Settings → Secrets and variables → Actions → **Variables** tab. Add the six
    values it printed (`GCP_PROJECT_ID`, `GCP_BILLING_ACCOUNT`, `GCP_WIF_PROVIDER`, `GCP_DEPLOYER_SA`,
    `TF_STATE_BUCKET`, and `WEB_ALLOWED_EMAILS`: your Google account, plus anyone else who may open the app, separated
