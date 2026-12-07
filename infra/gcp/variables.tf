@@ -74,6 +74,17 @@ variable "web_image" {
   type        = string
 }
 
+variable "web_allowed_emails" {
+  description = "Comma-separated Google accounts allowed to open the web app, e.g. \"you@gmail.com,friend@gmail.com\"."
+  type        = string
+  sensitive   = true # kept out of plan output, which is public in a public repository's run summaries
+
+  validation {
+    condition     = length([for e in split(",", var.web_allowed_emails) : e if can(regex("^[^@,\\s]+@[^@,\\s]+$", trimspace(e)))]) > 0 && alltrue([for e in split(",", var.web_allowed_emails) : trimspace(e) == "" || can(regex("^[^@,\\s]+@[^@,\\s]+$", trimspace(e)))])
+    error_message = "web_allowed_emails must hold at least one email, separated by commas (repository variable WEB_ALLOWED_EMAILS)."
+  }
+}
+
 variable "web_max_instances" {
   description = "Upper bound on web app instances: caps cost if the site gets a burst of traffic."
   type        = number

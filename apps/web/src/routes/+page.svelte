@@ -25,6 +25,7 @@
 	import { clock, prefsState } from '#lib/client/prefs.svelte.ts';
 	import { safetyState } from '#lib/client/safety.svelte.ts';
 	import { paintSettings } from '#lib/client/paint.svelte.ts';
+	import { healthState, queryTiming } from '#lib/client/health.svelte.ts';
 	import { localInputValue, toBaIso } from '#lib/client/format.ts';
 	import PlaceInput, { type PlaceValue } from '#lib/components/PlaceInput.svelte';
 	import MapView from '#lib/components/MapView.svelte';
@@ -32,6 +33,8 @@
 	import ItineraryDetail from '#lib/components/ItineraryDetail.svelte';
 	import RouteCompare from '#lib/components/RouteCompare.svelte';
 	import PaintedRoute from '#lib/components/PaintedRoute.svelte';
+	import InfoTip from '#lib/components/InfoTip.svelte';
+	import { HELP } from '#lib/client/help.ts';
 
 	interface Loaded {
 		itineraries: Itinerary[];
@@ -113,6 +116,18 @@
 
 	let loaded = $state<Loaded | null>(null);
 	let status = $state<'idle' | 'loading' | 'more'>('idle');
+
+	/* Query timer: counts up live while a search runs, then shows the final time and its split (Server-Timing). */
+	let searchStart = $state(0);
+	let elapsedMs = $state(0);
+	$effect(() => {
+		if (status === 'idle') return;
+		searchStart = performance.now();
+		elapsedMs = 0;
+		const t = setInterval(() => (elapsedMs = performance.now() - searchStart), 100);
+		return () => clearInterval(t);
+	});
+	const secs = (ms: number) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
 	let error = $state<string | null>(null);
 	let selectedId = $state<string | null>(null);
 	let expanded = $state<Record<string, boolean>>({});
@@ -153,12 +168,16 @@
 	}
 
 	async function request(after?: string) {
+		const t0 = performance.now();
 		const res = await fetch('/api/plan', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ prefs: $state.snapshot(prefs), query: buildQuery(after), paint: !!drawing })
 		});
 		const body = await res.json();
+		healthState.lastQuery = queryTiming(res, performance.now() - t0);
+		// The routing engine failing is news for the status indicator too.
+		if (res.status === 503 || res.status === 502) void healthState.check();
 		if (!res.ok) throw new Error(body.error ?? `Error ${res.status}`);
 		return body as Loaded;
 	}
@@ -428,6 +447,7 @@
 								{/each}
 							</select>
 						</label>
+						{#if i === 0}<InfoTip text={HELP.stay} label="Stay" />{/if}
 						<span class="ml-auto"></span>
 						<button type="button" class="rounded px-1.5 hover:bg-surface-2 disabled:opacity-30" disabled={i === 0} onclick={() => moveStop(i, -1)} aria-label={`Move stop ${i + 1} up`}>↑</button>
 						<button type="button" class="rounded px-1.5 hover:bg-surface-2 disabled:opacity-30" disabled={i === stops.length - 1} onclick={() => moveStop(i, 1)} aria-label={`Move stop ${i + 1} down`}>↓</button>
@@ -435,7 +455,8 @@
 					</div>
 				</div>
 			{/each}
-			<div class="flex justify-between">
+			<div class="flex items-center justify-between">
+				<span class="flex items-center gap-1">
 				<button
 					type="button"
 					onclick={startPainting}
@@ -453,6 +474,9 @@
 						? 'Assisted painting is on: your stroke is straightened into clean lines and corners, as if you meant to go straight most of the time. Ctrl+Z after painting uses exactly what you drew. Click for free painting.'
 						: 'Free painting: your stroke is used as drawn. Click to straighten it into clean lines and corners (assisted).'}
 				>{paintSettings.assisted ? '📐 Assisted' : '〰 Free'}</button>
+				<InfoTip text={HELP.paint} label="Route painting" />
+				</span>
+				<span class="flex items-center gap-1">
 				<button
 					type="button"
 					onclick={addStop}
@@ -460,6 +484,8 @@
 					class="-my-2 rounded px-2 text-xs text-accent hover:bg-surface-2 disabled:text-muted disabled:opacity-50"
 					title={stops.length >= MAX_VIA_STOPS ? `Up to ${MAX_VIA_STOPS} stops` : 'Visit a place on the way'}
 				>+ Add stop</button>
+				<InfoTip text={HELP.via} label="Stops on the way" />
+				</span>
 				<button type="button" onclick={swap} class="-my-2 rounded px-2 text-xs text-muted hover:bg-surface-2" aria-label="Swap origin and destination">⇅ swap</button>
 			</div>
 			<PlaceInput label="To" bind:value={to} />
@@ -469,6 +495,7 @@
 					<option value="depart">Leave at</option>
 					<option value="arrive">Arrive by</option>
 				</select>
+				<InfoTip text={HELP.when} label="When" />
 				{#if whenType !== 'now'}
 					<input type="datetime-local" bind:value={whenLocal} class="rounded-md border border-line bg-surface px-2 py-1.5" />
 				{/if}
@@ -489,6 +516,17 @@
 		</form>
 
 		<div class="space-y-3 p-4">
+			{#if status !== 'idle'}
+				<p class="text-xs text-muted tabular-nums" data-testid="query-timer" aria-live="off">
+					{status === 'loading' ? 'Searching' : 'Loading more'}… {(elapsedMs / 1000).toFixed(1)} s
+				</p>
+			{:else if healthState.lastQuery && (loaded || error)}
+				{@const q = healthState.lastQuery}
+				<p class="text-xs text-muted tabular-nums" data-testid="query-timer">
+					{error ? 'Failed after' : 'Searched in'} <strong class="font-medium text-fg">{secs(q.clientMs)}</strong>{#if q.otpMs != null || q.appMs != null}{' '}·
+						routing engine {secs(q.otpMs ?? 0)}{q.otpCalls && q.otpCalls > 1 ? ` (${q.otpCalls} searches)` : ''} · web app {secs(q.appMs ?? 0)} · network {secs(Math.max(0, q.clientMs - (q.serverMs ?? q.clientMs)))}{/if}
+				</p>
+			{/if}
 			{#if loaded?.source === 'fixture'}
 				<p class="rounded-md border border-warn-line bg-warn-bg px-3 py-2 text-xs text-warn-fg">
 					<strong>Demo data.</strong> These routes are synthetic: the real trip planner isn't connected yet.
@@ -577,6 +615,7 @@
 							<option value="leastWalking">Least walking</option>
 						</select>
 					</label>
+					<InfoTip text={HELP['ranking.optimizeFor']} label="Sort by" />
 				</div>
 
 				{#if ev.groups.length === 0}
@@ -624,6 +663,7 @@
 					<details class="rounded-lg border border-line bg-hidden-bg">
 						<summary class="cursor-pointer px-3 py-2 text-sm">
 							{ev.hidden.length} {ev.hidden.length === 1 ? 'hidden alternative' : 'hidden alternatives'} (outside your limits or clearly worse)
+							<InfoTip text={HELP.hidden} label="Hidden alternatives" />
 						</summary>
 						<ul class="space-y-2 px-3 pb-3">
 							{#each ev.hidden as h (h.itinerary.id)}
@@ -654,7 +694,7 @@
 				{/if}
 
 				<details class="rounded-lg border border-line bg-surface">
-					<summary class="cursor-pointer px-3 py-2 text-sm">Why these routes?</summary>
+					<summary class="cursor-pointer px-3 py-2 text-sm">Why these routes? <InfoTip text={HELP.why} label="Why these routes" /></summary>
 					<div class="space-y-3 px-3 pb-3 text-xs">
 						{#each Object.entries(WHERE) as [where, title] (where)}
 							{@const items = applied.filter((a) => a.where === where)}

@@ -143,3 +143,27 @@ test('add intermediate stops: they are visited in order, survive a reload, and c
 	await expect(page.getByRole('heading', { name: /\d+ options?$/ })).toHaveText(before);
 	await expect(page.getByTestId('stop-visit')).toHaveCount(0);
 });
+
+test('walking between stops counts as a transfer only when the setting is on', async ({ page }) => {
+	await setup(page);
+	await searchTrip(page);
+	const counts = () => page.getByText(/^(no transfers|\d+ transfers?( \(\d+ on foot\))?)$/).allInnerTexts();
+	const before = await counts();
+	// Off by default: a walk between stops is shown, but it does not add a transfer.
+	expect(before.some((t) => t.includes('on foot'))).toBe(true);
+
+	await page.getByRole('link', { name: 'Preferences' }).click();
+	const setting = page.locator('#transfers\\.countWalking');
+	await expect(setting.getByRole('checkbox')).not.toBeChecked();
+	await setting.getByRole('checkbox').check();
+	await expect(setting).toContainText('Bus → walk → bus = 2 transfers');
+	await page.screenshot({ path: 'test-results/count-walking-prefs.png', fullPage: true });
+	await page.goBack();
+
+	await expect(page.getByRole('heading', { name: /\d+ options?$/ })).toBeVisible();
+	const total = (ts: string[]) => ts.reduce((a, t) => a + Number(t.match(/^\d+/)?.[0] ?? 0), 0);
+	await expect.poll(async () => total(await counts())).toBeGreaterThan(total(before));
+	await page.getByText('Why these routes?').click();
+	await expect(page.getByText('Walking between stops counts as a transfer')).toBeVisible();
+	await page.screenshot({ path: 'test-results/count-walking-list.png', fullPage: true });
+});
