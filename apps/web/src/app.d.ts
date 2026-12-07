@@ -5,7 +5,10 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** Preferences open as a panel over the map (shallow route to /preferences). */
+			preferences?: boolean;
+		}
 		// interface Platform {}
 	}
 }

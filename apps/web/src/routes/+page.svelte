@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { rememberMapUrl } from '#lib/client/last-trip.ts';
 	import {
 		decodePolyline,
 		describeReason,
@@ -105,6 +107,9 @@
 			q.set('time', whenLocal);
 		}
 		const next = q.size ? `?${q}` : '/';
+		// While Preferences is open over the map the URL is /preferences; leave it alone.
+		if (page.state.preferences) return;
+		rememberMapUrl(next.startsWith('?') ? `/${next}` : next);
 		if (location.search !== (q.size ? `?${q}` : '')) {
 			goto(next, { replace: true, shallow: true, reset: false });
 		}
