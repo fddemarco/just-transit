@@ -68,9 +68,12 @@ test('hard limit hides routes with a reason; one click relaxes it', async ({ pag
 	await limit.getByRole('spinbutton').fill('0');
 	await limit.getByRole('spinbutton').blur();
 	await page.goBack();
+	// Preferences is a panel over the results, and the results update live behind it: wait for it to close, or
+	// its help text ("always visible under “hidden alternatives”") is still on the page.
+	await expect(page.getByRole('dialog', { name: 'Preferences' })).toBeHidden();
 
 	await expect(page.getByRole('heading', { name: /\d+ options?$/ })).not.toHaveText(before);
-	await page.getByText(/hidden alternatives?/).click();
+	await page.locator('summary').filter({ hasText: /hidden alternatives?/ }).click();
 	await expect(page.getByText(/transfers: your maximum is 0/).first()).toBeVisible();
 	await page.getByRole('button', { name: 'Allow up to 1 transfers' }).first().click();
 	await expect(page.getByText(/Saved to your preferences/)).toBeVisible();
@@ -159,6 +162,7 @@ test('walking between stops counts as a transfer only when the setting is on', a
 	await expect(setting).toContainText('Bus → walk → bus = 2 transfers');
 	await page.screenshot({ path: 'test-results/count-walking-prefs.png', fullPage: true });
 	await page.goBack();
+	await expect(page.getByRole('dialog', { name: 'Preferences' })).toBeHidden();
 
 	await expect(page.getByRole('heading', { name: /\d+ options?$/ })).toBeVisible();
 	const total = (ts: string[]) => ts.reduce((a, t) => a + Number(t.match(/^\d+/)?.[0] ?? 0), 0);
