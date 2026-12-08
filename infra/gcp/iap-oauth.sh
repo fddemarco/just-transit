@@ -3,7 +3,7 @@
 # outside the project's organization (a personal Gmail, for example); without it IAP answers "You don't have access"
 # even to the accounts in WEB_ALLOWED_EMAILS. Run it in Cloud Shell after the first deploy (the web app must exist):
 #
-#   just-transit/infra/gcp/iap-oauth.sh <project-id> [region]
+#   PROJECT_ID=<project-id> REGION=us-east1 just-transit/infra/gcp/iap-oauth.sh
 #
 # Google offers no command or API to create the consent screen or an OAuth client for an External app, so the script
 # links to the two console pages, waits for you, and does the rest. The client secret is read without echoing, never
@@ -11,9 +11,13 @@
 # right after use. Safe to re-run, for example after rotating the secret.
 set -euo pipefail
 
-PROJECT_ID="${1:?usage: iap-oauth.sh <project-id> [region]}"
-REGION="${2:-us-east1}"
-SERVICE="${SERVICE:-just-transit}"
+fail() { echo "iap-oauth.sh: $*" >&2; echo "usage: PROJECT_ID=<project-id> REGION=<region> $0" >&2; exit 1; }
+# PROJECT_ID: the Google Cloud project. REGION: where the web app runs (= GCP_REGION in GitHub). No defaults.
+[ "$#" -eq 0 ] || fail "takes no arguments; pass PROJECT_ID and REGION as variables."
+MISSING=()
+for name in PROJECT_ID REGION; do [ -n "${!name:-}" ] || MISSING+=("$name"); done
+[ "${#MISSING[@]}" -eq 0 ] || fail "missing required variable(s): ${MISSING[*]}"
+SERVICE=just-transit # the Cloud Run service's name in main.tf; fixed, not an input
 IAP=(--project="$PROJECT_ID" --resource-type=cloud-run --region="$REGION" --service="$SERVICE")
 
 gcloud run services describe "$SERVICE" --project="$PROJECT_ID" --region="$REGION" --format='value(name)' >/dev/null ||

@@ -79,8 +79,11 @@ browser ──HTTPS──▶ Google sign-in (IAP) ──▶ Cloud Run "just-tran
   `OTP_HEAP=450m`. It has no public IP and accepts no traffic from the internet; it reaches out (apt, Docker Hub, the
   graph release) through Cloud NAT. A startup script installs everything on first boot, downloads the graph, starts
   `docker compose up otp`, and adds a monthly timer that pulls the repo, downloads the published graph and recreates OTP.
-- **GitHub → Google:** Workload Identity Federation trusts GitHub's OIDC tokens, but only from this repo's `infra.yml`.
-  The `terraform-deployer` service account has a fixed list of roles (no Owner or Editor). The state lives in a private,
+- **GitHub → Google:** Workload Identity Federation trusts GitHub's OIDC tokens only when all of these hold: this
+  repository (by numeric id) and owner, `infra.yml`, started by the owner's account (`actor_id`), from a published
+  release on a `v*` tag or a manual run on `main`, and on a protected ref (`ref_protected`, which needs the rulesets in
+  step 3 below). Anything else, such as a pull request, a collaborator, a bot, or an `infra.yml` edited on another
+  branch, is refused by Google before it gets a credential. The `terraform-deployer` service account has a fixed list of roles (no Owner or Editor). The state lives in a private,
   versioned GCS bucket.
 - **Budget alert:** emails you at 50%, 90% and 100% of `budget_amount_usd` (US$10 by default), counting usage paid with
   free-trial credits. It alerts; it doesn't stop anything.
@@ -108,26 +111,37 @@ provider and the base images.
 2. **Bootstrap.** Open [Cloud Shell](https://shell.cloud.google.com/?show=terminal), which is already signed in as you,
    and run:
    ```sh
-   git clone https://github.com/fddemarco/just-transit && just-transit/infra/gcp/bootstrap.sh <project-id>
+   git clone https://github.com/fddemarco/just-transit
+   PROJECT_ID=<project-id> REGION=us-east1 GITHUB_REPO=fddemarco/just-transit GITHUB_REPO_ID=1485151969 \
+     GITHUB_OWNER_ID=77105949 GITHUB_ACTOR_ID=77105949 just-transit/infra/gcp/bootstrap.sh
    ```
+   Every variable is required and has no default; the script stops and names any that is missing. The ids are this
+   repository's, its owner's and the account allowed to deploy (yours); for a fork, read them from
+   `https://api.github.com/repos/<owner>/<repo>` (`id`, `owner.id`) and `https://api.github.com/users/<login>` (`id`).
+   The script checks them against GitHub before changing anything. `REGION` must match `GCP_REGION` (default
+   `us-east1`).
    It creates the state bucket, the deployer service account and the GitHub trust, removes the default network that
    enabling Compute creates (its firewall admits SSH and RDP from anywhere) and disables the default compute service
    account, and prints six repository variables. On a fresh project, run it once more after the first deploy, because
    the default network only appears once Compute is enabled. It is safe to run again (`cd just-transit && git pull` first if you cloned it before).
-3. **GitHub variables.** In the repo: Settings → Secrets and variables → Actions → **Variables** tab. Add the six
+3. **Protect `main` and the release tags.** Settings → Rules → Rulesets: a branch ruleset for `main`, and a tag
+   ruleset targeting `v*` that restricts creations, updates and deletions, with Repository admin in the bypass list
+   (so you can still publish releases). Google only accepts tokens from protected refs, so without the tag ruleset a
+   release's deploy fails at "Authenticate to Google Cloud".
+4. **GitHub variables.** In the repo: Settings → Secrets and variables → Actions → **Variables** tab. Add the six
    values it printed (`GCP_PROJECT_ID`, `GCP_BILLING_ACCOUNT`, `GCP_WIF_PROVIDER`, `GCP_DEPLOYER_SA`,
    `TF_STATE_BUCKET`, and `WEB_ALLOWED_EMAILS`: your Google account, plus anyone else who may open the app, separated
    by commas). None is a secret; the emails are hidden in the run logs.
-4. **Dry run.** Actions → **infra** → Run workflow. The run summary shows the plan (about 25 resources to add).
-5. **Deploy.** Publish a release (Releases → Draft a new release → new tag such as `v0.3.0` → Publish). The `infra`
+5. **Dry run.** Actions → **infra** → Run workflow. The run summary shows the plan (about 25 resources to add).
+6. **Deploy.** Publish a release (Releases → Draft a new release → new tag such as `v0.3.0` → Publish). The `infra`
    run builds and pushes the image and applies the plan in ~10 minutes; its summary shows the web app's URL
    (`https://just-transit-….run.app`). The same release also runs the graph and safety-grid checks, which do nothing
    unless their data is stale. The VM needs about 5 more minutes to install Docker, download the graph and start OTP.
-6. **Sign-in client (once).** IAP needs its own Google sign-in client, because a personal account (Gmail) is outside
+7. **Sign-in client (once).** IAP needs its own Google sign-in client, because a personal account (Gmail) is outside
    the project's organization. Google has no command for creating one for an External app, so part of this happens in
    the console. In Cloud Shell, run:
    ```sh
-   just-transit/infra/gcp/iap-oauth.sh <project-id>
+   PROJECT_ID=<project-id> REGION=us-east1 just-transit/infra/gcp/iap-oauth.sh
    ```
    It links to the console pages and walks you through them:
    - the consent screen: user type **External**, left in **Testing**, with every `WEB_ALLOWED_EMAILS` address as a test user;
@@ -135,7 +149,7 @@ provider and the base images.
 
    It then asks for the client ID and secret and applies them to IAP. The secret isn't shown, isn't saved in your
    shell history, and only touches a private temp file that is deleted right away. Run it again to rotate the secret.
-7. **Check.** Open the URL: Google asks you to sign in, then the app loads. In a private window with another account
+8. **Check.** Open the URL: Google asks you to sign in, then the app loads. In a private window with another account
    you get "You don't have access". To look at the VM, open Cloud Shell and run `gcloud compute ssh just-transit-otp --zone us-east1-b --tunnel-through-iap`, then
    `sudo journalctl -u google-startup-scripts` for the setup log and `cd /opt/just-transit && sudo docker compose logs otp`.
    The web app's logs are in the console under Cloud Run → just-transit → Logs.
@@ -165,6 +179,24 @@ subnet for 1–2 hours after the web app is deleted
 
 To remove absolutely everything, including the bootstrap pieces, shut down the project (IAM & Admin → Settings → Shut
 down).
+
+**Updating the GitHub trust on an existing project.** `bootstrap.sh` rewrites the trust condition every time it runs,
+so after pulling a newer version run it again in Cloud Shell
+(`cd just-transit && git pull`, then the command in step 2 from that folder, with `infra/gcp/bootstrap.sh` as the
+path). To check what Google enforces now:
+`gcloud iam workload-identity-pools providers describe github --location=global --workload-identity-pool=github
+--format='value(attributeCondition)'`.
+
+**Locking it down in an emergency.** Disabling the deployer account cuts GitHub off from Google at once and changes
+nothing else: `gcloud iam service-accounts disable terraform-deployer@<project-id>.iam.gserviceaccount.com`. Disabling
+Actions (Settings → Actions → General) stops every workflow too. To turn things back on, go in this order, so nothing
+can reach Google before the trust is tight: (1) update the trust condition and check it (above); (2) make sure the
+`main` and `v*` rulesets exist; (3) re-enable Actions (the account is still disabled, so no run can sign in); (4)
+re-enable the account with `gcloud iam service-accounts enable …`; (5) run the `infra` dry run from `main` to confirm
+sign-in works. To see what the account did: `gcloud logging read
+'protoPayload.authenticationInfo.principalEmail="terraform-deployer@<project-id>.iam.gserviceaccount.com"'
+--freshness=30d --format='table(timestamp,protoPayload.methodName)'`, and the event and actor of every past run in
+Actions → infra.
 
 ### Elsewhere
 
