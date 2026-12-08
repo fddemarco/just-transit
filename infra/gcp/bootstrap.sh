@@ -7,16 +7,19 @@
 # It creates (and is safe to re-run; existing pieces are left as they are):
 #   - a versioned, private GCS bucket for the Terraform state;
 #   - a "terraform-deployer" service account with only the roles the Terraform in this folder needs;
-#   - a Workload Identity pool that trusts GitHub's OIDC tokens, but only from this repository's infra workflow;
+#   - a Workload Identity pool that trusts GitHub's OIDC tokens only from this repository's infra workflow, run by its
+#     owner, from a release or a manual run on main, on a protected ref (see "GitHub OIDC trust" below);
 #   - removes the auto-created default network (open SSH/RDP firewall rules) and disables the default compute account;
-# and prints the repository variables to add in GitHub. Re-run it after pulling a newer version: it only adds what is
-# missing (for example a role the Terraform now needs).
+# and prints the repository variables to add in GitHub. Re-run it after pulling a newer version: it adds what is missing
+# (for example a role the Terraform now needs) and resets the GitHub trust condition to the one below.
 set -euo pipefail
 
 PROJECT_ID="${1:?usage: bootstrap.sh <project-id> [region]}"
 REGION="${2:-us-east1}"
 GITHUB_REPO="${GITHUB_REPO:-fddemarco/just-transit}"
-GITHUB_OWNER_ID="${GITHUB_OWNER_ID:-77105949}" # numeric id of the repo owner: survives a rename of the account
+GITHUB_REPO_ID="${GITHUB_REPO_ID:-1485151969}"  # numeric ids survive renames, and a deleted-and-recreated repository
+GITHUB_OWNER_ID="${GITHUB_OWNER_ID:-77105949}" # gets a new one, so nobody can take over the name
+GITHUB_ACTOR_ID="${GITHUB_ACTOR_ID:-77105949}" # the only account whose runs may sign in to Google (the owner)
 WORKFLOW="${WORKFLOW:-.github/workflows/infra.yml}"
 BUCKET="$PROJECT_ID-tfstate"
 SA_NAME=terraform-deployer
@@ -82,15 +85,34 @@ if gcloud iam service-accounts describe "$DEFAULT_SA" >/dev/null 2>&1; then
 fi
 
 echo "== GitHub OIDC trust ($GITHUB_REPO, $WORKFLOW only)"
+# Google only accepts a GitHub token when every check holds. Each one closes a way in:
+#   - repository_id, repository_owner_id: this repository, not one that later takes its name;
+#   - actor_id: started by the owner. Pull requests from forks, collaborators, bots and Dependabot are refused;
+#   - workflow_ref + event_name: infra.yml from a published release (a v* tag) or a manual run on main. A branch whose
+#     infra.yml was edited to run on push or pull_request is refused, and so is a manual run of another branch;
+#   - ref_protected: main and the v* tags must be protected by a ruleset in GitHub, so only the owner can move them.
+# GitHub sends every claim as a string. Fails closed: if a check doesn't hold (say the tag ruleset is missing), the
+# Google sign-in step fails and nothing is deployed.
+CONDITION="assertion.repository_id == '$GITHUB_REPO_ID' && assertion.repository_owner_id == '$GITHUB_OWNER_ID'"
+CONDITION+=" && assertion.actor_id == '$GITHUB_ACTOR_ID' && assertion.ref_protected == 'true'"
+CONDITION+=" && ((assertion.event_name == 'workflow_dispatch'"
+CONDITION+=" && assertion.workflow_ref == '$GITHUB_REPO/$WORKFLOW@refs/heads/main')"
+CONDITION+=" || (assertion.event_name == 'release' && assertion.ref_type == 'tag'"
+CONDITION+=" && assertion.workflow_ref.startsWith('$GITHUB_REPO/$WORKFLOW@refs/tags/v')))"
+MAPPING="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.workflow_ref=assertion.workflow_ref,attribute.actor_id=assertion.actor_id"
 gcloud iam workload-identity-pools describe "$POOL" --location=global >/dev/null 2>&1 ||
   gcloud iam workload-identity-pools create "$POOL" --location=global --display-name="GitHub Actions"
-gcloud iam workload-identity-pools providers describe "$PROVIDER" --location=global \
-  --workload-identity-pool="$POOL" >/dev/null 2>&1 ||
+if gcloud iam workload-identity-pools providers describe "$PROVIDER" --location=global \
+  --workload-identity-pool="$POOL" >/dev/null 2>&1; then
+  # Always rewrite it, so a provider made by an older version of this script gets the current condition.
+  gcloud iam workload-identity-pools providers update-oidc "$PROVIDER" --location=global \
+    --workload-identity-pool="$POOL" --attribute-mapping="$MAPPING" --attribute-condition="$CONDITION"
+else
   gcloud iam workload-identity-pools providers create-oidc "$PROVIDER" --location=global \
     --workload-identity-pool="$POOL" --display-name="GitHub" \
     --issuer-uri="https://token.actions.githubusercontent.com" \
-    --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.workflow_ref=assertion.workflow_ref" \
-    --attribute-condition="assertion.repository == '$GITHUB_REPO' && assertion.repository_owner_id == '$GITHUB_OWNER_ID' && assertion.workflow_ref.startsWith('$GITHUB_REPO/$WORKFLOW@')"
+    --attribute-mapping="$MAPPING" --attribute-condition="$CONDITION"
+fi
 gcloud iam service-accounts add-iam-policy-binding "$SA" --role=roles/iam.workloadIdentityUser \
   --member="principalSet://iam.googleapis.com/projects/$NUMBER/locations/global/workloadIdentityPools/$POOL/attribute.repository/$GITHUB_REPO" \
   >/dev/null

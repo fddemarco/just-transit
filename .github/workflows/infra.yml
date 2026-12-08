@@ -1,7 +1,9 @@
 # Deploys Just Transit on Google Cloud: builds the web app image (apps/web/Dockerfile) and applies infra/gcp with
 # Terraform. See docs/DEPLOY.md, "Deploy on Google Cloud".
 # Auth: GitHub's OIDC token → Workload Identity Federation → the terraform-deployer service account (made by
-# infra/gcp/bootstrap.sh). No keys or secrets; the repository variables below are plain identifiers.
+# infra/gcp/bootstrap.sh). No keys or secrets; the repository variables below are plain identifiers. Google accepts the
+# token only from this file, run by the repository owner, from a release (v* tag) or a manual run on main, on a
+# protected ref: changing the triggers here, or running it from a branch, makes the sign-in fail.
 # Required repo variables: GCP_PROJECT_ID, GCP_BILLING_ACCOUNT, GCP_WIF_PROVIDER, GCP_DEPLOYER_SA, TF_STATE_BUCKET,
 # WEB_ALLOWED_EMAILS (comma-separated Google accounts that may open the app).
 # Optional: GCP_REGION (default us-east1; must match the Terraform region). Without GCP_PROJECT_ID nothing runs.

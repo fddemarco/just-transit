@@ -126,6 +126,15 @@ Node 25+ no longer ships Corepack and `corepack enable` failed (`2ffef77`). It a
 whose Node version is part of the image name, so build and runtime drifted apart. The fix installs pnpm with npm and
 moves both stages to Node 26 together. Since then, dependency PRs also trigger `web-image-check`.
 
+**Trust the person, not just the file.** The first Workload Identity condition accepted any token from this
+repository's `infra.yml`, whatever the event, branch or person behind it. A pull request from a fork couldn't use it,
+but only because GitHub never gives fork pull requests an OIDC token (`id-token` is capped at read), not because Google
+checked anything. Anyone with write access, or a leaked token with the `workflow` scope, could have edited `infra.yml`
+on a branch to run on push and signed in as the deployer, skipping the `gcp` environment's approval, which only guards
+two jobs. The condition now also requires the owner's `actor_id`, the repository's numeric id, a release on a `v*` tag
+or a manual run on `main`, and a protected ref. Lesson: write the cloud-side condition as if every GitHub default could
+change, because it is the only check the cloud enforces.
+
 ## Working with many parallel sessions
 
 **Parallel PRs conflict.** Features were built by several AI sessions at once, each on its own branch from `main`. Every
