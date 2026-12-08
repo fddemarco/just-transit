@@ -19,7 +19,8 @@ test('on a phone, the handle gives the results or the map more room', async ({ p
 	// Up arrow: more results (smaller map).
 	await handle.focus();
 	await page.keyboard.press('ArrowUp');
-	await expect.poll(height).toBeLessThan(844 * 0.2);
+	// Wait for the 200 ms resize transition to finish: the handle moves with it, so its box is only final then.
+	await expect.poll(height).toBeCloseTo(844 * 0.16, 0);
 
 	// Drag down: more map, snapped to the tall stop.
 	const box = (await handle.boundingBox())!;
