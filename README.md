@@ -43,6 +43,11 @@ The release badges show the last release run; the check badges show the last pul
 CI workflows never modify the repository: they publish release assets only, and only on published releases. See [CLAUDE.md](CLAUDE.md).
 Deploying and verifying: [docs/DEPLOY.md](docs/DEPLOY.md).
 
+## Data and learnings
+
+Every data source, with its license and where it is used: [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+This is a learning experiment; what went wrong and what we would do again: [docs/LEARNINGS.md](docs/LEARNINGS.md).
+
 ## Look and feel
 
 The identity is the colectivo's windshield sign: ink on signal yellow, condensed numerals, and quiet grey chrome so the
