@@ -123,13 +123,18 @@ provider and the base images.
    run builds and pushes the image and applies the plan in ~10 minutes; its summary shows the web app's URL
    (`https://just-transit-….run.app`). The same release also runs the graph and safety-grid checks, which do nothing
    unless their data is stale. The VM needs about 5 more minutes to install Docker, download the graph and start OTP.
-6. **Sign-in screen (once).** Google doesn't let code create the sign-in (OAuth) screen for a personal account, so
-   IAP needs one click-through in the console the first time. Open [Cloud Run](https://console.cloud.google.com/run) →
-   **just-transit** → **Security** tab → **Require authentication** → **Identity-Aware Proxy (IAP)** → Save, and accept
-   what it offers to set up. If it asks about the OAuth consent screen ("Google Auth Platform"): user type **External**,
-   app name `Just Transit`, your email as support and developer contact, and under **Audience** add every
-   `WEB_ALLOWED_EMAILS` address as a **test user** (leave it in "Testing"). If the first deploy's apply failed with an
-   IAP or OAuth error, do this step and then re-run the failed job (Actions → the run → Re-run failed jobs).
+6. **Sign-in client (once).** IAP needs its own Google sign-in client, because a personal account (Gmail) is outside
+   the project's organization. Google has no command for creating one for an External app, so part of this happens in
+   the console. In Cloud Shell, run:
+   ```sh
+   just-transit/infra/gcp/iap-oauth.sh <project-id>
+   ```
+   It links to the console pages and walks you through them:
+   - the consent screen: user type **External**, left in **Testing**, with every `WEB_ALLOWED_EMAILS` address as a test user;
+   - a **Web application** OAuth client, and the redirect URI to add to it.
+
+   It then asks for the client ID and secret and applies them to IAP. The secret isn't shown, isn't saved in your
+   shell history, and only touches a private temp file that is deleted right away. Run it again to rotate the secret.
 7. **Check.** Open the URL: Google asks you to sign in, then the app loads. In a private window with another account
    you get "You don't have access". To look at the VM, open Cloud Shell and run `gcloud compute ssh just-transit-otp --zone us-east1-b --tunnel-through-iap`, then
    `sudo journalctl -u google-startup-scripts` for the setup log and `cd /opt/just-transit && sudo docker compose logs otp`.

@@ -12,6 +12,7 @@ Setup, costs and operations: [docs/DEPLOY.md](../../docs/DEPLOY.md), "Deploy on 
 | `budget.tf` | Monthly budget alert on the billing account |
 | `startup.sh.tftpl` | VM first-boot setup: swap, Docker, graph, `docker compose up otp`, monthly refresh timer |
 | `bootstrap.sh` | One time, in Cloud Shell: state bucket, deployer service account, GitHub trust |
+| `iap-oauth.sh` | One time, in Cloud Shell after the first deploy: the Google sign-in client IAP uses |
 | `tests/` | Offline plan tests with a mocked provider: `terraform init -backend=false && terraform test` |
 
 The web app image is built from `apps/web/Dockerfile`.
