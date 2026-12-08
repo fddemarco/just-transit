@@ -147,7 +147,9 @@ The list is authoritative: an address you remove loses access on that release.
 **Updates.** Merge to `main` and publish a release: the image for that commit is built and deployed. A new graph is
 picked up by the VM's monthly timer; to load it right away, SSH in and run `sudo systemctl start just-transit-refresh`.
 
-**Turning it off.** Actions → **infra** → Run workflow, pick an action, and type the project ID in **confirm**:
+**Turning it off.** Actions → **infra** → Run workflow, pick an action, and type the project ID in **confirm**. The
+`teardown-plan` job runs first and shows in its run summary exactly what will be destroyed. The `teardown` job then waits
+for your approval (with yourself as a required reviewer of the `gcp` environment) before destroying anything:
 
 | Action | Removes | Costs while off | Back on |
 |---|---|---|---|
