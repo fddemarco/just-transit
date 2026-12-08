@@ -111,8 +111,15 @@ provider and the base images.
 2. **Bootstrap.** Open [Cloud Shell](https://shell.cloud.google.com/?show=terminal), which is already signed in as you,
    and run:
    ```sh
-   git clone https://github.com/fddemarco/just-transit && just-transit/infra/gcp/bootstrap.sh <project-id>
+   git clone https://github.com/fddemarco/just-transit
+   PROJECT_ID=<project-id> REGION=us-east1 GITHUB_REPO=fddemarco/just-transit GITHUB_REPO_ID=1485151969 \
+     GITHUB_OWNER_ID=77105949 GITHUB_ACTOR_ID=77105949 just-transit/infra/gcp/bootstrap.sh
    ```
+   Every variable is required and has no default; the script stops and names any that is missing. The ids are this
+   repository's, its owner's and the account allowed to deploy (yours); for a fork, read them from
+   `https://api.github.com/repos/<owner>/<repo>` (`id`, `owner.id`) and `https://api.github.com/users/<login>` (`id`).
+   The script checks them against GitHub before changing anything. `REGION` must match `GCP_REGION` (default
+   `us-east1`).
    It creates the state bucket, the deployer service account and the GitHub trust, removes the default network that
    enabling Compute creates (its firewall admits SSH and RDP from anywhere) and disables the default compute service
    account, and prints six repository variables. On a fresh project, run it once more after the first deploy, because
@@ -134,7 +141,7 @@ provider and the base images.
    the project's organization. Google has no command for creating one for an External app, so part of this happens in
    the console. In Cloud Shell, run:
    ```sh
-   just-transit/infra/gcp/iap-oauth.sh <project-id>
+   PROJECT_ID=<project-id> REGION=us-east1 just-transit/infra/gcp/iap-oauth.sh
    ```
    It links to the console pages and walks you through them:
    - the consent screen: user type **External**, left in **Testing**, with every `WEB_ALLOWED_EMAILS` address as a test user;
@@ -175,7 +182,8 @@ down).
 
 **Updating the GitHub trust on an existing project.** `bootstrap.sh` rewrites the trust condition every time it runs,
 so after pulling a newer version run it again in Cloud Shell
-(`cd just-transit && git pull && infra/gcp/bootstrap.sh <project-id>`). To check what Google enforces now:
+(`cd just-transit && git pull`, then the command in step 2 from that folder, with `infra/gcp/bootstrap.sh` as the
+path). To check what Google enforces now:
 `gcloud iam workload-identity-pools providers describe github --location=global --workload-identity-pool=github
 --format='value(attributeCondition)'`.
 

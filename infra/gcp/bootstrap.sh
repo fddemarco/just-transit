@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
 # One-time setup so GitHub Actions can run Terraform for this project, with no keys or secrets anywhere.
-# Run it in Google Cloud Shell (https://shell.cloud.google.com), which is already signed in as you:
+# Run it in Google Cloud Shell (https://shell.cloud.google.com), which is already signed in as you. Every input is
+# required and has no default, so nothing is trusted by accident:
 #
-#   git clone https://github.com/fddemarco/just-transit && just-transit/infra/gcp/bootstrap.sh <project-id>
+#   git clone https://github.com/fddemarco/just-transit
+#   PROJECT_ID=<project-id> REGION=us-east1 GITHUB_REPO=fddemarco/just-transit GITHUB_REPO_ID=1485151969 \
+#     GITHUB_OWNER_ID=77105949 GITHUB_ACTOR_ID=77105949 just-transit/infra/gcp/bootstrap.sh
+#
+# The GitHub ids are public: `curl -s https://api.github.com/repos/<owner>/<repo>` gives the repository's "id" and its
+# owner's "id"; `curl -s https://api.github.com/users/<login>` gives a person's "id". The script checks them against
+# GitHub before changing anything.
 #
 # It creates (and is safe to re-run; existing pieces are left as they are):
 #   - a versioned, private GCS bucket for the Terraform state;
@@ -14,13 +21,38 @@
 # (for example a role the Terraform now needs) and resets the GitHub trust condition to the one below.
 set -euo pipefail
 
-PROJECT_ID="${1:?usage: bootstrap.sh <project-id> [region]}"
-REGION="${2:-us-east1}"
-GITHUB_REPO="${GITHUB_REPO:-fddemarco/just-transit}"
-GITHUB_REPO_ID="${GITHUB_REPO_ID:-1485151969}"  # numeric ids survive renames, and a deleted-and-recreated repository
-GITHUB_OWNER_ID="${GITHUB_OWNER_ID:-77105949}" # gets a new one, so nobody can take over the name
-GITHUB_ACTOR_ID="${GITHUB_ACTOR_ID:-77105949}" # the only account whose runs may sign in to Google (the owner)
-WORKFLOW="${WORKFLOW:-.github/workflows/infra.yml}"
+usage() {
+  sed -n '/^#   PROJECT_ID=/,/bootstrap.sh$/p' "$0" | sed 's/^#   //' >&2
+}
+fail() { echo "bootstrap.sh: $*" >&2; exit 1; }
+
+# PROJECT_ID  the Google Cloud project       REGION           where the state bucket lives (= GCP_REGION in GitHub)
+# GITHUB_REPO owner/name of the repository   GITHUB_REPO_ID   its numeric id (survives renames; a recreated repository
+# GITHUB_OWNER_ID numeric id of its owner    GITHUB_ACTOR_ID  gets a new one, so nobody can take over the name)
+#                                                             the only account whose runs may sign in to Google
+REQUIRED=(PROJECT_ID REGION GITHUB_REPO GITHUB_REPO_ID GITHUB_OWNER_ID GITHUB_ACTOR_ID)
+[ "$#" -eq 0 ] || { usage; fail "takes no arguments; pass every input as a variable (above)."; }
+MISSING=()
+for name in "${REQUIRED[@]}"; do [ -n "${!name:-}" ] || MISSING+=("$name"); done
+[ "${#MISSING[@]}" -eq 0 ] || { usage; fail "missing required variable(s): ${MISSING[*]}"; }
+[[ "$GITHUB_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || fail "GITHUB_REPO must look like owner/name, got '$GITHUB_REPO'"
+for name in GITHUB_REPO_ID GITHUB_OWNER_ID GITHUB_ACTOR_ID; do
+  [[ "${!name}" =~ ^[0-9]+$ ]] || fail "$name must be a numeric GitHub id, got '${!name}'"
+done
+
+# A typo in an id would either lock GitHub out or trust the wrong repository or person: check them with GitHub first.
+github_field() { # <api path> <python expression on the parsed JSON, j>
+  local body
+  body="$(curl -fsS -H 'Accept: application/vnd.github+json' "https://api.github.com/$1")" || return 1
+  python3 -c "import json, sys; j = json.loads(sys.argv[1]); print($2)" "$body"
+}
+IDS="$(github_field "repos/$GITHUB_REPO" 'j["id"], j["owner"]["id"]')" || fail "couldn't read $GITHUB_REPO from GitHub"
+[ "$IDS" = "$GITHUB_REPO_ID $GITHUB_OWNER_ID" ] ||
+  fail "GitHub says $GITHUB_REPO has repository id and owner id '$IDS', not '$GITHUB_REPO_ID $GITHUB_OWNER_ID'"
+ACTOR="$(github_field "user/$GITHUB_ACTOR_ID" 'j["login"]')" || fail "couldn't find a GitHub account with id $GITHUB_ACTOR_ID"
+echo "Trusting runs of $GITHUB_REPO (id $GITHUB_REPO_ID) started by $ACTOR (id $GITHUB_ACTOR_ID)."
+
+WORKFLOW=.github/workflows/infra.yml # the only workflow that may sign in; fixed, not an input
 BUCKET="$PROJECT_ID-tfstate"
 SA_NAME=terraform-deployer
 SA="$SA_NAME@$PROJECT_ID.iam.gserviceaccount.com"
