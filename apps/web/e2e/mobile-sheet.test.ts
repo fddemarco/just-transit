@@ -16,10 +16,11 @@ test('on a phone, the handle gives the results or the map more room', async ({ p
 	expect(start).toBeGreaterThan(844 * 0.35);
 	expect(start).toBeLessThan(844 * 0.45);
 
-	// Up arrow: more results (smaller map).
+	// Up arrow: more results (smaller map). Wait for the 200 ms resize animation to finish (map at the 16% stop), so
+	// the handle has stopped moving before the drag below grabs it; grabbing it mid-animation can miss it.
 	await handle.focus();
 	await page.keyboard.press('ArrowUp');
-	await expect.poll(height).toBeLessThan(844 * 0.2);
+	await expect.poll(height).toBeLessThan(844 * 0.16 + 2);
 
 	// Drag down: more map, snapped to the tall stop.
 	const box = (await handle.boundingBox())!;
