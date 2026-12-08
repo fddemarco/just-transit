@@ -98,6 +98,12 @@ check that happens to pass when its input is empty.
 **Teardown must not depend on deploy settings.** Terraform validates every variable even when destroying, so a missing
 `WEB_ALLOWED_EMAILS` blocked `pause`. Teardown now passes a placeholder (`a294794`).
 
+**Cloud Run holds on to the subnet after it's gone.** The first `clear-all` deleted the web app and then failed on the
+subnet: "already being used by … addresses/serverless-ipv4-cloudrun-…". Direct VPC egress reserves addresses in the
+subnet, and Google releases them 1–2 hours after the service is deleted; they are managed by Google, not by you. Nothing in
+Terraform can speed that up. The leftover subnet and network are free, so `clear-all` stays quick and reports what's
+left, and a second run a couple of hours later finishes. Making the job wait out the delay would hold a runner for hours.
+
 ## CI
 
 **CI never modifies the repository.** The safety-grid workflow first tried to open a PR with the rebuilt grid, which

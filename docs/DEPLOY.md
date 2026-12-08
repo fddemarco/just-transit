@@ -157,8 +157,11 @@ for your approval (with yourself as a required reviewer of the `gcp` environment
 | `clear-all` | Everything Terraform made: web app, images, VM, network, budget alert. | Nothing | Publish a release |
 
 Both keep what `bootstrap.sh` made (state bucket, deployer account, GitHub trust), which costs nothing, so a release
-rebuilds everything without redoing the setup. If `clear-all` reports that something is left, it is the subnet: Cloud
-Run holds its addresses for up to a couple of hours after the service is deleted. Run it again later to finish.
+rebuilds everything without redoing the setup. The first `clear-all` usually ends with the subnet and network left
+over ("already being used by … serverless-ipv4-cloudrun-…"). That's expected: Cloud Run keeps its addresses in the
+subnet for 1–2 hours after the web app is deleted
+([Google's docs](https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc)). The leftovers cost nothing; run
+`clear-all` again after a couple of hours to remove them.
 
 To remove absolutely everything, including the bootstrap pieces, shut down the project (IAM & Admin → Settings → Shut
 down).
