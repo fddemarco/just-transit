@@ -214,7 +214,7 @@ jobs:
   teardown:
     needs: teardown-plan
     runs-on: ubuntu-latest
-    timeout-minutes: 180 # clear-all may wait up to 2.5 hours for Cloud Run to release the subnet
+    timeout-minutes: 30
     # Add yourself as a required reviewer of this environment (Settings → Environments → gcp) to approve after reading
     # the teardown-plan summary.
     environment: gcp
@@ -257,21 +257,12 @@ jobs:
         if: inputs.action == 'clear-all'
         working-directory: infra/gcp
         run: |
-          # Cloud Run keeps the subnet's addresses (serverless-ipv4-cloudrun-*) for 1-2 hours after the service is
-          # deleted, so the subnet and network can't go yet. Everything that costs money is already gone by then.
-          # Retry every 10 minutes for up to 2.5 hours, but only for that error; any other failure stops right away.
-          for attempt in $(seq 1 16); do
-            if terraform destroy -auto-approve -no-color 2>&1 | tee destroy.log; [ "${PIPESTATUS[0]}" = 0 ]; then
-              echo "Cleared: everything Terraform made is gone. Publish a release to rebuild it." >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            if ! grep -q 'resourceInUseByAnotherResource' destroy.log || ! grep -q 'serverless-ipv4' destroy.log; then
-              break
-            fi
-            [ "$attempt" = 16 ] && break
-            echo "::notice::Cloud Run hasn't released the subnet's addresses yet (attempt $attempt). Retrying in 10 minutes."
-            sleep 600
-          done
-          { echo "Not everything could be removed. Still present:"; echo '```'; terraform state list; echo '```'
-            echo "Run clear-all again later to finish (see the error in the log)."; } >> "$GITHUB_STEP_SUMMARY"
-          exit 1
+          if terraform destroy -auto-approve; then
+            echo "Cleared: everything Terraform made is gone. Publish a release to rebuild it." >> "$GITHUB_STEP_SUMMARY"
+          else
+            # Cloud Run can hold its VPC addresses for up to a couple of hours after the service is deleted, which
+            # blocks deleting the subnet. Everything that costs money is gone by then; a later run finishes the rest.
+            { echo "Not everything could be removed yet. Still present:"; echo '```'; terraform state list; echo '```'
+              echo "Run clear-all again in a couple of hours to finish."; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi

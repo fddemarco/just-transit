@@ -100,8 +100,9 @@ check that happens to pass when its input is empty.
 
 **Cloud Run holds on to the subnet after it's gone.** The first `clear-all` deleted the web app and then failed on the
 subnet: "already being used by … addresses/serverless-ipv4-cloudrun-…". Direct VPC egress reserves addresses in the
-subnet, and Google releases them 1–2 hours after the service is deleted; they are managed by Google, not by you. `clear-all` now
-retries every 10 minutes for up to 2.5 hours, and only for that error.
+subnet, and Google releases them 1–2 hours after the service is deleted; they are managed by Google, not by you. Nothing in
+Terraform can speed that up. The leftover subnet and network are free, so `clear-all` stays quick and reports what's
+left, and a second run a couple of hours later finishes. Making the job wait out the delay would hold a runner for hours.
 
 ## CI
 
