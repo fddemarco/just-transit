@@ -48,5 +48,5 @@ jobs:
           pip install --quiet checkov==3.4.14
           checkov -d . --framework terraform --compact --quiet --skip-download
 
-      - name: Bootstrap script
-        run: bash -n bootstrap.sh
+      - name: Setup scripts
+        run: for f in bootstrap.sh iap-oauth.sh; do bash -n "$f"; done

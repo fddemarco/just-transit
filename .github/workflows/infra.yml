@@ -52,9 +52,10 @@ env:
 
 jobs:
   plan:
+    # Only a manual "plan" or an app release. Never alongside pause/clear-all: both would want the state lock.
     if: >-
       vars.GCP_PROJECT_ID != '' && ((github.event_name == 'workflow_dispatch' && inputs.action == 'plan') ||
-      (!startsWith(github.event.release.tag_name, 'otp-graph-') &&
+      (github.event_name == 'release' && !startsWith(github.event.release.tag_name, 'otp-graph-') &&
        github.event.release.tag_name != 'data-mirror' && github.event.release.tag_name != 'safety-grid'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -152,22 +153,26 @@ jobs:
           echo "Web app: $(terraform output -raw web_url)" >> "$GITHUB_STEP_SUMMARY"
 
   # Turns the deployment off, on purpose only: a manual run with action pause or clear-all and the project ID typed
-  # into "confirm", in the gcp environment. Turn it back on by publishing a release (the apply recreates what's missing).
+  # into "confirm". Turn it back on by publishing a release (the apply recreates what's missing).
   # - pause: destroys Cloud NAT (the only paid part, ~US$5/month) and the VM that needs it. The web app stays up but
   #   can't plan trips. Free while paused.
   # - clear-all: destroys everything Terraform made (web app, images, VM, network, budget). What bootstrap.sh made (the
   #   state bucket, the deployer account, the GitHub trust) stays, at no cost, so a release can rebuild it all.
-  teardown:
+  # First teardown-plan shows what would be destroyed in its run summary; then teardown waits for approval in the gcp
+  # environment (when it has required reviewers) and destroys.
+  teardown-plan:
     if: >-
       vars.GCP_PROJECT_ID != '' && github.event_name == 'workflow_dispatch' &&
       (inputs.action == 'pause' || inputs.action == 'clear-all')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    environment: gcp
+    timeout-minutes: 15
     env:
       # Turning things off must never be blocked by a missing app setting. Terraform validates every variable, even
       # when destroying, but these values don't matter then: the sign-in list is deleted along with the app.
       TF_VAR_web_allowed_emails: ${{ vars.WEB_ALLOWED_EMAILS || 'unset@example.invalid' }}
+      # pause destroys only Cloud NAT and its router, which also takes the VM that depends on them (the VM needs the
+      # NAT to install itself); clear-all destroys everything.
+      TARGETS: ${{ inputs.action == 'pause' && '-target=google_compute_router_nat.main -target=google_compute_router.main' || '' }}
     steps:
       - name: Confirm
         env:
@@ -197,12 +202,55 @@ jobs:
         working-directory: infra/gcp
         run: terraform init -lockfile=readonly -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" -backend-config="prefix=otp"
 
-      # Destroying the NAT also destroys the VM, which depends on it (the VM needs the NAT to install itself).
+      - name: Plan the ${{ inputs.action }}
+        working-directory: infra/gcp
+        run: |
+          # shellcheck disable=SC2086 # TARGETS is a list of flags
+          terraform plan -destroy $TARGETS -out=tfplan
+          { echo '### What ${{ inputs.action }} will destroy'
+            echo 'Approve the **teardown** job (in the gcp environment) to go ahead.'
+            echo '```'; terraform show -no-color tfplan | tail -c 60000; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  teardown:
+    needs: teardown-plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Add yourself as a required reviewer of this environment (Settings → Environments → gcp) to approve after reading
+    # the teardown-plan summary.
+    environment: gcp
+    env:
+      # Turning things off must never be blocked by a missing app setting. Terraform validates every variable, even
+      # when destroying, but these values don't matter then: the sign-in list is deleted along with the app.
+      TF_VAR_web_allowed_emails: ${{ vars.WEB_ALLOWED_EMAILS || 'unset@example.invalid' }}
+      # pause destroys only Cloud NAT and its router, which also takes the VM that depends on them (the VM needs the
+      # NAT to install itself); clear-all destroys everything.
+      TARGETS: ${{ inputs.action == 'pause' && '-target=google_compute_router_nat.main -target=google_compute_router.main' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "~1.17"
+          terraform_wrapper: false
+
+      - name: Init
+        working-directory: infra/gcp
+        run: terraform init -lockfile=readonly -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" -backend-config="prefix=otp"
+
+      # Plans again rather than passing the plan file between jobs (see Apply above for why).
       - name: Pause
         if: inputs.action == 'pause'
         working-directory: infra/gcp
         run: |
-          terraform destroy -auto-approve -target=google_compute_router_nat.main -target=google_compute_router.main
+          # shellcheck disable=SC2086 # TARGETS is a list of flags
+          terraform destroy -auto-approve $TARGETS
           echo "Paused: Cloud NAT and the OTP VM are gone. Publish a release to turn them back on." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Clear all
