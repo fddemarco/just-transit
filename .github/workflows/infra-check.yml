@@ -50,3 +50,14 @@ jobs:
 
       - name: Setup scripts
         run: for f in bootstrap.sh iap-oauth.sh; do bash -n "$f"; done
+
+      # The deployer that applies this Terraform can't administer identities, project or bucket IAM, billing or secrets:
+      # bootstrap.sh does those, run by hand. Keep the Terraform from trying, so a change that needs it fails here, in
+      # review, and not half-way through a deploy with a permission error.
+      - name: Deployer boundary
+        run: |
+          pattern='resource "google_(project_iam|organization_iam|folder_iam|service_account|billing|secret_manager|storage_bucket_iam|kms_)'
+          if grep -nE "$pattern" -- *.tf; then
+            echo "::error::infra/gcp manages something only bootstrap.sh may (identities, IAM, billing, secrets). Move it there."
+            exit 1
+          fi

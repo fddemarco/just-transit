@@ -22,8 +22,10 @@ on:
         type: boolean
         default: false
 
+# Read-only by default: the check and build jobs run third-party code (data downloads, OTP) and never write. Only the
+# publish job may write, to upload the release asset; this workflow never pushes to the repository.
 permissions:
-  contents: write # create the release and upload the asset
+  contents: read
 
 env:
   MAX_AGE_DAYS: 180
@@ -44,7 +46,9 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       FORCE: ${{ inputs.force || false }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Is the published graph missing or stale?
         id: age
         run: |
@@ -79,7 +83,9 @@ jobs:
       COLECTIVOS_GTFS_URL: ${{ vars.COLECTIVOS_GTFS_URL }}
       SUBTES_GTFS_URL: ${{ vars.SUBTES_GTFS_URL }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Parallel, resumable chunked downloads for the big GTFS / OSM files (see download() in scripts/_common.sh).
       - name: Install aria2
@@ -88,7 +94,7 @@ jobs:
       # Downloaded open-data feeds, reused while the server reports the same ETag / Last-Modified. A new key per run
       # saves the latest copy (even when a later step fails); restore-keys picks up the previous one.
       - name: Restore download cache
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: infra/otp/data/cache
           key: otp-downloads-${{ github.run_id }}
@@ -108,7 +114,7 @@ jobs:
 
       - name: Save download cache
         if: always()
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: infra/otp/data/cache
           key: otp-downloads-${{ github.run_id }}
@@ -121,7 +127,7 @@ jobs:
 
       - name: Hand the outputs to the publish job
         if: github.event_name == 'release'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: otp-outputs
           retention-days: 1
@@ -139,12 +145,16 @@ jobs:
     concurrency:
       group: otp-graph-publish
       cancel-in-progress: false
+    permissions:
+      contents: write # create the release and upload the asset
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: otp-outputs
           path: out

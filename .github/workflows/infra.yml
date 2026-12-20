@@ -3,9 +3,11 @@
 # Auth: GitHub's OIDC token → Workload Identity Federation → the terraform-deployer service account (made by
 # infra/gcp/bootstrap.sh). No keys or secrets; the repository variables below are plain identifiers. Google accepts the
 # token only from this file, run by the repository owner, from a release (v* tag) or a manual run on main, on a
-# protected ref: changing the triggers here, or running it from a branch, makes the sign-in fail.
-# Required repo variables: GCP_PROJECT_ID, GCP_BILLING_ACCOUNT, GCP_WIF_PROVIDER, GCP_DEPLOYER_SA, TF_STATE_BUCKET,
-# WEB_ALLOWED_EMAILS (comma-separated Google accounts that may open the app).
+# protected ref: changing the triggers here, or running it from a branch, makes the sign-in fail. The deployer can
+# provision infrastructure but not administer identities, IAM, billing or secrets: bootstrap.sh does those, by hand.
+# Before any plan, the guard job checks the GitHub side of that trust (rulesets, deploy approval) and stops if it's off.
+# Required repo variables: GCP_PROJECT_ID, GCP_WIF_PROVIDER, GCP_DEPLOYER_SA, TF_STATE_BUCKET, WEB_ALLOWED_EMAILS
+# (comma-separated Google accounts that may open the app).
 # Optional: GCP_REGION (default us-east1; must match the Terraform region). Without GCP_PROJECT_ID nothing runs.
 name: infra
 
@@ -31,9 +33,8 @@ on:
         type: string
         default: ""
 
-permissions:
-  contents: read
-  id-token: write # GitHub OIDC token for Workload Identity Federation
+# Nothing by default; each job asks for what it uses. Only the jobs that sign in to Google get an OIDC token.
+permissions: {}
 
 # One deploy at a time (the state is also locked in GCS); never cancel one half-way.
 concurrency:
@@ -46,21 +47,97 @@ env:
   REGION: ${{ vars.GCP_REGION || 'us-east1' }}
   IMAGE: ${{ vars.GCP_REGION || 'us-east1' }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/just-transit/web:${{ github.sha }}
   TF_VAR_project_id: ${{ vars.GCP_PROJECT_ID }}
-  TF_VAR_billing_account: ${{ vars.GCP_BILLING_ACCOUNT }}
   TF_VAR_region: ${{ vars.GCP_REGION || 'us-east1' }}
   TF_VAR_zone: ${{ vars.GCP_REGION || 'us-east1' }}-b
   TF_VAR_web_allowed_emails: ${{ vars.WEB_ALLOWED_EMAILS }}
   TF_VAR_web_image: ${{ vars.GCP_REGION || 'us-east1' }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/just-transit/web:${{ github.sha }}
 
 jobs:
-  plan:
-    # Only a manual "plan" or an app release. Never alongside pause/clear-all: both would want the state lock.
+  # Checks, read-only and before anything signs in to Google, that GitHub still enforces what the Google side trusts:
+  # main and the v* tags are protected by active rulesets that no app, team or deploy key can bypass, and deploys need
+  # an approval in the gcp environment. Fails the run when one doesn't hold. It can't see everything (a token from this
+  # run may not see the bypass lists) and can't stop an admin changing a setting after it ran; it catches drift, it
+  # isn't the lock. The lock is Google's trust condition (bootstrap.sh). Teardowns skip it on purpose: turning the
+  # deployment off is never blocked by a GitHub setting.
+  guard:
     if: >-
       vars.GCP_PROJECT_ID != '' && ((github.event_name == 'workflow_dispatch' && inputs.action == 'plan') ||
       (github.event_name == 'release' && !startsWith(github.event.release.tag_name, 'otp-graph-') &&
        github.event.release.tag_name != 'data-mirror' && github.event.release.tag_name != 'safety-grid'))
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read # rulesets
+      actions: read # the gcp environment's protection rules
+    steps:
+      - name: Check rulesets and deploy approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          problems=0
+          problem() { echo "::error::$*"; problems=$((problems + 1)); }
+
+          # main: no deletion, no force push, changes only through pull requests.
+          main_rules="$(gh api "repos/$REPO/rules/branches/main")"
+          for rule in deletion non_fast_forward pull_request; do
+            jq -e --arg r "$rule" 'any(.[]; .type == $r)' <<<"$main_rules" >/dev/null ||
+              problem "main has no '$rule' rule. Settings → Rules → Rulesets → main."
+          done
+          jq -e 'any(.[]; .type == "pull_request" and .parameters.require_code_owner_review == true)' \
+            <<<"$main_rules" >/dev/null ||
+            echo "::warning::main doesn't require code owner review, so .github/CODEOWNERS only suggests reviewers."
+
+          # Every active ruleset: only repository admins (role 5) or organization admins may bypass it; never an app,
+          # a team, a deploy key or GitHub Actions itself. v* tags: one of them must block creating, moving and deleting.
+          tag_ok=""
+          for id in $(gh api "repos/$REPO/rulesets?includes_parents=true" --jq '.[] | select(.enforcement == "active") | .id'); do
+            rs="$(gh api "repos/$REPO/rulesets/$id")"
+            name="$(jq -r .name <<<"$rs")"
+            if jq -e 'has("bypass_actors")' <<<"$rs" >/dev/null; then
+              others="$(jq -r '[.bypass_actors[] | select(.actor_type != "OrganizationAdmin" and
+                (.actor_type != "RepositoryRole" or .actor_id != 5)) | .actor_type] | unique | join(", ")' <<<"$rs")"
+              [ -z "$others" ] || problem "Ruleset '$name' can be bypassed by: $others. Keep only Repository admin."
+            else
+              echo "::notice::Ruleset '$name': this run's token can't see who may bypass it. Check it by hand."
+            fi
+            [ "$(jq -r '.current_user_can_bypass // "never"' <<<"$rs")" = never ] ||
+              problem "GitHub Actions can bypass ruleset '$name'."
+            if jq -e '.target == "tag" and any(.conditions.ref_name.include[]?; . == "~ALL" or startswith("refs/tags/v"))' \
+              <<<"$rs" >/dev/null; then
+              if jq -e '[.rules[].type] as $t | all("creation", "update", "deletion"; IN($t[]))' <<<"$rs" >/dev/null; then
+                tag_ok=1
+              else
+                problem "Tag ruleset '$name' must restrict creations, updates and deletions."
+              fi
+            fi
+          done
+          [ -n "$tag_ok" ] || problem "No active tag ruleset protects the v* tags. Settings → Rules → Rulesets → New tag ruleset (docs/DEPLOY.md, step 3)."
+
+          # Deploy approval: the gcp environment must have required reviewers.
+          if env_json="$(gh api "repos/$REPO/environments/gcp" 2>/dev/null)"; then
+            [ "$(jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[]?] | length' <<<"$env_json")" -gt 0 ] ||
+              problem "The gcp environment has no required reviewers, so deploys run without approval. Settings → Environments → gcp."
+            jq -e 'any(.protection_rules[]?; .type == "required_reviewers" and .prevent_self_review == true)' \
+              <<<"$env_json" >/dev/null ||
+              echo "::warning::Whoever starts a deploy can approve it. That's a pause to read the plan, not independent approval: for that, add a second reviewer to the gcp environment and turn on Prevent self-review."
+          else
+            problem "No gcp environment. Settings → Environments → New environment: gcp, with you as a required reviewer."
+          fi
+
+          [ "$problems" -eq 0 ] || exit 1
+          echo "Rulesets and deploy approval checked." >> "$GITHUB_STEP_SUMMARY"
+
+  plan:
+    needs: guard
+    # Only a manual "plan" or an app release (the guard's condition). Never alongside pause/clear-all: both would want
+    # the state lock.
+    runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write # GitHub OIDC token for Workload Identity Federation
     outputs:
       changes: ${{ steps.plan.outputs.changes }}
     steps:
@@ -107,6 +184,9 @@ jobs:
     timeout-minutes: 30
     # Add yourself as a required reviewer of this environment (Settings → Environments → gcp) to approve each deploy.
     environment: gcp
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -168,6 +248,9 @@ jobs:
       (inputs.action == 'pause' || inputs.action == 'clear-all')
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
     env:
       # Turning things off must never be blocked by a missing app setting. Terraform validates every variable, even
       # when destroying, but these values don't matter then: the sign-in list is deleted along with the app.
@@ -220,6 +303,9 @@ jobs:
     # Add yourself as a required reviewer of this environment (Settings → Environments → gcp) to approve after reading
     # the teardown-plan summary.
     environment: gcp
+    permissions:
+      contents: read
+      id-token: write
     env:
       # Turning things off must never be blocked by a missing app setting. Terraform validates every variable, even
       # when destroying, but these values don't matter then: the sign-in list is deleted along with the app.

@@ -7,9 +7,23 @@ mock_provider "google" {
   }
 }
 
+# The runtime accounts are made by bootstrap.sh; Terraform only reads them.
+override_data {
+  target = data.google_service_account.otp_vm
+  values = {
+    email = "otp-vm@just-transit-test.iam.gserviceaccount.com"
+  }
+}
+
+override_data {
+  target = data.google_service_account.web
+  values = {
+    email = "web-app@just-transit-test.iam.gserviceaccount.com"
+  }
+}
+
 variables {
   project_id         = "just-transit-test"
-  billing_account    = "000000-000000-000000"
   web_image          = "us-east1-docker.pkg.dev/just-transit-test/just-transit/web:abc123"
   web_allowed_emails = "me@example.com, friend@example.com"
 }
@@ -60,6 +74,11 @@ run "vm_is_private_and_free_tier" {
   assert {
     condition     = google_cloud_run_v2_service_iam_member.iap_invoker.member == "serviceAccount:service-123456789012@gcp-sa-iap.iam.gserviceaccount.com"
     error_message = "Only the IAP service agent may invoke the web app."
+  }
+
+  assert {
+    condition     = google_compute_instance.otp.service_account[0].email == "otp-vm@just-transit-test.iam.gserviceaccount.com" && google_cloud_run_v2_service.web.template[0].service_account == "web-app@just-transit-test.iam.gserviceaccount.com"
+    error_message = "Each workload must run as its own runtime account from bootstrap.sh, never the default compute account."
   }
 
   assert {

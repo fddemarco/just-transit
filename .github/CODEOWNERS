@@ -1,0 +1,8 @@
+# Files that decide what runs with access to Google Cloud or to this repository's releases, and what the deployment
+# trusts. A pull request that touches them asks the owner for review; with "Require review from Code Owners" turned on
+# in the main ruleset, it can't merge without it (the infra workflow's guard job warns while it's off).
+/.github/                @fddemarco
+/infra/                  @fddemarco
+/apps/web/Dockerfile     @fddemarco
+/compose.yaml            @fddemarco
+/CLAUDE.md               @fddemarco

@@ -19,7 +19,6 @@ locals {
     "artifactregistry.googleapis.com",
     "iap.googleapis.com",
     "oslogin.googleapis.com",
-    "billingbudgets.googleapis.com",
   ]
   otp_port = 8080
   # Google's IAP TCP-forwarding range: SSH only through `gcloud compute ssh --tunnel-through-iap`.
@@ -100,10 +99,10 @@ resource "google_compute_firewall" "ssh_from_iap" {
 # ── VM ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 # The VM needs no Google API access: it gets an identity with no roles instead of the over-privileged default one.
-resource "google_service_account" "otp_vm" {
-  account_id   = "otp-vm"
-  display_name = "Just Transit OTP VM (no roles)"
-  depends_on   = [google_project_service.this]
+# Made by bootstrap.sh, not here: the deployer may attach this one account (Service Account User on it alone) but can't
+# create, change or delete service accounts.
+data "google_service_account" "otp_vm" {
+  account_id = "otp-vm"
 }
 
 resource "google_compute_address" "otp_internal" {
@@ -138,7 +137,7 @@ resource "google_compute_instance" "otp" {
   }
 
   service_account {
-    email  = google_service_account.otp_vm.email
+    email  = data.google_service_account.otp_vm.email
     scopes = ["cloud-platform"] # access is decided by IAM, and this account has no roles
   }
 
@@ -201,11 +200,10 @@ resource "google_artifact_registry_repository" "web" {
   depends_on = [google_project_service.this]
 }
 
-# The web app needs no Google API access: an identity with no roles instead of the default compute account.
-resource "google_service_account" "web" {
-  account_id   = "web-app"
-  display_name = "Just Transit web app on Cloud Run (no roles)"
-  depends_on   = [google_project_service.this]
+# The web app needs no Google API access: an identity with no roles instead of the default compute account. Made by
+# bootstrap.sh, like the VM's.
+data "google_service_account" "web" {
+  account_id = "web-app"
 }
 
 resource "google_cloud_run_v2_service" "web" {
@@ -216,7 +214,7 @@ resource "google_cloud_run_v2_service" "web" {
   deletion_protection = false
 
   template {
-    service_account                  = google_service_account.web.email
+    service_account                  = data.google_service_account.web.email
     timeout                          = "60s" # trips with stops take OTP up to ~20 s
     max_instance_request_concurrency = 40
 

@@ -83,10 +83,14 @@ browser ──HTTPS──▶ Google sign-in (IAP) ──▶ Cloud Run "just-tran
   repository (by numeric id) and owner, `infra.yml`, started by the owner's account (`actor_id`), from a published
   release on a `v*` tag or a manual run on `main`, and on a protected ref (`ref_protected`, which needs the rulesets in
   step 3 below). Anything else, such as a pull request, a collaborator, a bot, or an `infra.yml` edited on another
-  branch, is refused by Google before it gets a credential. The `terraform-deployer` service account has a fixed list of roles (no Owner or Editor). The state lives in a private,
-  versioned GCS bucket.
-- **Budget alert:** emails you at 50%, 90% and 100% of `budget_amount_usd` (US$10 by default), counting usage paid with
-  free-trial credits. It alerts; it doesn't stop anything.
+  branch, is refused by Google before it gets a credential. Before any plan, the workflow's `guard` job also checks
+  that GitHub still enforces this (below).
+- **What the deployer may do:** the `terraform-deployer` service account can provision the infrastructure, but cannot
+  administer identities, grant itself permissions, touch billing or read application secrets. Those are done by
+  `bootstrap.sh`, run by you in Cloud Shell. Details in "The deployer's permissions" below. The state lives in a private,
+  versioned GCS bucket with 30-day soft delete.
+- **Budget alert:** emails you at 50%, 90% and 100% of `BUDGET_USD` (the bootstrap input; US$10 in the example),
+  counting usage paid with free-trial credits. It alerts; it doesn't stop anything.
 
 **Cost.** The VM, its disk, the web app (Cloud Run's free tier: 2 million requests, 180,000 vCPU-seconds a month) and
 the image storage (under 0.5 GB) fit the Always Free tier. Cloud NAT is not free: about US$1/month for the gateway plus
@@ -112,7 +116,7 @@ provider and the base images.
    and run:
    ```sh
    git clone https://github.com/fddemarco/just-transit
-   PROJECT_ID=<project-id> REGION=us-east1 GITHUB_REPO=fddemarco/just-transit GITHUB_REPO_ID=1485151969 \
+   PROJECT_ID=<project-id> REGION=us-east1 BUDGET_USD=10 GITHUB_REPO=fddemarco/just-transit GITHUB_REPO_ID=1485151969 \
      GITHUB_OWNER_ID=77105949 GITHUB_ACTOR_ID=77105949 just-transit/infra/gcp/bootstrap.sh
    ```
    Every variable is required and has no default; the script stops and names any that is missing. The ids are this
@@ -120,18 +124,25 @@ provider and the base images.
    `https://api.github.com/repos/<owner>/<repo>` (`id`, `owner.id`) and `https://api.github.com/users/<login>` (`id`).
    The script checks them against GitHub before changing anything. `REGION` must match `GCP_REGION` (default
    `us-east1`).
-   It creates the state bucket, the deployer service account and the GitHub trust, removes the default network that
-   enabling Compute creates (its firewall admits SSH and RDP from anywhere) and disables the default compute service
-   account, and prints six repository variables. On a fresh project, run it once more after the first deploy, because
+   It creates the state bucket, the deployer and the two runtime service accounts, the budget alert and the GitHub
+   trust, turns on audit logs for token exchanges, removes the default network that enabling Compute creates (its
+   firewall admits SSH and RDP from anywhere) and disables the default compute service account, and prints five
+   repository variables. On a fresh project, run it once more after the first deploy, because
    the default network only appears once Compute is enabled. It is safe to run again (`cd just-transit && git pull` first if you cloned it before).
-3. **Protect `main` and the release tags.** Settings → Rules → Rulesets: a branch ruleset for `main`, and a tag
-   ruleset targeting `v*` that restricts creations, updates and deletions, with Repository admin in the bypass list
-   (so you can still publish releases). Google only accepts tokens from protected refs, so without the tag ruleset a
-   release's deploy fails at "Authenticate to Google Cloud".
-4. **GitHub variables.** In the repo: Settings → Secrets and variables → Actions → **Variables** tab. Add the six
-   values it printed (`GCP_PROJECT_ID`, `GCP_BILLING_ACCOUNT`, `GCP_WIF_PROVIDER`, `GCP_DEPLOYER_SA`,
-   `TF_STATE_BUCKET`, and `WEB_ALLOWED_EMAILS`: your Google account, plus anyone else who may open the app, separated
-   by commas). None is a secret; the emails are hidden in the run logs.
+3. **Protect `main` and the release tags, and require approval.** Settings → Rules → Rulesets:
+   - a branch ruleset for `main` that restricts deletions, blocks force pushes and requires a pull request (turn on
+     "Require review from Code Owners" too, so `.github/CODEOWNERS` is enforced);
+   - a tag ruleset targeting `v*` (include pattern `refs/tags/v*`) that restricts creations, updates and deletions;
+   - in both, only **Repository admin** in the bypass list (so you can still publish releases): no apps, teams or
+     deploy keys.
+
+   Then Settings → Environments → New environment `gcp`, with yourself as a required reviewer. Google only accepts
+   tokens from protected refs, so without the tag ruleset a release's deploy fails at "Authenticate to Google Cloud",
+   and the `infra` workflow's `guard` job stops the run before that, naming what is missing.
+4. **GitHub variables.** In the repo: Settings → Secrets and variables → Actions → **Variables** tab. Add the five
+   values it printed (`GCP_PROJECT_ID`, `GCP_WIF_PROVIDER`, `GCP_DEPLOYER_SA`, `TF_STATE_BUCKET`, and
+   `WEB_ALLOWED_EMAILS`: your Google account, plus anyone else who may open the app, separated by commas). None is a
+   secret; the emails are hidden in the run logs.
 5. **Dry run.** Actions → **infra** → Run workflow. The run summary shows the plan (about 25 resources to add).
 6. **Deploy.** Publish a release (Releases → Draft a new release → new tag such as `v0.3.0` → Publish). The `infra`
    run builds and pushes the image and applies the plan in ~10 minutes; its summary shows the web app's URL
@@ -168,9 +179,9 @@ for your approval (with yourself as a required reviewer of the `gcp` environment
 | Action | Removes | Costs while off | Back on |
 |---|---|---|---|
 | `pause` | Cloud NAT and the OTP VM. The web app stays up (sign-in works) but can't plan trips. | Nothing | Publish a release (~15 min for the VM to set itself up) |
-| `clear-all` | Everything Terraform made: web app, images, VM, network, budget alert. | Nothing | Publish a release |
+| `clear-all` | Everything Terraform made: web app, images, VM, network. | Nothing | Publish a release |
 
-Both keep what `bootstrap.sh` made (state bucket, deployer account, GitHub trust), which costs nothing, so a release
+Both keep what `bootstrap.sh` made (state bucket, service accounts, budget alert, GitHub trust), which costs nothing, so a release
 rebuilds everything without redoing the setup. The first `clear-all` usually ends with the subnet and network left
 over ("already being used by … serverless-ipv4-cloudrun-…"). That's expected: Cloud Run keeps its addresses in the
 subnet for 1–2 hours after the web app is deleted
@@ -180,10 +191,10 @@ subnet for 1–2 hours after the web app is deleted
 To remove absolutely everything, including the bootstrap pieces, shut down the project (IAM & Admin → Settings → Shut
 down).
 
-**Updating the GitHub trust on an existing project.** `bootstrap.sh` rewrites the trust condition every time it runs,
-so after pulling a newer version run it again in Cloud Shell
-(`cd just-transit && git pull`, then the command in step 2 from that folder, with `infra/gcp/bootstrap.sh` as the
-path). To check what Google enforces now:
+**Updating the GitHub trust or the deployer's roles on an existing project.** `bootstrap.sh` rewrites the trust
+condition and reconciles every grant it owns each time it runs, so after pulling a newer version run it again in Cloud
+Shell (`cd just-transit && git pull`, then the command in step 2 from that folder, with `infra/gcp/bootstrap.sh` as the
+path). Run it the same way to change the budget (`BUDGET_USD`). To check what Google enforces now:
 `gcloud iam workload-identity-pools providers describe github --location=global --workload-identity-pool=github
 --format='value(attributeCondition)'`.
 
@@ -197,6 +208,64 @@ sign-in works. To see what the account did: `gcloud logging read
 'protoPayload.authenticationInfo.principalEmail="terraform-deployer@<project-id>.iam.gserviceaccount.com"'
 --freshness=30d --format='table(timestamp,protoPayload.methodName)'`, and the event and actor of every past run in
 Actions → infra.
+
+#### The deployer's permissions
+
+The rule: **the deployer can provision infrastructure, but cannot administer identities, grant itself permissions,
+touch billing or directly read application secrets.** `bootstrap.sh` is the only place that changes IAM, and it
+reconciles on every run: a grant it doesn't list is removed, so re-running it also undoes drift.
+
+| Identity | Holds | Made by |
+|---|---|---|
+| `terraform-deployer` (GitHub Actions, through WIF) | Project: `compute.networkAdmin`, `compute.securityAdmin`, `compute.instanceAdmin.v1`, `run.admin`, `artifactregistry.admin`, `iap.admin`, and `justTransitServiceEnabler` (custom: enable and read APIs, never disable). State bucket: `storage.objectUser`. On `otp-vm` and `web-app` only: Service Account User (attach them). Nothing on the billing account. | `bootstrap.sh` |
+| `otp-vm`, `web-app` (runtime) | No roles. Neither calls a Google API. | `bootstrap.sh` |
+| You (bootstrap administrator) | Owner. Service accounts, all IAM, the budget, the GitHub trust, state recovery. | the project |
+
+What it does **not** hold, and why: no Owner or Editor; no project-wide Service Account Admin or User (it could create
+an account, or act as any account, including one with more access); no Service Usage Admin (it could disable APIs); no
+Browser (the compute roles already read the project); no billing role (Costs Manager reaches the whole billing
+account); no `objectAdmin` on the state (it can't change the bucket, its IAM or its soft delete); no Secret Manager
+access of any kind. The roles it does hold set IAM only on resources Terraform already controls: who may invoke the
+web app, who IAP lets in, OS Login on the VM. That is real power over the app (a compromised pipeline could deploy any
+image, or open the app to anyone), which is why deploys need your approval in the `gcp` environment, but none of it
+reaches other identities, other buckets, secrets or billing. `infra-check.yml` fails a pull request whose Terraform
+tries to manage IAM, service accounts, billing or secrets, so such a change can't merge by accident.
+
+The Compute roles were checked against the resources in `infra/gcp/*.tf`: the network, subnet, router, NAT and internal
+address need `networkAdmin`, the two firewall rules `securityAdmin`, the VM and its disk `instanceAdmin.v1`. Compared
+with `compute.admin` this drops spending commitments, reservations, images, snapshots and instance templates.
+
+**Secrets, if the app ever needs one.** Create the secret and its IAM in `bootstrap.sh`, not in Terraform: grant
+`roles/secretmanager.secretAccessor` on that one secret to the one runtime account that reads it, and give the deployer
+at most `roles/secretmanager.viewer` (metadata, no payload) if Terraform must reference it. Never give the deployer
+`secretmanager.secrets.setIamPolicy` or any admin role: it could grant itself the payload. A new workload gets its own
+runtime account in `RUNTIME_SAS`, never a shared one.
+
+**Recovering the state.** The bucket keeps every version, and a deleted object stays restorable for 30 days (soft
+delete), which only you can shorten. To see and restore one:
+`gcloud storage ls --all-versions gs://<project-id>-tfstate/otp/` and
+`gcloud storage ls --soft-deleted gs://<project-id>-tfstate/otp/`, then `gcloud storage restore <url>#<generation>`.
+
+**Separation of duties.** With one person, the `gcp` approval is a pause to read the plan before it runs, not an
+independent check, and the `guard` job says so in a warning. For real independence, add a second reviewer to the `gcp`
+environment and turn on Prevent self-review; the guard job then stops warning.
+
+#### Watching the deployer
+
+`bootstrap.sh` turns on Data Access audit logs for the Security Token Service (GitHub tokens exchanged through WIF) and
+IAM Credentials (the deployer being impersonated). Changes to IAM are always logged. In Cloud Shell:
+
+```sh
+# Every sign-in of GitHub Actions as the deployer, and from which workflow run
+gcloud logging read 'protoPayload.serviceName="iamcredentials.googleapis.com" AND protoPayload.resourceName:"terraform-deployer"' \
+  --freshness=30d --format='table(timestamp,protoPayload.methodName,protoPayload.authenticationInfo.principalSubject)'
+# Every IAM change in the project, and who made it (the deployer should never appear here except on the web app's invoker and IAP lists)
+gcloud logging read 'protoPayload.methodName:"SetIamPolicy" OR protoPayload.methodName:"CreateServiceAccount" OR protoPayload.methodName:"CreateServiceAccountKey"' \
+  --freshness=30d --format='table(timestamp,protoPayload.methodName,protoPayload.resourceName,protoPayload.authenticationInfo.principalEmail)'
+```
+
+Re-running `bootstrap.sh` is the drift check: it prints every role it removes, and ends with who in the project can
+administer identities (expect only you).
 
 ### Elsewhere
 

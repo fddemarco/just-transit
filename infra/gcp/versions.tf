@@ -19,10 +19,6 @@ provider "google" {
   region  = var.region
   zone    = var.zone
 
-  # The Billing Budgets API needs a quota project when called with your own (user) credentials.
-  user_project_override = true
-  billing_project       = var.project_id
-
   default_labels = {
     app        = "just-transit"
     managed-by = "terraform"

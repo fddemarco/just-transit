@@ -3,12 +3,6 @@ variable "project_id" {
   type        = string
 }
 
-variable "billing_account" {
-  description = "Billing account ID (XXXXXX-XXXXXX-XXXXXX) the project is linked to. Used only for the budget alert."
-  type        = string
-  sensitive   = true # kept out of plan output, which is public in a public repository's run summaries
-}
-
 variable "region" {
   description = "Region. The Always Free e2-micro is only free in us-west1, us-central1 and us-east1. us-east1 has the lowest latency to Buenos Aires of the three."
   type        = string
@@ -89,10 +83,4 @@ variable "web_max_instances" {
   description = "Upper bound on web app instances: caps cost if the site gets a burst of traffic."
   type        = number
   default     = 2
-}
-
-variable "budget_amount_usd" {
-  description = "Monthly budget. Alerts at 50%, 90% and 100% of it, counting usage paid with free-trial credits too."
-  type        = number
-  default     = 10
 }
