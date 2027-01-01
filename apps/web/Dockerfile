@@ -5,7 +5,7 @@
 # Both base images are pinned by digest; Dependabot proposes updates. Keep both on the same Node major: Dependabot bumps
 # the node tag but cannot rename the distroless image (nodejs26 -> nodejsNN), so change that one by hand.
 
-FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
+FROM node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS build
 WORKDIR /src
 # Dependencies first, so source changes reuse the install layer.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -19,7 +19,7 @@ COPY apps/web apps/web
 RUN pnpm --filter web build
 
 # Distroless: Node and nothing else (no shell, no package manager), running as a non-root user.
-FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:856db4bb580bcae43603aeba041fb63ed778add6d65a48a09dcdf6005a271b2c
+FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661
 WORKDIR /app
 COPY --from=build /src/apps/web/build ./build
 # Cloud Run sets PORT; it terminates TLS and forwards the original scheme in x-forwarded-proto.
